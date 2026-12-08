@@ -1,10 +1,22 @@
 # Testing
 
-* **Unit tests (56):** search matching and ordering, block and Pomodoro timing, routines,
+* **Unit tests (62):** search matching and ordering, block and Pomodoro timing, routines,
   history, streaks and parachutes, the automatic theme, music apps, the daily tally, calendar
-  arrangement, filtering, key resolution, backup validation and figures.
+  arrangement, statistics periods, filtering, key resolution, backup validation and figures.
 * **Manual and scripted checks** (`scripts/ui.py`, driven over adb; its labels predate 1.3.0) on AOSP emulators:
   Android 17 at 1080×2400 and Android 8.0 at 480×800.
+
+**Version 1.9.0** on an Android 17 emulator at 1200×2670: statistics for a day, week, month and
+year, touching a bar and stepping back, upright and sideways; the desk view in focus and in a
+Pomodoro break, plugged and unplugged (screen held on only when charging), Apps and Slide to
+exit from it, and the screen released afterwards. Not tested: Android 8, the Follow phone theme
+in the desk view, and long runs on a real stand.
+
+**Version 1.9.0** on a Motorola Edge 50 Neo (Android 16), with a one-minute block: YouTube sent
+back, WhatsApp opened, Do Not Disturb and the lock on and off with the block, the screen held on
+while charging, and the desk view sideways. The sideways turn was forced through the rotation
+setting with the charger simulated as unplugged; turning the phone by hand on a charger was not
+tried.
 
 The table below was run on version 1.0.0.
 

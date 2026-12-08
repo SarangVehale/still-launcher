@@ -125,6 +125,8 @@ class SettingsActivity : BaseActivity() {
             prefs.pomodoroCycles = it
         }
         parachuteRow(enabled = !locked)
+        toggle("Screen stays on while charging", prefs.deskCharging) { prefs.deskCharging = it }
+        note("During a block on a charger or stand, the screen stays on and turns with the phone, as a desk clock.")
         toggle("Allowed apps tab", prefs.allowedShown) { prefs.allowedShown = it }
         toggle("Routines tab", prefs.routinesShown, enabled = !locked) {
             prefs.routinesShown = it

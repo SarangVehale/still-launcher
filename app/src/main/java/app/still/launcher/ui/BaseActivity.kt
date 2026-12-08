@@ -96,21 +96,22 @@ abstract class BaseActivity : Activity() {
     /** Back with no sheet open. */
     protected abstract fun onBack()
 
+    protected fun showStatusBar(visible: Boolean) = showBars(status = visible, navigation = true)
+
+    /** A hidden bar comes back for a moment with a swipe from its edge. */
     @Suppress("DEPRECATION")
-    protected fun showStatusBar(visible: Boolean) {
+    protected fun showBars(status: Boolean, navigation: Boolean) {
         if (Build.VERSION.SDK_INT >= 30) {
             val controller = window.insetsController ?: return
-            if (visible) {
-                controller.show(WindowInsets.Type.statusBars())
-            } else {
-                controller.systemBarsBehavior =
-                    WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                controller.hide(WindowInsets.Type.statusBars())
-            }
+            controller.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            fun set(type: Int, visible: Boolean) = if (visible) controller.show(type) else controller.hide(type)
+            set(WindowInsets.Type.statusBars(), status)
+            set(WindowInsets.Type.navigationBars(), navigation)
         } else {
-            window.decorView.systemUiVisibility =
-                lightBarFlags() or
-                    if (visible) 0 else View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            var flags = lightBarFlags()
+            if (!status) flags = flags or View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            if (!navigation) flags = flags or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            window.decorView.systemUiVisibility = flags
         }
     }
 }

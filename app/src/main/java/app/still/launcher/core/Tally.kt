@@ -29,6 +29,12 @@ object Tally {
         return counts.entries.sortedBy { it.key }.takeLast(MAX_ENTRIES).map { "${it.key}=${it.value}" }
     }
 
+    /** The counts for the days in [period] only. */
+    fun during(counts: Map<String, Int>, period: Period): Map<String, Int> = counts.filterKeys {
+        val day = runCatching { LocalDate.parse(it.substringBefore(' ')) }.getOrNull()
+        day != null && day in period
+    }
+
     fun total(counts: Map<String, Int>, what: String) =
         counts.entries.sumOf { if (it.key.substringAfter(' ') == what) it.value else 0 }
 

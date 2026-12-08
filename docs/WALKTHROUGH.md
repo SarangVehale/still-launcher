@@ -1,0 +1,61 @@
+# Walkthrough
+
+The screenshots use sample data on an emulator.
+
+## 1. First run
+Install the APK, open **Still**, tap **Set as default launcher** and confirm.
+
+## 2. Allow what you want to use
+Each of these is optional; [PRIVACY.md](PRIVACY.md) says what each one reads.
+
+| For | Do this |
+|---|---|
+| Locking the phone | On Home, tap **Phone lock 1 of 2** (usage access), then **2 of 2** (display over other apps) |
+| Quiet during blocks | Settings → Blocks → **Notification access** and **Do Not Disturb access** |
+| Your week on Home | Tap **Show your calendar** |
+
+If Android says a setting is restricted: App info → ⋮ → **Allow restricted settings**.
+
+## 3. Home
+<img src="screenshots/home.png" width="260" alt="Home: clock, the week's events and the dock">
+
+The time, your calendar for the week with **Join** on meeting links, and a dock. Touch and hold
+an app for its menu; swipe down anywhere to search.
+
+## 4. Choose what stays open
+<img src="screenshots/allowed.png" width="260" alt="The Allowed tab">
+
+Add the apps you need while working. Phone, messages and camera always open, and music apps
+stay open unless you switch that off.
+
+## 5. Start a block
+<img src="screenshots/focus.png" width="260" alt="The Focus tab with Pomodoro selected">
+
+Pomodoro is selected to begin with. Or take 15, 45 minutes, 3 hours, **End at** a time, or turn
+the upright wheel for any length. Then **Slide to start**.
+
+## 6. During a block
+<img src="screenshots/block.png" width="260" alt="A running block">
+
+Tap **Apps** or swipe left for the allowed apps. **+15 min** extends, up to four times.
+**Slide to exit** ends early and costs a parachute.
+
+## 7. On a stand
+<img src="screenshots/desk.png" width="640" alt="The desk view, sideways">
+
+Turn the phone sideways during a block for a full-screen countdown. While it charges, the screen
+stays on and turns with the phone, even if rotation is locked, and the picture shifts slightly
+each minute to spare an OLED screen. Switch this off in Settings → Blocks →
+**Screen stays on while charging**.
+
+## 8. Look back
+<img src="screenshots/stats.png" width="260" alt="Statistics for a week"> <img src="screenshots/tower.png" width="260" alt="The tower">
+
+Pick **Day**, **Week**, **Month** or **Year**. The total, bars, figures and turned-away apps all
+describe that period; touch a bar to read it. **Streak** opens your tower, which keeps the
+lifetime records.
+
+## 9. Find anything
+<img src="screenshots/search.png" width="260" alt="Search">
+
+Type a few letters, or a sum such as `1200*15%`.
