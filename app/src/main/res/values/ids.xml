@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Custom accessibility actions must use resource ids: Android 8 rejects generated ones. -->
+    <item name="action_search" type="id" />
+    <item name="action_customise" type="id" />
+</resources>

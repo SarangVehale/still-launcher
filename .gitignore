@@ -1,0 +1,15 @@
+# Build output
+.gradle/
+.kotlin/
+build/
+app/build/
+dist/
+*.apk
+*.aab
+
+# Machine-specific and secret
+local.properties
+keystore.properties
+keystore/
+*.jks
+*.keystore

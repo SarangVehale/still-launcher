@@ -1,0 +1,116 @@
+package app.still.launcher.ui
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.graphics.drawable.ColorDrawable
+import android.os.Build
+import android.os.Bundle
+import android.view.View
+import android.view.WindowInsets
+import android.view.WindowInsetsController
+import android.widget.FrameLayout
+import android.window.OnBackInvokedDispatcher
+import app.still.launcher.StillApp
+
+/** Window set-up shared by both screens: edge to edge, insets and back handling. */
+abstract class BaseActivity : Activity() {
+    protected val still get() = application as StillApp
+    val prefs get() = still.prefs
+    val apps get() = still.apps
+
+    lateinit var style: Style
+        private set
+    lateinit var root: FrameLayout
+        private set
+    lateinit var sheet: Sheet
+        private set
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        style = Style(this, prefs)
+        val colors = style.colors
+        root = FrameLayout(this).apply { setBackgroundColor(colors.background) }
+        window.setBackgroundDrawable(ColorDrawable(colors.background))
+        sheet = Sheet(style, root, root)
+        setContentView(root)
+        handleInsets()
+        matchSystemBars()
+        if (Build.VERSION.SDK_INT >= 33) {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) {
+                back()
+            }
+        }
+    }
+
+    /**
+     * From Android 11 the app draws behind the system bars and pads for them and the
+     * keyboard itself. Older versions keep opaque black bars and adjustResize, which looks
+     * the same.
+     */
+    private fun handleInsets() {
+        if (Build.VERSION.SDK_INT < 30) return
+        window.setDecorFitsSystemWindows(false)
+        window.isStatusBarContrastEnforced = false
+        window.isNavigationBarContrastEnforced = false
+        root.setOnApplyWindowInsetsListener { view, insets ->
+            val safe = insets.getInsets(
+                WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime(),
+            )
+            view.setPadding(safe.left, safe.top, safe.right, safe.bottom)
+            WindowInsets.CONSUMED
+        }
+    }
+
+    /** Dark bar icons on the light theme, and bars the colour of the screen before Android 11. */
+    @Suppress("DEPRECATION")
+    private fun matchSystemBars() {
+        val colors = style.colors
+        if (Build.VERSION.SDK_INT >= 30) {
+            val light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            window.insetsController?.setSystemBarsAppearance(if (colors.light) light else 0, light)
+        } else {
+            window.statusBarColor = colors.background
+            window.navigationBarColor = colors.background
+            window.decorView.systemUiVisibility = lightBarFlags()
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun lightBarFlags() = if (style.colors.light) {
+        View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+    } else {
+        0
+    }
+
+    // Only reached below Android 13; newer versions use the callback registered in onCreate.
+    @Deprecated("Needed below Android 13")
+    @SuppressLint("GestureBackNavigation")
+    @Suppress("DEPRECATION", "MissingSuperCall")
+    override fun onBackPressed() = back()
+
+    private fun back() {
+        if (!sheet.dismiss()) onBack()
+    }
+
+    /** Back with no sheet open. */
+    protected abstract fun onBack()
+
+    @Suppress("DEPRECATION")
+    protected fun showStatusBar(visible: Boolean) {
+        if (Build.VERSION.SDK_INT >= 30) {
+            val controller = window.insetsController ?: return
+            if (visible) {
+                controller.show(WindowInsets.Type.statusBars())
+            } else {
+                controller.systemBarsBehavior =
+                    WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                controller.hide(WindowInsets.Type.statusBars())
+            }
+        } else {
+            window.decorView.systemUiVisibility =
+                lightBarFlags() or
+                    if (visible) 0 else View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+        }
+    }
+}

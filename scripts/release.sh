@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Builds, signs and publishes the version named in app/build.gradle.kts.
+# Run from a clean, up-to-date main branch. See docs/RELEASING.md.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+version=$(sed -n 's/.*versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
+tag="v$version"
+apk="dist/still-$version.apk"
+
+[[ -f keystore.properties ]] || { echo "keystore.properties is missing: the APK would be unsigned." >&2; exit 1; }
+[[ $(git branch --show-current) == main ]] || { echo "Release from main." >&2; exit 1; }
+[[ -z $(git status --porcelain) ]] || { echo "The working tree is not clean." >&2; exit 1; }
+git fetch -q origin main
+[[ $(git rev-parse HEAD) == $(git rev-parse origin/main) ]] || { echo "main differs from origin/main." >&2; exit 1; }
+git rev-parse -q --verify "refs/tags/$tag" >/dev/null && { echo "$tag already exists." >&2; exit 1; }
+
+notes=$(awk -v v="[$version]" '$1=="##" {on = ($2==v); next} on' CHANGELOG.md)
+[[ -n ${notes//[$'\n ']/} ]] || { echo "CHANGELOG.md has no section for $version." >&2; exit 1; }
+
+./gradlew testDebugUnitTest lintRelease assembleRelease
+mkdir -p dist
+cp app/build/outputs/apk/release/app-release.apk "$apk"
+(cd dist && sha256sum "still-$version.apk" > "still-$version.apk.sha256")
+
+git tag -a "$tag" -m "Still $version"
+git push origin "$tag"
+gh release create "$tag" "$apk" "$apk.sha256" --title "Still $version" --notes "$notes"
