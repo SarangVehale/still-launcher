@@ -1,5 +1,7 @@
 package app.still.launcher.ui
 
+import android.view.WindowManager
+import android.content.pm.ActivityInfo
 import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.SearchManager
@@ -198,7 +200,6 @@ class HomeActivity : BaseActivity() {
         still.blocks.homeInFront = true
         still.blocks.changed()
         isDefaultHome = DefaultHome.isDefault(this)
-        showStatusBar(!prefs.hideStatusBar)
         render()
         search?.refresh()
         tick.run()
@@ -237,7 +238,7 @@ class HomeActivity : BaseActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
-            if (prefs.hideStatusBar) showStatusBar(false)
+            if (prefs.hideStatusBar || screen.desk) fitSystemBars()
             search?.onWindowFocused()
         }
     }
@@ -260,9 +261,36 @@ class HomeActivity : BaseActivity() {
     }
 
     fun render() {
-        state = stateOf(System.currentTimeMillis())
+        val now = System.currentTimeMillis()
+        state = stateOf(now)
+        // The charger is read first, because the layout depends on it.
+        syncBatteryReceiver(wanted = resumed && (prefs.showBattery || prefs.session(now) != null))
         screen.render()
-        syncBatteryReceiver(wanted = resumed && prefs.showBattery)
+    }
+
+    /** The phone is on a charger. */
+    var plugged = false
+        private set
+
+    /** Called after every layout: the desk view takes the whole screen. */
+    fun fitSystemBars() {
+        showBars(status = !prefs.hideStatusBar && !screen.desk, navigation = !screen.desk)
+        fitDesk()
+    }
+
+    /**
+     * On a charger during a block the screen turns with the phone, even with rotation locked,
+     * and stays on in the desk view only: a phone lying on a charger upright may go dark.
+     */
+    private fun fitDesk() {
+        val on = plugged && prefs.deskCharging && prefs.session(System.currentTimeMillis()) != null
+        if (on && screen.desk) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+        val turn = if (on) ActivityInfo.SCREEN_ORIENTATION_SENSOR else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        if (requestedOrientation != turn) requestedOrientation = turn
     }
 
     /**
@@ -301,19 +329,28 @@ class HomeActivity : BaseActivity() {
 
     private val batteryReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
-            val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
-            if (level < 0 || scale <= 0) return
-            screen.setBattery(level * 100 / scale)
+            val was = plugged
+            readBattery(intent)
+            if (plugged != was) {
+                fitDesk()
+                render()
+            }
         }
     }
 
-    /** Listens only while a battery figure is wanted. */
+    private fun readBattery(intent: Intent) {
+        plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+        val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+        val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
+        if (level >= 0 && scale > 0) screen.setBattery(level * 100 / scale)
+    }
+
+    /** Listens only while the battery figure or the charger matters. */
     private fun syncBatteryReceiver(wanted: Boolean) {
         if (wanted == batteryRegistered) return
         if (wanted) {
-            // A sticky system broadcast: the current level arrives immediately.
-            registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            // A sticky system broadcast: the current state is returned immediately.
+            registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.let(::readBattery)
         } else {
             unregisterReceiver(batteryReceiver)
         }

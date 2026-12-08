@@ -12,6 +12,16 @@ icons and code are Still's own.
 * A small APK, of which the two bundled fonts are the largest part. See
   [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
+<p>
+  <img src="docs/screenshots/home.png" width="24%" alt="Home">
+  <img src="docs/screenshots/focus.png" width="24%" alt="Focus">
+  <img src="docs/screenshots/block.png" width="24%" alt="A running block">
+  <img src="docs/screenshots/stats.png" width="24%" alt="Statistics">
+</p>
+<p><img src="docs/screenshots/desk.png" width="97%" alt="A block on a stand"></p>
+
+New here? Follow the [walkthrough](docs/WALKTHROUGH.md).
+
 ## Using it
 
 | Tab | What is there |
@@ -20,9 +30,10 @@ icons and code are Still's own.
 | **Focus** | Pomodoro first and largest, then 15 min, 45 min, 3 h and **End at**; an upright wheel with 5-minute buttons for any length; **Slide to start** |
 | **Allowed** | Can be hidden in Settings. The apps that stay open during a block, a switch for music apps, and the three always allowed (phone, messages, camera) |
 | **Routines** | Off unless switched on in Settings. Three blocks that start by themselves: days, start and end |
-| **Stats** | Today, this week, streak; time by hour, day or month; totals, averages, blocks finished and ended early, and which apps were turned away |
+| **Stats** | A day, week, month or year at a time: total, bars, blocks finished and left early, streak, and which apps were turned away |
 
-Turned sideways, each tab splits into two columns and the tab bar moves to the left.
+Turned sideways, each tab splits into two columns and the tab bar moves to the left. During a
+block, sideways is a full-screen desk clock, which stays on while the phone charges.
 
 The top left button opens your **tower**: one block for each day in a row with at least 5
 focused minutes. Top right are your parachutes and Settings.
@@ -134,6 +145,7 @@ Signing and releases: [docs/RELEASING.md](docs/RELEASING.md).
 
 | | |
 |---|---|
+| [Walkthrough](docs/WALKTHROUGH.md) | Setting up and a day of use, with screenshots |
 | [Changelog](CHANGELOG.md) | What changed in each version |
 | [Privacy and permissions](docs/PRIVACY.md) | What is asked for, and why |
 | [Design](docs/DESIGN.md) | Technology choices, code layout, visual rules, limits |

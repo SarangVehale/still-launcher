@@ -1,5 +1,10 @@
 package app.still.launcher.ui
 
+import app.still.launcher.core.Period
+import android.view.HapticFeedbackConstants
+import android.text.style.RelativeSizeSpan
+import android.text.Spanned
+import android.text.SpannableString
 import android.annotation.SuppressLint
 import android.content.res.Configuration
 import android.text.TextUtils
@@ -252,191 +257,206 @@ class RoutinesTab(private val screen: HomeScreen) {
 }
 
 /** Focused time by hour, day or month, stepped through with a dial. */
+/**
+ * One period at a time: its total and bars, then three figures and what the lock turned away,
+ * all for that same period. Lifetime records live in the tower.
+ */
 class StatsTab(private val screen: HomeScreen) {
     private val activity = screen.activity
     private val colors = screen.colors
     private val style = screen.style
 
-    private enum class Span(val title: String) { DAY("Day"), MONTH("Month"), YEAR("Year") }
+    private var span = Period.Span.WEEK
+    private var anchor: LocalDate? = null
+    private var picked = -1
 
-    private var span = Span.MONTH
-    private var cursor: LocalDateTime? = null
-
-    @SuppressLint("SetTextI18n")
     fun build(content: LinearLayout) {
         val hours = screen.prefs.history()
         val days = History.byDay(hours)
-        var at = cursor ?: LocalDateTime.now()
-        val (left, right) = screen.columns(content)
         val today = LocalDate.now()
-        val monday = today.minusDays((today.dayOfWeek.value - 1).toLong())
-        val week = (0L..6L).sumOf { days[monday.plusDays(it)] ?: 0 }
-        left.addView(figuresRow(
-            formatMinutes(days[today] ?: 0) to "Today",
-            formatMinutes(week) to "This week",
-            "${History.streak(days, today)}" to "Day streak",
-        ), screen.fixed(if (screen.compact) 56 else 72, top = 0))
+        val period = Period(span, minOf(anchor ?: today, today))
+        val tally = Tally.during(screen.prefs.tally(), period)
+        val (left, right) = screen.columns(content, 1.1f, 0.9f)
+        val spans = spans()
+        val hero = hero(period, hours, days, today)
+        val figures = figures(tally, days, today)
+        val stopped = turnedAway(tally)
+        val height = if (screen.compact) 60 else 76
 
-        val hero = screen.tile(colors.surface)
-        val bars = Bars(activity, colors)
-        hero.addView(bars, screen.share(1f, top = 22).apply {
-            marginStart = activity.dp(20)
-            marginEnd = activity.dp(20)
-            bottomMargin = activity.dp(18)
-        })
-        if (days.isEmpty()) {
-            hero.addView(screen.text("Finish a block and it shows here.", Type.BODY, colors.muted),
-                LinearLayout.LayoutParams(MATCH, WRAP).apply { bottomMargin = activity.dp(16) })
+        // Sideways, the chart has the left to itself and everything else stands beside it.
+        if (screen.wide) {
+            left.addView(hero, screen.share(1f, top = 0))
+            right.addView(spans, screen.fixed(44, top = 0))
+            right.addView(figures, screen.share(1f))
+            right.addView(stopped, screen.share(1f))
+        } else {
+            content.addView(spans, screen.fixed(if (screen.compact) 40 else 48, top = 0))
+            content.addView(hero, screen.share(1f))
+            content.addView(figures, screen.fixed(height))
+            content.addView(stopped, screen.fixed(height))
         }
-        left.addView(hero, screen.share(if (screen.wide) 1f else 0.5f))
-
-        val line = screen.caption("")
-        left.addView(line, screen.fixed(if (screen.wide) 20 else 30))
-        val period = screen.text("", Type.BODY, strong = true)
-
-        fun show() {
-            cursor = at
-            val date = at.toLocalDate()
-            val minutes: Int
-            val title: String
-            when (span) {
-                Span.DAY -> {
-                    bars.show(IntArray(24) { hours[date.atTime(it, 0)] ?: 0 }, at.hour)
-                    minutes = hours[date.atTime(at.hour, 0)] ?: 0
-                    title = "${at.hour}:00"
-                    period.text = date.format(DateTimeFormatter.ofPattern("EEE d MMM"))
-                }
-                Span.MONTH -> {
-                    val first = date.withDayOfMonth(1)
-                    bars.show(IntArray(date.lengthOfMonth()) { days[first.plusDays(it.toLong())] ?: 0 }, date.dayOfMonth - 1)
-                    minutes = days[date] ?: 0
-                    title = date.format(DateTimeFormatter.ofPattern("EEEE d"))
-                    period.text = date.format(DateTimeFormatter.ofPattern("MMMM yyyy"))
-                }
-                Span.YEAR -> {
-                    val sums = IntArray(12)
-                    for ((day, value) in days) if (day.year == date.year) sums[day.monthValue - 1] += value
-                    bars.show(sums, date.monthValue - 1)
-                    minutes = sums[date.monthValue - 1]
-                    title = date.format(DateTimeFormatter.ofPattern("MMMM"))
-                    period.text = date.year.toString()
-                }
-            }
-            line.text = "$title  ·  ${formatMinutes(minutes)}".uppercase()
-            bars.contentDescription = line.text
-        }
-
-        fun move(next: LocalDateTime) {
-            // There is nothing to see in the future.
-            at = minOf(next, LocalDateTime.now())
-            show()
-        }
-
-        fun byPeriod(delta: Long) = move(
-            when (span) {
-                Span.DAY -> at.plusDays(delta)
-                Span.MONTH -> at.plusMonths(delta)
-                Span.YEAR -> at.plusYears(delta)
-            },
-        )
-
-        val switcher = screen.row().apply {
-            background = style.card(colors.surface)
-        }
-        fun arrow(label: String, delta: Long, description: String) =
-            style.button(label, Type.APP) { byPeriod(delta) }.apply {
-                gravity = Gravity.CENTER
-                contentDescription = description
-            }
-        switcher.addView(arrow("‹", -1, "Earlier"), activity.dp(64), MATCH)
-        switcher.addView(period, LinearLayout.LayoutParams(0, MATCH, 1f))
-        switcher.addView(arrow("›", 1, "Later"), activity.dp(64), MATCH)
-        left.addView(switcher, screen.fixed(if (screen.compact) 44 else 56))
-
-        val lower = screen.row()
-        val spans = screen.column()
-        for (item in Span.entries) {
-            val selected = item == span
-            val tile = screen.tile(if (selected) colors.text else colors.surface) {
-                span = item
-                screen.render()
-            }
-            tile.addView(screen.text(item.title, Type.BODY, if (selected) colors.surface else colors.text, true))
-            tile.isSelected = selected
-            spans.addView(tile, screen.share(1f, top = if (spans.childCount > 0) GAP else 0))
-        }
-        lower.addView(spans, LinearLayout.LayoutParams(activity.dp(86), MATCH))
-        val dial = FrameLayout(activity).apply { background = style.card(colors.surface) }
-        dial.addView(
-            Knob(activity, colors, "Step through the bars") { delta ->
-                move(
-                    when (span) {
-                        Span.DAY -> at.plusHours(delta.toLong())
-                        Span.MONTH -> at.plusDays(delta.toLong())
-                        Span.YEAR -> at.plusMonths(delta.toLong())
-                    },
-                )
-            },
-            FrameLayout.LayoutParams(MATCH, MATCH).apply {
-                val m = activity.dp(14)
-                setMargins(m, m, m, m)
-            },
-        )
-        lower.addView(dial, screen.across(1f, lower))
-        right.addView(lower, screen.share(if (screen.wide) 1f else 0.5f, top = screen.gap(right)))
-        show()
-        totals(right, hours, days)
     }
 
-    /** What the bars do not show: averages, the best, and what the lock turned away. */
-    private fun totals(column: LinearLayout, hours: Map<LocalDateTime, Int>, days: Map<LocalDate, Int>) {
-        val tally = screen.prefs.tally()
-        val total = days.values.sum()
-        val active = days.values.count { it > 0 }
-        val best = hours.entries.groupingBy { it.key.hour }.fold(0) { sum, entry -> sum + entry.value }
-            .maxByOrNull { it.value }?.key
-        val height = if (screen.compact) 56 else 68
-        column.addView(figuresRow(
-            formatMinutes(total) to "All time",
-            formatMinutes(if (active == 0) 0 else total / active) to "Daily average",
-            formatMinutes(days.values.maxOrNull() ?: 0) to "Best day",
-        ), screen.fixed(height))
-        column.addView(figuresRow(
-            "${Tally.total(tally, Tally.DONE)}" to "Finished",
-            "${Tally.total(tally, Tally.LEFT)}" to "Ended early",
-            (best?.let { "$it:00" } ?: "–") to "Best hour",
-        ), screen.fixed(height))
+    /** Day, Week, Month, Year in one pill. */
+    private fun spans(): View = screen.row().apply {
+        background = style.card(colors.surface, activity.dp(24).toFloat())
+        val inset = activity.dp(4)
+        setPadding(inset, inset, inset, inset)
+        for (item in Period.Span.entries) {
+            val selected = item == span
+            addView(screen.text(item.title, Type.BODY, if (selected) colors.surface else colors.muted, true).apply {
+                if (selected) background = style.card(colors.text, activity.dp(20).toFloat())
+                isSelected = selected
+                isFocusable = true
+                setOnClickListener {
+                    it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    span = item
+                    picked = -1
+                    screen.render()
+                }
+            }, LinearLayout.LayoutParams(0, MATCH, 1f))
+        }
+    }
+
+    private fun hero(
+        period: Period,
+        hours: Map<LocalDateTime, Int>,
+        days: Map<LocalDate, Int>,
+        today: LocalDate,
+    ): View {
+        val values = period.bars(hours, days)
+        val total = period.minutes(days)
+        val now = period.barOf(LocalDateTime.now())
+        val tile = screen.tile(colors.surface)
+
+        fun step(delta: Long) {
+            anchor = period.shifted(delta, today).anchor
+            picked = -1
+            screen.render()
+        }
+        fun arrow(label: String, delta: Long, description: String) =
+            style.button(label, Type.APP) { step(delta) }.apply {
+                gravity = Gravity.CENTER
+                contentDescription = description
+                // There is nothing to see in the future.
+                if (delta > 0 && today in period) {
+                    isEnabled = false
+                    alpha = 0.25f
+                }
+            }
+        tile.addView(screen.row().apply {
+            gravity = Gravity.CENTER_VERTICAL
+            addView(arrow("‹", -1, "Earlier"), activity.dp(56), MATCH)
+            addView(screen.caption(title(period, today)), LinearLayout.LayoutParams(0, WRAP, 1f))
+            addView(arrow("›", 1, "Later"), activity.dp(56), MATCH)
+        }, LinearLayout.LayoutParams(MATCH, activity.dp(44)).apply { topMargin = activity.dp(4) })
+
+        tile.addView(screen.text(large(total), if (screen.compact) Type.TITLE else Type.NUMERAL, strong = true)
+            .apply { maxLines = 1 }, MATCH, WRAP)
+        val detail = screen.text("", Type.LABEL, colors.muted)
+        tile.addView(detail, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(2) })
+
+        val bars = Bars(activity, colors)
+        fun describe() {
+            detail.text = when {
+                picked in values.indices -> "${barName(period, picked)}  ·  ${formatMinutes(values[picked])}"
+                days.isEmpty() -> "Finish a block and it shows here."
+                total == 0 -> "No focus in this ${period.span.title.lowercase()}"
+                period.span == Period.Span.DAY -> "Touch a bar to see its hour"
+                else -> "${formatMinutes(period.average(days))} on a focus day"
+            }
+            bars.contentDescription = "${title(period, today)}, ${formatMinutes(total)}. ${detail.text}"
+        }
+        bars.show(values, if (picked in values.indices) picked else now, labels(period))
+        bars.onPick = { index ->
+            picked = index
+            bars.mark(index)
+            describe()
+        }
+        describe()
+        tile.addView(bars, screen.share(1f, top = if (screen.compact) 8 else 18).apply {
+            marginStart = activity.dp(18)
+            marginEnd = activity.dp(18)
+            bottomMargin = activity.dp(14)
+        })
+        return tile
+    }
+
+    private fun figures(tally: Map<String, Int>, days: Map<LocalDate, Int>, today: LocalDate): View {
+        val row = screen.row()
+        fun add(value: Int, name: String, onClick: (() -> Unit)? = null) {
+            val tile = screen.tile(colors.surface, onClick)
+            tile.addView(screen.text("$value", Type.APP, strong = true))
+            tile.addView(screen.caption(name).apply {
+                maxLines = 1
+                letterSpacing = 0.06f
+                setPadding(0, activity.dp(4), 0, 0)
+            })
+            tile.contentDescription = if (onClick == null) "$name $value" else "Streak $value, open the tower"
+            row.addView(tile, screen.across(1f, row))
+        }
+        add(Tally.total(tally, Tally.DONE), "Finished")
+        add(Tally.total(tally, Tally.LEFT), "Left early")
+        // The streak is about now, whatever period is on show; it opens the tower.
+        add(History.streak(days, today), "Streak ›") { activity.openTower() }
+        return row
+    }
+
+    private fun turnedAway(tally: Map<String, Int>): View {
         val stopped = Tally.stopped(tally)
+        val times = stopped.sumOf { it.second }
         val names = stopped.take(3).joinToString("   ·   ") { (name, count) ->
             val label = activity.apps.apps.firstOrNull { it.packageName == name }?.label ?: name.substringAfterLast('.')
             "$label $count"
         }
-        column.addView(screen.tile(colors.surface).apply {
-            addView(screen.caption(turnedAway(stopped.sumOf { it.second })))
-            addView(screen.text(names.ifEmpty { "Nothing yet" }, Type.BODY, strong = true).apply {
+        return screen.tile(colors.surface).apply {
+            addView(screen.caption("Turned away $times ${if (times == 1) "time" else "times"}"))
+            addView(screen.text(names.ifEmpty { "Nothing to turn away" }, Type.BODY, strong = true).apply {
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
                 setPadding(activity.dp(16), activity.dp(6), activity.dp(16), 0)
             }, MATCH, WRAP)
-        }, screen.fixed(height))
+        }
     }
 
-    private fun turnedAway(times: Int) = "Turned away $times ${if (times == 1) "time" else "times"}"
+    private fun format(day: LocalDate, pattern: String) = day.format(DateTimeFormatter.ofPattern(pattern))
 
-    private fun figuresRow(vararg cells: Pair<String, String>): View {
-        val row = screen.row()
-        for ((value, name) in cells) {
-            val tile = screen.tile(colors.surface)
-            tile.addView(screen.text(value, Type.BODY, strong = true).apply { maxLines = 1 })
-            tile.addView(screen.caption(name).apply {
-                maxLines = 1
-                letterSpacing = 0.06f
-                setPadding(0, activity.dp(6), 0, 0)
-            })
-            tile.contentDescription = "$name $value"
-            row.addView(tile, screen.across(1f, row))
+    private fun title(period: Period, today: LocalDate): String = when (period.span) {
+        Period.Span.DAY -> when (period.first) {
+            today -> "Today"
+            today.minusDays(1) -> "Yesterday"
+            else -> format(period.first, "EEE d MMM")
         }
-        return row
+        Period.Span.WEEK -> when {
+            today in period -> "This week"
+            today.minusWeeks(1) in period -> "Last week"
+            else -> "${format(period.first, "d MMM")} to ${format(period.last, "d MMM")}"
+        }
+        Period.Span.MONTH -> format(period.first, "MMMM yyyy")
+        Period.Span.YEAR -> period.first.year.toString()
+    }
+
+    private fun barName(period: Period, index: Int): String = when (period.span) {
+        Period.Span.DAY -> "$index:00 to ${index + 1}:00"
+        Period.Span.WEEK, Period.Span.MONTH -> format(period.first.plusDays(index.toLong()), "EEE d MMM")
+        Period.Span.YEAR -> format(period.first.plusMonths(index.toLong()), "MMMM")
+    }
+
+    /** A few marks under the bars; the rest are left blank. */
+    private fun labels(period: Period): List<String> = when (period.span) {
+        Period.Span.DAY -> List(24) { if (it % 6 == 0) "$it" else "" }
+        Period.Span.WEEK -> List(7) { format(period.first.plusDays(it.toLong()), "EEEEE") }
+        Period.Span.MONTH -> List(period.last.dayOfMonth) { if (it % 7 == 0) "${it + 1}" else "" }
+        Period.Span.YEAR -> List(12) { format(period.first.plusMonths(it.toLong()), "MMMMM") }
+    }
+
+    /** The total with its units set small beside the figures. */
+    private fun large(minutes: Int): CharSequence {
+        val text = SpannableString(formatMinutes(minutes))
+        for (unit in Regex("[a-z]+").findAll(text)) {
+            text.setSpan(RelativeSizeSpan(0.5f), unit.range.first, unit.range.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        return text
     }
 }
 

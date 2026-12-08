@@ -25,6 +25,17 @@ data class FocusSession(val startAt: Long, val endAt: Long, val work: Int = 0, v
         return left.coerceAtMost(remaining(now))
     }
 
+    /** How much of the current work or rest period has passed, from 0 to 1. */
+    fun progress(now: Long): Float {
+        val length = when {
+            !pomodoro -> endAt - startAt
+            isBreak(now) -> rest * MINUTE
+            else -> work * MINUTE
+        }
+        if (length <= 0) return 0f
+        return (1f - periodRemaining(now).toFloat() / length).coerceIn(0f, 1f)
+    }
+
     /** The stretches up to [until] that count as focused time: rests are left out. */
     fun focused(until: Long): List<LongRange> {
         // Versions before 1.3.0 stored an end of 0 for a session with no limit.
