@@ -29,7 +29,6 @@ import app.still.launcher.core.FocusSession
 import app.still.launcher.core.Sound
 import app.still.launcher.core.Tally
 import app.still.launcher.ui.DefaultHome
-import app.still.launcher.ui.HomeActivity
 
 /**
  * Everything a block does to the phone: the lock, notifications and the sound. [sync] brings
@@ -160,12 +159,8 @@ class Blocks(private val app: StillApp) {
         val now = SystemClock.uptimeMillis()
         if (now - bouncedAt < 900) return false
         bouncedAt = now
-        val intent = if (DefaultHome.isDefault(app)) {
-            Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-        } else {
-            Intent(app, HomeActivity::class.java)
-        }
-        return runCatching { app.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
+        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        return runCatching { app.startActivity(home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
     }
 
     /**
@@ -178,6 +173,7 @@ class Blocks(private val app: StillApp) {
         app.apps.always.forEach { set.add(it.packageName) }
         AppKey.resolveAll(prefs.allowed, app.apps.apps).forEach { set.add(it.packageName) }
         if (prefs.music) app.apps.music.forEach { set.add(it.packageName) }
+        if (prefs.banking) app.apps.banking.forEach { set.add(it.packageName) }
         app.getSystemService(InputMethodManager::class.java).enabledInputMethodList
             .forEach { set.add(it.packageName) }
         runCatching { app.getSystemService(TelecomManager::class.java).defaultDialerPackage }
@@ -273,10 +269,11 @@ class Blocks(private val app: StillApp) {
             return mode == AppOpsManager.MODE_ALLOWED
         }
 
-        /** "Display over other apps" lets Still come to the front. Nothing is ever drawn over. */
-        fun overlayAllowed(context: Context) = Settings.canDrawOverlays(context)
-
-        fun lockReady(context: Context) = usageAllowed(context) && overlayAllowed(context)
+        /**
+         * Android lets the default home app come to the front from the background, so being
+         * the default is all the lock needs besides usage access.
+         */
+        fun lockReady(context: Context) = usageAllowed(context) && DefaultHome.isDefault(context)
 
         fun notificationAccess(context: Context): Boolean {
             val on = Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners") ?: return false

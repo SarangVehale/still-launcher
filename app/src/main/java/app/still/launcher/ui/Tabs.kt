@@ -72,31 +72,43 @@ class AllowedTab(private val screen: HomeScreen) {
         }
         right.addView(always, screen.fixed(if (screen.compact) 56 else 72, top = screen.gap(right)))
 
-        val names = activity.apps.music.joinToString(", ") { it.label }.ifEmpty { "None found" }
-        val music = screen.row().apply {
-            gravity = Gravity.CENTER_VERTICAL
-            background = style.card(colors.surface)
-            setPadding(activity.dp(20), activity.dp(12), activity.dp(20), activity.dp(12))
-            addView(screen.column().apply {
-                addView(style.text("Music stays open", Type.BODY).apply { typeface = style.strong })
-                addView(style.text(names, Type.LABEL, colors.muted).apply {
-                    maxLines = 2
+        right.addView(keepOpen("Music stays open", activity.apps.music, prefs.music, editable) { prefs.music = it },
+            LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(GAP) })
+        right.addView(keepOpen("Banking stays open", activity.apps.banking, prefs.banking, editable) { prefs.banking = it },
+            LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(GAP) })
+        if (screen.wide) right.addView(View(activity), screen.share(1f, top = 0))
+    }
+
+    /** A kind of app that stays open, with the ones found on this phone named under it. */
+    private fun keepOpen(
+        title: String,
+        found: List<AppEntry>,
+        on: Boolean,
+        editable: Boolean,
+        save: (Boolean) -> Unit,
+    ): View = screen.row().apply {
+        val padding = activity.dp(if (screen.compact) 8 else 12)
+        gravity = Gravity.CENTER_VERTICAL
+        background = style.card(colors.surface)
+        setPadding(activity.dp(20), padding, activity.dp(20), padding)
+        addView(screen.column().apply {
+            addView(style.text(title, Type.BODY).apply { typeface = style.strong })
+            addView(style.text(found.joinToString(", ") { it.label }.ifEmpty { "None found" }, Type.LABEL, colors.muted)
+                .apply {
+                    maxLines = if (screen.compact) 1 else 2
                     ellipsize = TextUtils.TruncateAt.END
                     setPadding(0, activity.dp(4), 0, 0)
                 })
-            }, LinearLayout.LayoutParams(0, WRAP, 1f).apply { marginEnd = activity.dp(12) })
-            addView(Switch(activity, colors, prefs.music))
-            contentDescription = "Music apps stay open, ${if (prefs.music) "on" else "off"}"
-            if (editable) {
-                isFocusable = true
-                setOnClickListener {
-                    prefs.music = !prefs.music
-                    activity.allowedChanged()
-                }
+        }, LinearLayout.LayoutParams(0, WRAP, 1f).apply { marginEnd = activity.dp(12) })
+        addView(Switch(activity, colors, on))
+        contentDescription = "$title, ${if (on) "on" else "off"}"
+        if (editable) {
+            isFocusable = true
+            setOnClickListener {
+                save(!on)
+                activity.allowedChanged()
             }
         }
-        right.addView(music, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(GAP) })
-        if (screen.wide) right.addView(View(activity), screen.share(1f, top = 0))
     }
 
     /** One app, the "+" that follows the last, or an empty space that keeps the row's shape. */

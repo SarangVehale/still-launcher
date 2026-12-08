@@ -9,6 +9,22 @@ the time.
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-09
+
+**Installs as a new app.** The application ID is now `io.github.sarangvehale.still`. Back up
+your settings in 1.x, restore them here, grant the permissions again and uninstall 1.x.
+
+### Added
+- Banking and payment apps stay open during blocks (can be switched off).
+- Dock apps can be added, removed and reordered in Settings.
+- Plain dock icons: one-colour shapes of one size, without round backgrounds.
+- A button to set a plain wallpaper in the theme colour, which is what shows while swiping home.
+
+### Changed
+- The phone lock no longer needs "display over other apps". It needs usage access, and Still as
+  the home app.
+- The screen shown while Still starts follows the theme instead of being black.
+
 ## [1.9.0] - 2026-12-08
 
 ### Added

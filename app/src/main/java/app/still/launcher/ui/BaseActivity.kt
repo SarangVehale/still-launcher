@@ -1,5 +1,6 @@
 package app.still.launcher.ui
 
+import app.still.launcher.R
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.graphics.drawable.ColorDrawable
@@ -48,6 +49,11 @@ abstract class BaseActivity : Activity() {
      * the same.
      */
     private fun handleInsets() {
+        // What shows before the first frame, and behind the app while it is being redrawn.
+        window.setBackgroundDrawable(ColorDrawable(style.colors.background))
+        if (Build.VERSION.SDK_INT >= 33) {
+            splashScreen.setSplashScreenTheme(if (style.colors.light) R.style.Theme_Still else R.style.Theme_Still_Dark)
+        }
         if (Build.VERSION.SDK_INT < 30) return
         window.setDecorFitsSystemWindows(false)
         window.isStatusBarContrastEnforced = false

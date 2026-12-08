@@ -3,12 +3,13 @@
 [![CI](https://github.com/SarangVehale/still-launcher/actions/workflows/ci.yml/badge.svg)](https://github.com/SarangVehale/still-launcher/actions/workflows/ci.yml)
 
 An Android home screen built around timed focus blocks. Rounded tiles, block figures and one
-accent colour. The layout follows Blockit, a focus-timer app, closely; the name, figures,
+accent colour. The layout is inspired by Blockit, a focus-timer app; the name, figures,
 icons and code are Still's own.
 
 * Android 8.0 (API 26) or later; targets API 37.
-* No network or analytics, and no accessibility service. Calendar, usage access, display over
-  apps, notification access and Do Not Disturb access each do nothing until you allow them.
+* No network, analytics or accessibility service, and nothing drawn over other apps. Calendar,
+  usage access, notification access and Do Not Disturb access each do nothing until you allow
+  them.
 * A small APK, of which the two bundled fonts are the largest part. See
   [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
@@ -28,7 +29,7 @@ New here? Follow the [walkthrough](docs/WALKTHROUGH.md).
 |---|---|
 | **Home** | The time (tap for alarms), date (tap for calendar), battery and next alarm; your calendar for the coming week; a dock with search, up to seven apps and the phone |
 | **Focus** | Pomodoro first and largest, then 15 min, 45 min, 3 h and **End at**; an upright wheel with 5-minute buttons for any length; **Slide to start** |
-| **Allowed** | Can be hidden in Settings. The apps that stay open during a block, a switch for music apps, and the three always allowed (phone, messages, camera) |
+| **Allowed** | Can be hidden in Settings. The apps that stay open during a block, switches for music and for banking apps, and the three always allowed (phone, messages, camera) |
 | **Routines** | Off unless switched on in Settings. Three blocks that start by themselves: days, start and end |
 | **Stats** | A day, week, month or year at a time: total, bars, blocks finished and left early, streak, and which apps were turned away |
 
@@ -41,6 +42,13 @@ focused minutes. Top right are your parachutes and Settings.
 **Finding apps.** Swipe down anywhere, or tap the search icon in the dock. Swipe up (changeable) lists
 everything A to Z with a letter rail. Type a sum such as `1200*15%` and the answer appears;
 tap it to copy.
+
+**The dock.** Settings → Home screen → **Dock apps** adds, removes and reorders. Its icons are
+drawn as plain shapes of one size, without their round backgrounds (**Plain dock icons**).
+
+**Swiping home.** The gesture animation belongs to your phone's own recents screen, which shows
+your wallpaper behind the app. Settings → Look → **Plain wallpaper in the theme colour** makes
+that blend in with Still, if you want your wallpaper replaced.
 
 **Touch and hold an app** for its own shortcuts, and to add it to the dock or move it left, **allow** it
 during blocks, make it **pause five seconds before opening**, **rename** it, **hide** it from the
@@ -79,6 +87,11 @@ locked.
   the cost.
 * **Music apps stay open** (on by default): apps that declare themselves audio apps, and common
   players. YouTube is never counted as one.
+* **Banking and payment apps stay open** (on by default): apps that act as a payment card over
+  NFC, common banks and UPI apps, apps with "bank" in their name, and apps that open payment
+  links and are named like one. Shops and chat apps that can also take payments do not count.
+  The Allowed tab names what was found; add any other app by hand. A bank's one-time-password
+  page may open in your browser, so allow the browser if you pay by card during blocks.
 * **Pomodoro**: focus, break and up to 8 cycles are set in Settings; everything is open in a break.
 * **Sound**: rain, waves, white noise or city, generated as it plays; fades over the last minute.
 
@@ -98,10 +111,11 @@ them without a sound.
 
 ## Phone lock
 
-Allow two things in Settings → Blocks: **usage access** (which app opened) and **display over
-apps** (so Android lets Still come to the front; nothing is drawn over other apps). It runs as a
-foreground service only while a block is on. If Android calls a setting restricted for a
-sideloaded app: App info → ⋮ → **Allow restricted settings**, then try again.
+Two things are needed: Still must be your **home app**, and it needs **usage access** (which
+app opened). Android lets the home app bring itself to the front, so no "display over other
+apps" permission is asked for. A foreground service runs only while a block is on. If Android
+calls a setting restricted for a sideloaded app: App info → ⋮ → **Allow restricted settings**,
+then try again.
 
 Opening anything not allowed returns you to Still within about a second. Always usable:
 phone, messages, camera, clock and alarms, keyboards, the "confirm it's you" fingerprint or PIN
@@ -120,7 +134,8 @@ youtube.com. Time is counted from the timer.
 ## Installing
 
 Download `still-x.y.z.apk` from [Releases](https://github.com/SarangVehale/still-launcher/releases),
-then copy it to the phone and open it, or:
+or point [Obtainium](https://github.com/ImranR98/Obtainium) at this repository to receive
+updates. Copy the APK to the phone and open it, or:
 
 ```sh
 adb install -r still-x.y.z.apk
@@ -129,6 +144,10 @@ adb install -r still-x.y.z.apk
 Open **Still** once, tap **Set as default launcher**, and confirm. To go back: Android Settings →
 Apps → Default apps → Home app. Keep another launcher installed (your phone's own is fine) while
 you try it.
+
+> **Coming from 1.x:** 2.0.0 has a new application ID, so it installs beside the old app rather
+> than over it. Back up your settings in the old one, restore them in the new one, grant the
+> permissions again, then uninstall the old one.
 
 ## Building
 
