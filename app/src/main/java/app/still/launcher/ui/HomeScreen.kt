@@ -557,7 +557,7 @@ class HomeScreen(val activity: HomeActivity) {
             setOnClickListener { activity.openSearch() }
         }, cell, MATCH)
         for (app in shown) icons.addView(appIcon(app, side), cell, MATCH)
-        if (home && chosen.size < Prefs.FAVORITES && activity.apps.loaded) {
+        if (home && shown.size < Prefs.DOCK && activity.apps.loaded) {
             icons.addView(text("+", Type.APP, colors.muted).apply {
                 isFocusable = true
                 contentDescription = "Add an app to the dock"

@@ -533,14 +533,18 @@ class HomeActivity : BaseActivity() {
 
     // --- Home apps ---
 
-    private fun favoriteKeys() = AppKey.resolveAll(prefs.favorites, apps.apps).map { it.key }
+    /** The dock's apps. The phone has its own button beside them and takes none of their places. */
+    private fun dockApps(): List<AppEntry> =
+        AppKey.resolveAll(prefs.favorites, apps.apps).filter { it.key != apps.always.firstOrNull()?.key }
+
+    private fun favoriteKeys() = dockApps().map { it.key }
 
     fun addFavorite() = openSearch(allApps = true, hint = "Add to the dock") { app ->
         val keys = favoriteKeys()
         if (app.key in keys) {
             toast("${app.label} is already in the dock")
         } else {
-            prefs.favorites = (keys + app.key).take(Prefs.FAVORITES)
+            prefs.favorites = (keys + app.key).take(Prefs.DOCK)
             closeSearch(animate = true)
             render()
         }
@@ -755,7 +759,7 @@ class HomeActivity : BaseActivity() {
             val keys = favoriteKeys()
             val at = keys.indexOf(app.key)
             if (at < 0) {
-                if (keys.size < Prefs.FAVORITES) option("Add to the dock") {
+                if (keys.size < Prefs.DOCK && app.key != apps.always.firstOrNull()?.key) option("Add to the dock") {
                     prefs.favorites = keys + app.key
                     onAppsChanged()
                 }

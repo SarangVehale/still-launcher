@@ -176,4 +176,4 @@ Signing and releases: [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Licence
 
-[MIT](LICENSE). The bundled fonts are under the SIL Open Font License 1.1.
+[MIT](LICENSE). The bundled fonts are under the SIL Open Font License 1.1 ([NOTICE](NOTICE)).
