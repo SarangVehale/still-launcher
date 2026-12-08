@@ -107,7 +107,7 @@ class Prefs(context: Context) {
     /** The Routines tab, and routines starting by themselves. */
     var routinesShown by Flag("routines_shown", false)
     var allowedShown by Flag("allowed_shown", true)
-    /** On a charger during a block: keep the screen on and let it turn with the phone. */
+    /** On a charger during a block: turn with the phone, and stay on as a desk clock. */
     var deskCharging by Flag("desk_charging", true)
 
     /** Brings settings saved by an earlier version, or restored from its backup, up to date. */

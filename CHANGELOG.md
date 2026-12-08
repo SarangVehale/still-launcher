@@ -13,7 +13,8 @@ the time.
 
 ### Added
 - A desk view: turned sideways, a running block is a full-screen countdown with a progress line.
-- On a charger during a block the screen stays on and turns with the phone (can be switched off).
+- On a charger during a block the screen turns with the phone, and the desk view stays on
+  (can be switched off).
 - Statistics by week, and a bar can be touched to read it.
 
 ### Changed

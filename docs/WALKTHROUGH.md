@@ -44,9 +44,9 @@ Tap **Apps** or swipe left for the allowed apps. **+15 min** extends, up to four
 <img src="screenshots/desk.png" width="640" alt="The desk view, sideways">
 
 Turn the phone sideways during a block for a full-screen countdown. While it charges, the screen
-stays on and turns with the phone, even if rotation is locked, and the picture shifts slightly
-each minute to spare an OLED screen. Switch this off in Settings → Blocks →
-**Screen stays on while charging**.
+turns with the phone, even if rotation is locked, and this sideways clock stays on; the picture
+shifts slightly each minute to spare an OLED screen. Upright, the screen turns off as usual.
+Switch this off in Settings → Blocks → **Desk clock on a charger**.
 
 ## 8. Look back
 <img src="screenshots/stats.png" width="260" alt="Statistics for a week"> <img src="screenshots/tower.png" width="260" alt="The tower">
