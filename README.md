@@ -172,6 +172,7 @@ Signing and releases: [docs/RELEASING.md](docs/RELEASING.md).
 | [Performance](docs/PERFORMANCE.md) | Measurements |
 | [Releasing](docs/RELEASING.md) | Branches, versions, signing |
 | [Contributing](CONTRIBUTING.md) | Setting up and project rules |
+| [F-Droid](docs/fdroid/README.md) | Submission recipe and timing |
 
 ## Licence
 
