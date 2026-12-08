@@ -1,0 +1,489 @@
+package app.still.launcher.data
+
+import android.content.Context
+import android.content.SharedPreferences
+import app.still.launcher.core.Accent
+import app.still.launcher.core.BackupCodec
+import app.still.launcher.core.ClockStyle
+import app.still.launcher.core.Field
+import app.still.launcher.core.ExitRule
+import app.still.launcher.core.FocusSession
+import app.still.launcher.core.History
+import app.still.launcher.core.Parachutes
+import app.still.launcher.core.Routine
+import app.still.launcher.core.Sound
+import app.still.launcher.core.Tally
+import app.still.launcher.core.ThemeClock
+import app.still.launcher.core.GestureAction
+import app.still.launcher.core.MatchMode
+import app.still.launcher.core.ResultOrder
+import app.still.launcher.core.TextSize
+import app.still.launcher.core.Theme
+import app.still.launcher.core.Typeface
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
+import kotlin.properties.ReadWriteProperty
+import kotlin.reflect.KProperty
+
+/** All persistent state. SharedPreferences keeps it in memory after the first read. */
+class Prefs(context: Context) {
+    private val store: SharedPreferences = context.getSharedPreferences("still", Context.MODE_PRIVATE)
+
+    /** Told whenever something that the lock depends on has changed. */
+    var onBlockChange: () -> Unit = {}
+
+    // Appearance
+    var showDate by Flag("show_date", true)
+    var showBattery by Flag("show_battery", true)
+    var hideStatusBar by Flag("hide_status_bar", false)
+    var textSize by Choice("text_size", TextSize.NORMAL, TextSize.entries)
+    var typeface by Choice("typeface", Typeface.OUTFIT, Typeface.entries)
+    var clockStyle by Choice("clock_style", ClockStyle.BLOCKS, ClockStyle.entries)
+    var theme by Choice("theme", Theme.PAPER, Theme.entries)
+    var accent by Choice("accent", Accent.EMBER, Accent.entries)
+    /** When the automatic theme turns dark and light, in minutes after midnight. */
+    var darkFrom by Count("dark_from", 20 * 60, HALF_HOURS)
+    var lightFrom by Count("light_from", 7 * 60, HALF_HOURS)
+
+    /** The theme to draw now. */
+    fun look(systemDark: Boolean): Theme {
+        val time = LocalTime.now()
+        return ThemeClock.resolve(theme, time.hour * 60 + time.minute, darkFrom, lightFrom, systemDark)
+    }
+    var letterRail by Flag("letter_rail", true)
+
+    // Search
+    var recentsEnabled by Flag("recents_enabled", true)
+    var searchIcons by Flag("search_icons", false)
+    var resultOrder by Choice("result_order", ResultOrder.BEST_MATCH, ResultOrder.entries)
+    var matchMode by Choice("match_mode", MatchMode.ANYWHERE, MatchMode.entries)
+    var autoKeyboard by Flag("auto_keyboard", true)
+    var autoOpenSingle by Flag("auto_open_single", false)
+    var recents by Keys("recents")
+
+    // Gestures
+    var swipeUp by Action("gesture_swipe_up", GestureAction.ALL_APPS)
+    var swipeLeft by Action("gesture_swipe_left")
+    var swipeRight by Action("gesture_swipe_right")
+    var doubleTap by Action("gesture_double_tap")
+
+    // Home and the app list
+    var favorites by Keys("favorites")
+    /** Widget ids belong to this phone, so they are not part of a backup. */
+    var widgets by Keys("widgets")
+    var askedCalendar by Flag("asked_calendar", false)
+    val hasFavorites get() = store.contains("favorites")
+    var hidden by Keys("hidden")
+    /** Apps that wait a few seconds before opening. */
+    var paused by Keys("paused")
+    private var nameLines by Keys("names")
+
+    /** Your own names for apps, by key. */
+    fun names(): Map<String, String> = nameLines.mapNotNull { line ->
+        val parts = line.split('\t', limit = 2)
+        if (parts.size == 2) parts[0] to parts[1] else null
+    }.toMap()
+
+    fun setName(key: String, name: String) {
+        val kept = nameLines.filterNot { it.substringBefore('\t') == key }
+        val clean = name.replace(Regex("\\s+"), " ").trim().take(60)
+        nameLines = if (clean.isEmpty()) kept else kept + "$key\t$clean"
+    }
+
+    // The apps that stay usable during a block. The key is from the days of three bags.
+    var allowed: List<String>
+        get() = allowedLines
+        set(value) {
+            allowedLines = value.distinct().take(ALLOWED)
+            onBlockChange()
+        }
+    private var allowedLines by Keys("bag_0")
+    val hasAllowed get() = store.contains("bag_0")
+    /** Music and audiobook apps stay open without being listed. */
+    var music by Flag("music", true)
+    /** The Routines tab, and routines starting by themselves. */
+    var routinesShown by Flag("routines_shown", false)
+    var allowedShown by Flag("allowed_shown", true)
+
+    /** Brings settings saved by an earlier version, or restored from its backup, up to date. */
+    private fun upgrade() {
+        if (store.getInt("schema", 1) >= SCHEMA_VERSION) return
+        val editor = store.edit().putInt("schema", SCHEMA_VERSION)
+        if (store.contains("bag_0") || store.contains("bag_1") || store.contains("bag_2")) {
+            val bags = listOf("bag_0", "bag_1", "bag_2")
+                .flatMap { store.getString(it, "")!!.split('\n') }
+                .filter { it.isNotEmpty() }.distinct()
+            editor.putString("bag_0", bags.take(ALLOWED).joinToString("\n"))
+        }
+        editor.remove("bag_1").remove("bag_2").remove("active_bag")
+        // "Silence notifications" became "only allowed apps may notify", which is on by default.
+        editor.remove("silence")
+        if (anyRoutineEnabled) editor.putBoolean("routines_shown", true)
+        editor.apply()
+    }
+
+    /** Pinned and essential apps from versions before bags, or from their backups. */
+    val legacyApps: List<String> by Keys("pinned")
+    val legacyEssentials: List<String> by Keys("essentials")
+
+    // Session set-up
+    var minutes: Int
+        get() = store.getInt("minutes", 15).coerceIn(1, FocusSession.MAX_MINUTES)
+        set(value) = store.edit().putInt("minutes", value.coerceIn(1, FocusSession.MAX_MINUTES)).apply()
+    var customEnd: Int
+        get() = store.getInt("custom_end", 12 * 60).coerceIn(0, 1439)
+        set(value) = store.edit().putInt("custom_end", value).apply()
+    var pomodoro by Flag("pomodoro", false)
+    /** The block ends at [customEnd] rather than lasting [minutes]. */
+    var until by Flag("until", false)
+    var exitRule by Choice("exit_rule", ExitRule.PARACHUTE, ExitRule.entries)
+    var pomodoroWork by Count("pomo_work", FocusSession.POMODORO_WORK, WORK_CHOICES)
+    var pomodoroRest by Count("pomo_rest", FocusSession.POMODORO_REST, REST_CHOICES)
+    var pomodoroCycles by Count("pomo_cycles", FocusSession.POMODORO_CYCLES, CYCLE_CHOICES)
+    var silence by Flag("silence", true)
+    var sound by Choice("sound", Sound.OFF, Sound.entries)
+    /** True while Do Not Disturb is on because Still turned it on. Not part of backups. */
+    var silencing by Flag("silencing", false)
+    private var policyLines by Keys("saved_policy")
+    /** The phone's Do Not Disturb policy from before a block, on Android 14 and earlier. */
+    var savedPolicy: List<Int>
+        get() = policyLines.mapNotNull { it.toIntOrNull() }
+        set(value) {
+            policyLines = value.map { it.toString() }
+        }
+
+    fun routine(index: Int): Routine =
+        store.getString("routine_$index", null)?.let(Routine::decode) ?: Routine.DEFAULT
+
+    /** A change applies from the next start: editing a routine never locks the screen there and then. */
+    fun setRoutine(index: Int, routine: Routine) = store.edit()
+        .putString("routine_$index", routine.encode())
+        .putLong("routine_armed_$index", System.currentTimeMillis())
+        .apply()
+        .also { onBlockChange() }
+
+    /** When the next routine starts, or null. */
+    fun nextRoutine(now: Long): Long? {
+        if (!routinesShown) return null
+        val zone = ZoneId.systemDefault()
+        val local = Instant.ofEpochMilli(now).atZone(zone).toLocalDateTime()
+        return (0 until ROUTINES).mapNotNull { routine(it).nextStart(local) }
+            .minOrNull()?.atZone(zone)?.toInstant()?.toEpochMilli()
+    }
+
+    private val anyRoutineEnabled get() = (0 until ROUTINES).any { routine(it).enabled }
+    val anyRoutine get() = routinesShown && anyRoutineEnabled
+
+    // History and parachutes
+    private var historyLines by Keys("history")
+
+    // Decoding grows with use, and the home screen asks on every build.
+    private var decodedFrom: String? = null
+    private var decoded: Map<LocalDateTime, Int> = emptyMap()
+
+    fun history(): Map<LocalDateTime, Int> {
+        val raw = store.getString("history", "")!!
+        if (raw != decodedFrom) {
+            decoded = History.decode(historyLines)
+            decodedFrom = raw
+        }
+        return decoded
+    }
+
+    fun adjustParachutes(by: Int) = saveParachutes(parachutes().adjusted(by))
+
+    private var tallyLines by Keys("tally")
+    fun tally() = Tally.decode(tallyLines)
+    fun count(what: String) {
+        tallyLines = Tally.add(tallyLines, LocalDate.now(), what)
+    }
+
+    fun parachutes() = Parachutes(
+        store.getInt("parachutes", Parachutes.START).coerceIn(0, Parachutes.MAX),
+        store.getInt("parachute_weeks", 0).coerceAtLeast(0),
+    )
+
+    private fun saveParachutes(value: Parachutes) =
+        store.edit().putInt("parachutes", value.count).putInt("parachute_weeks", value.weeksRewarded).apply()
+
+    // Internal: not part of backups.
+    /** Set when a timed session ran out, until the home screen has said so. */
+    var completedNotice by Flag("completed_notice", false)
+
+    /** How many times the running session has been lengthened. */
+    val extensions get() = store.getInt("extensions", 0)
+
+    /** The running session, or null. Reading it ends a session whose time is up and starts a due routine. */
+    fun session(now: Long = System.currentTimeMillis()): FocusSession? {
+        if (store.getBoolean("focus_active", false)) {
+            val session = FocusSession(
+                store.getLong("focus_start", now), store.getLong("focus_end", 0),
+                store.getInt("focus_work", 0), store.getInt("focus_rest", 0),
+            )
+            if (!session.isExpired(now)) return session
+            finish(session, session.endAt)
+            // An unlimited session left over from an older version is dropped without a word.
+            completedNotice = session.endAt > session.startAt
+        }
+        return dueRoutine(now)
+    }
+
+    private fun dueRoutine(now: Long): FocusSession? {
+        // As with a long block, a routine that cannot be left for free needs a parachute.
+        if (exitRule == ExitRule.PARACHUTE && parachutes().count == 0) return null
+        if (!routinesShown) return null
+        // A routine ended early stays ended until its window has passed.
+        if (now < store.getLong("routine_dismissed", 0)) return null
+        val zone = ZoneId.systemDefault()
+        val local = Instant.ofEpochMilli(now).atZone(zone).toLocalDateTime()
+        fun millis(time: LocalDateTime) = time.atZone(zone).toInstant().toEpochMilli()
+        val end = (0 until ROUTINES).mapNotNull { index ->
+            val window = routine(index).window(local) ?: return@mapNotNull null
+            millis(window.second).takeIf { millis(window.first) >= store.getLong("routine_armed_$index", 0) }
+        }.maxOrNull() ?: return null
+        val session = FocusSession(now, end)
+        if (session.isExpired(now)) return null
+        begin(session, routine = true)
+        return session
+    }
+
+    fun begin(session: FocusSession, routine: Boolean = false) {
+        store.edit()
+            .putBoolean("focus_active", true)
+            .putLong("focus_start", session.startAt)
+            .putLong("focus_end", session.endAt)
+            .putInt("focus_work", session.work)
+            .putInt("focus_rest", session.rest)
+            .putBoolean("focus_routine", routine)
+            .remove("extensions")
+            .putBoolean("completed_notice", false)
+            .apply()
+        onBlockChange()
+    }
+
+    fun extend(minutes: Int) {
+        val session = session() ?: return
+        store.edit()
+            .putLong("focus_end", session.extended(minutes).endAt)
+            .putInt("extensions", extensions + 1)
+            .apply()
+        onBlockChange()
+    }
+
+    /** Ends the session before its time, spending a parachute if [spend]. */
+    fun leave(spend: Boolean, now: Long = System.currentTimeMillis()) {
+        val session = session(now) ?: return
+        if (spend) parachutes().let { saveParachutes(it.copy(count = (it.count - 1).coerceAtLeast(0))) }
+        if (store.getBoolean("focus_routine", false)) {
+            store.edit().putLong("routine_dismissed", session.endAt).apply()
+        }
+        finish(session, now)
+    }
+
+    private fun finish(session: FocusSession, until: Long) {
+        val zone = ZoneId.systemDefault()
+        val hours = History.add(history(), session.focused(until), zone)
+        historyLines = History.encode(hours)
+        count(if (until < session.endAt) Tally.LEFT else Tally.DONE)
+        val today = Instant.ofEpochMilli(until).atZone(zone).toLocalDate()
+        saveParachutes(parachutes().earn(History.streak(History.byDay(hours), today)))
+        store.edit()
+            .remove("focus_active").remove("focus_start").remove("focus_end")
+            .remove("focus_work").remove("focus_rest").remove("focus_routine").remove("extensions")
+            .apply()
+        onBlockChange()
+    }
+
+    /** Clearing keeps note of a Do Not Disturb that is still Still's to switch off. */
+    private fun cleared() = store.edit().clear().apply { if (silencing) putBoolean("silencing", true) }
+
+    fun reset() {
+        cleared().apply()
+        upgrade()
+    }
+
+    fun exportBackup(): String = BackupCodec.encode(
+        SCHEMA,
+        buildMap {
+            put("show_date", showDate)
+            put("show_battery", showBattery)
+            put("hide_status_bar", hideStatusBar)
+            put("text_size", textSize.name)
+            put("typeface", typeface.name)
+            put("theme", theme.name)
+            put("dark_from", darkFrom)
+            put("light_from", lightFrom)
+            put("schema", SCHEMA_VERSION)
+            put("music", music)
+            put("routines_shown", routinesShown)
+            put("allowed_shown", allowedShown)
+            put("tally", tallyLines)
+            put("accent", accent.name)
+            put("clock_style", clockStyle.name)
+            put("letter_rail", letterRail)
+            put("recents_enabled", recentsEnabled)
+            put("search_icons", searchIcons)
+            put("result_order", resultOrder.name)
+            put("match_mode", matchMode.name)
+            put("auto_keyboard", autoKeyboard)
+            put("auto_open_single", autoOpenSingle)
+            put("gesture_swipe_up", swipeUp)
+            put("gesture_swipe_left", swipeLeft)
+            put("gesture_swipe_right", swipeRight)
+            put("gesture_double_tap", doubleTap)
+            put("bag_0", allowed)
+            if (hasFavorites) put("favorites", favorites)
+            put("hidden", hidden)
+            put("paused", paused)
+            put("names", nameLines)
+            put("minutes", minutes)
+            put("until", until)
+            put("custom_end", customEnd)
+            put("pomodoro", pomodoro)
+            put("exit_rule", exitRule.name)
+            put("pomo_work", pomodoroWork)
+            put("pomo_rest", pomodoroRest)
+            put("pomo_cycles", pomodoroCycles)
+            put("silence", silence)
+            put("sound", sound.name)
+            for (i in 0 until ROUTINES) put("routine_$i", routine(i).encode())
+            put("history", historyLines)
+            put("parachutes", parachutes().count)
+            put("parachute_weeks", parachutes().weeksRewarded)
+        },
+    )
+
+    /** Replaces all settings with the backup. Throws BackupException and changes nothing if invalid. */
+    fun importBackup(json: String) {
+        val values = BackupCodec.decode(SCHEMA, json)
+        val kept = widgets
+        val editor = cleared().putString("widgets", kept.joinToString("\n"))
+        // Restored routines, like edited ones, wait for their next start.
+        for (i in 0 until ROUTINES) editor.putLong("routine_armed_$i", System.currentTimeMillis())
+        for ((name, value) in values) {
+            when (value) {
+                is Boolean -> editor.putBoolean(name, value)
+                is Int -> editor.putInt(name, value)
+                is String -> editor.putString(name, value)
+                is List<*> -> editor.putString(name, value.joinToString("\n"))
+            }
+        }
+        editor.apply()
+        upgrade()
+    }
+
+    /** Drops stored references to an app that was uninstalled. */
+    fun forget(matches: (String) -> Boolean) {
+        if (allowed.any(matches)) allowed = allowed.filterNot(matches)
+        recents = recents.filterNot(matches)
+        if (favorites.any(matches)) favorites = favorites.filterNot(matches)
+        if (hidden.any(matches)) hidden = hidden.filterNot(matches)
+        if (paused.any(matches)) paused = paused.filterNot(matches)
+        if (names().keys.any(matches)) nameLines = nameLines.filterNot { matches(it.substringBefore('\t')) }
+        fun clean(action: String) =
+            if (GestureAction.appKey(action)?.let(matches) == true) GestureAction.NONE else action
+        swipeUp = clean(swipeUp)
+        swipeLeft = clean(swipeLeft)
+        swipeRight = clean(swipeRight)
+        doubleTap = clean(doubleTap)
+    }
+
+    private inner class Flag(val name: String, val default: Boolean) : ReadWriteProperty<Any, Boolean> {
+        override fun getValue(thisRef: Any, property: KProperty<*>) = store.getBoolean(name, default)
+        override fun setValue(thisRef: Any, property: KProperty<*>, value: Boolean) =
+            store.edit().putBoolean(name, value).apply()
+    }
+
+    private inner class Count(val name: String, val default: Int, val values: List<Int>) :
+        ReadWriteProperty<Any, Int> {
+        override fun getValue(thisRef: Any, property: KProperty<*>) =
+            store.getInt(name, default).takeIf { it in values } ?: default
+
+        override fun setValue(thisRef: Any, property: KProperty<*>, value: Int) =
+            store.edit().putInt(name, value).apply()
+    }
+
+    private inner class Choice<E : Enum<E>>(val name: String, val default: E, val values: List<E>) :
+        ReadWriteProperty<Any, E> {
+        override fun getValue(thisRef: Any, property: KProperty<*>): E {
+            val stored = store.getString(name, null)
+            return values.firstOrNull { it.name == stored } ?: default
+        }
+
+        override fun setValue(thisRef: Any, property: KProperty<*>, value: E) =
+            store.edit().putString(name, value.name).apply()
+    }
+
+    private inner class Keys(val name: String) : ReadWriteProperty<Any, List<String>> {
+        override fun getValue(thisRef: Any, property: KProperty<*>): List<String> =
+            store.getString(name, "")!!.split('\n').filter { it.isNotEmpty() }
+
+        override fun setValue(thisRef: Any, property: KProperty<*>, value: List<String>) =
+            store.edit().putString(name, value.joinToString("\n")).apply()
+    }
+
+    private inner class Action(val name: String, val default: String = GestureAction.NONE) :
+        ReadWriteProperty<Any, String> {
+        override fun getValue(thisRef: Any, property: KProperty<*>) =
+            store.getString(name, default)!!
+
+        override fun setValue(thisRef: Any, property: KProperty<*>, value: String) =
+            store.edit().putString(name, value).apply()
+    }
+
+    // After every property above, which [upgrade] may read.
+    init {
+        upgrade()
+    }
+
+    companion object {
+        const val MAX_RECENTS = 5
+        const val FAVORITES = 8
+        const val ALLOWED = 40
+        private const val SCHEMA_VERSION = 2
+        val HALF_HOURS = (0 until 24 * 60 step 30).toList()
+        const val ROUTINES = 3
+        private const val MAX_KEYS = 2000
+        val WORK_CHOICES = listOf(10, 15, 20, 25, 30, 40, 45, 50, 60, 75, 90)
+        val REST_CHOICES = listOf(3, 5, 10, 15, 20, 30)
+        val CYCLE_CHOICES = (1..FocusSession.MAX_CYCLES).toList()
+
+        val SCHEMA: List<Field> = listOf(
+            Field.Flag("show_date"), Field.Flag("show_battery"), Field.Flag("hide_status_bar"),
+            Field.choice<TextSize>("text_size"), Field.choice<Typeface>("typeface"),
+            Field.choice<Theme>("theme"), Field.choice<Accent>("accent"),
+            Field.choice<ClockStyle>("clock_style"), Field.Flag("letter_rail"),
+            Field.Flag("recents_enabled"), Field.Flag("search_icons"),
+            Field.choice<ResultOrder>("result_order"), Field.choice<MatchMode>("match_mode"),
+            Field.Flag("auto_keyboard"), Field.Flag("auto_open_single"),
+            Field.Text("gesture_swipe_up", GestureAction::isValid),
+            Field.Text("gesture_swipe_left", GestureAction::isValid),
+            Field.Text("gesture_swipe_right", GestureAction::isValid),
+            Field.Text("gesture_double_tap", GestureAction::isValid),
+            // Only read, from backups made before bags.
+            Field.Keys("pinned", MAX_KEYS), Field.Keys("essentials", MAX_KEYS),
+            // A backup from before one list of allowed apps has three bags, merged on restore.
+            Field.Keys("bag_0", ALLOWED), Field.Keys("bag_1", ALLOWED), Field.Keys("bag_2", ALLOWED),
+            Field.Number("schema", (1..SCHEMA_VERSION).toList()),
+            Field.Number("dark_from", HALF_HOURS), Field.Number("light_from", HALF_HOURS),
+            Field.Flag("music"), Field.Flag("routines_shown"), Field.Flag("allowed_shown"), Field.Keys("tally", Tally.MAX_ENTRIES),
+            Field.Number("minutes", (1..FocusSession.MAX_MINUTES).toList()),
+            Field.Number("custom_end", (0..1439).toList()),
+            Field.Flag("pomodoro"), Field.Flag("until"), Field.choice<ExitRule>("exit_rule"),
+            Field.Number("pomo_work", WORK_CHOICES), Field.Number("pomo_rest", REST_CHOICES),
+            Field.Number("pomo_cycles", CYCLE_CHOICES),
+            Field.Flag("silence"), Field.choice<Sound>("sound"),
+            Field.Text("routine_0") { Routine.decode(it) != null },
+            Field.Text("routine_1") { Routine.decode(it) != null },
+            Field.Text("routine_2") { Routine.decode(it) != null },
+            Field.Keys("history", History.MAX_ENTRIES),
+            Field.Keys("favorites", FAVORITES), Field.Keys("hidden", MAX_KEYS),
+            Field.Keys("paused", MAX_KEYS), Field.Keys("names", MAX_KEYS),
+            Field.Number("parachutes", (0..Parachutes.MAX).toList()),
+            Field.Number("parachute_weeks", (0..10_000).toList()),
+        )
+    }
+}

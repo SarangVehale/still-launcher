@@ -1,0 +1,500 @@
+package app.still.launcher.ui
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.view.Gravity
+import android.view.View
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.Toast
+import app.still.launcher.BuildConfig
+import app.still.launcher.block.Blocks
+import app.still.launcher.data.Prefs
+import app.still.launcher.core.Sound
+import app.still.launcher.core.Accent
+import app.still.launcher.core.AppEntry
+import app.still.launcher.core.AppKey
+import app.still.launcher.core.ClockStyle
+import app.still.launcher.core.ExitRule
+import app.still.launcher.core.BackupException
+import app.still.launcher.core.GestureAction
+import app.still.launcher.core.MatchMode
+import app.still.launcher.core.ResultOrder
+import app.still.launcher.core.TextSize
+import app.still.launcher.core.Theme
+import app.still.launcher.core.Typeface
+import java.io.ByteArrayOutputStream
+import java.util.Locale
+
+/** One scrolling list of text rows. */
+class SettingsActivity : BaseActivity() {
+    private lateinit var column: LinearLayout
+    private lateinit var scroll: ScrollView
+    /** The tile that the next rows join, or null to start a new one. */
+    private var group: LinearLayout? = null
+
+    private val onAppsChanged: () -> Unit = { rebuild() }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        column = style.column().apply { setPadding(style.edge, dp(24), style.edge, dp(48)) }
+        scroll = ScrollView(this).apply {
+            isVerticalScrollBarEnabled = false
+            addView(column, MATCH, WRAP)
+        }
+        root.addView(scroll, MATCH, MATCH)
+        // A change of theme or font recreates the screen; stay where the user was.
+        val y = savedInstanceState?.getInt(STATE_SCROLL) ?: 0
+        if (y > 0) scroll.post { scroll.scrollTo(0, y) }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_SCROLL, scroll.scrollY)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        apps.addListener(onAppsChanged)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        still.blocks.changed()
+        showStatusBar(!prefs.hideStatusBar)
+        rebuild()
+    }
+
+    override fun onStop() {
+        apps.removeListener(onAppsChanged)
+        super.onStop()
+    }
+
+    override fun onBack() = finish()
+
+    private fun rebuild() {
+        column.removeAllViews()
+        group = null
+        buildRoot()
+    }
+
+    // --- Main page ---
+
+    private fun buildRoot() {
+        val session = prefs.session()
+        header("Settings") { finish() }
+
+        section("Blocks")
+        val locked = session != null
+        // Loosening the exit rule during a block would defeat it.
+        choice("Ending early", prefs.exitRule, ExitRule.entries, {
+            if (it == ExitRule.PARACHUTE) "Costs a parachute" else "Free"
+        }, enabled = !locked) { prefs.exitRule = it }
+        // The lock cannot be loosened from inside a block.
+        permission("Lock: usage access", Blocks.usageAllowed(this), !locked) {
+            LockSetup.open(this, android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS)
+        }
+        permission("Lock: display over apps", Blocks.overlayAllowed(this), !locked) {
+            LockSetup.open(this, android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
+        }
+        toggle("Music apps stay open", prefs.music, enabled = !locked) { prefs.music = it }
+        toggle("Only allowed apps may notify", prefs.silence, enabled = !locked) {
+            prefs.silence = it
+            still.blocks.sync()
+        }
+        if (prefs.silence) {
+            permission("Notification access", Blocks.notificationAccess(this), !locked) {
+                runCatching { startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+            }
+            permission("Do Not Disturb access", still.blocks.canSilence, !locked) {
+                runCatching { startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) }
+            }
+        }
+        choice("Sound", prefs.sound, Sound.entries, ::name) {
+            prefs.sound = it
+            still.blocks.sync()
+        }
+        choice("Pomodoro focus", prefs.pomodoroWork, Prefs.WORK_CHOICES, { "$it min" }, enabled = !locked) {
+            prefs.pomodoroWork = it
+        }
+        choice("Pomodoro break", prefs.pomodoroRest, Prefs.REST_CHOICES, { "$it min" }, enabled = !locked) {
+            prefs.pomodoroRest = it
+        }
+        choice("Pomodoro cycles", prefs.pomodoroCycles, Prefs.CYCLE_CHOICES, { "$it" }, enabled = !locked) {
+            prefs.pomodoroCycles = it
+        }
+        parachuteRow(enabled = !locked)
+        toggle("Allowed apps tab", prefs.allowedShown) { prefs.allowedShown = it }
+        toggle("Routines tab", prefs.routinesShown, enabled = !locked) {
+            prefs.routinesShown = it
+            still.blocks.changed()
+        }
+        note(
+            "Allowed apps are what still opens during a block; with the tab off, touch and hold any app to allow it. " +
+                "Routines are blocks that start by themselves at set times; with the tab off, none start.",
+        )
+        note(DISCLAIMER)
+
+        section("Look")
+        choice("Theme", prefs.theme, Theme.entries, {
+            when (it) {
+                Theme.AUTO -> "Auto by time"
+                Theme.SYSTEM -> "Follow phone"
+                else -> name(it)
+            }
+        }) {
+            prefs.theme = it
+            recreate()
+        }
+        if (prefs.theme == Theme.AUTO) {
+            choice("Dark from", prefs.darkFrom, Prefs.HALF_HOURS, ::clock) {
+                prefs.darkFrom = it
+                recreate()
+            }
+            choice("Light from", prefs.lightFrom, Prefs.HALF_HOURS, ::clock) {
+                prefs.lightFrom = it
+                recreate()
+            }
+        }
+        if (prefs.theme == Theme.SYSTEM) {
+            note("Follows the phone's dark theme, which Android can switch at sunset and sunrise (Display settings).")
+        }
+        choice("Accent colour", prefs.accent, Accent.entries, ::name) {
+            prefs.accent = it
+            recreate()
+        }
+        choice("Typeface", prefs.typeface, Typeface.entries, {
+            when (it) {
+                Typeface.GROTESK -> "Space Grotesk"
+                else -> name(it)
+            }
+        }) {
+            prefs.typeface = it
+            recreate()
+        }
+        choice("Text size", prefs.textSize, TextSize.entries, ::name) {
+            prefs.textSize = it
+            recreate()
+        }
+
+        section("Home screen")
+        choice("Figures", prefs.clockStyle, ClockStyle.entries, {
+            if (it == ClockStyle.TYPE) "Typeface" else name(it)
+        }) { prefs.clockStyle = it }
+        toggle("Date and time line", prefs.showDate) { prefs.showDate = it }
+        toggle("Battery percentage", prefs.showBattery) { prefs.showBattery = it }
+        toggle("Letter rail in All apps", prefs.letterRail) { prefs.letterRail = it }
+        toggle("Hide status bar", prefs.hideStatusBar) {
+            prefs.hideStatusBar = it
+            showStatusBar(!it)
+        }
+
+        section("Search")
+        toggle("Recently used apps", prefs.recentsEnabled) {
+            prefs.recentsEnabled = it
+            if (!it) prefs.recents = emptyList()
+        }
+        toggle("App icons", prefs.searchIcons) { prefs.searchIcons = it }
+        choice("Result order", prefs.resultOrder, ResultOrder.entries, {
+            if (it == ResultOrder.BEST_MATCH) "Best match" else "A to Z"
+        }) { prefs.resultOrder = it }
+        choice("Matching", prefs.matchMode, MatchMode.entries, {
+            if (it == MatchMode.ANYWHERE) "Anywhere in name" else "Start of words"
+        }) { prefs.matchMode = it }
+        toggle("Open keyboard automatically", prefs.autoKeyboard) { prefs.autoKeyboard = it }
+        toggle("Open a single match at once", prefs.autoOpenSingle) { prefs.autoOpenSingle = it }
+        note("All apps is always listed A to Z. The keyboard's Go key opens the marked result.")
+
+        row("Hidden apps", "${prefs.hidden.size}", enabled = prefs.hidden.isNotEmpty()) { showHidden() }
+
+        section("Gestures")
+        row("Swipe down", "Search", enabled = false)
+        row("Touch and hold", "Menu", enabled = false)
+        gesture("Double tap", prefs.doubleTap) { prefs.doubleTap = it }
+        gesture("Swipe up", prefs.swipeUp) { prefs.swipeUp = it }
+        gesture("Swipe left", prefs.swipeLeft) { prefs.swipeLeft = it }
+        gesture("Swipe right", prefs.swipeRight) { prefs.swipeRight = it }
+        note(
+            "Swipe down and touch-and-hold are fixed so that search and settings can never be lost.",
+        )
+
+        section("System")
+        val isDefault = DefaultHome.isDefault(this)
+        row("Default launcher", if (isDefault) "Still" else "Not set") { DefaultHome.request(this) }
+        row("Back up settings", "") { pickBackupTarget() }
+        row("Restore settings", if (locked) "Locked" else "", enabled = !locked) { pickBackupSource() }
+        row("Reset preferences", if (locked) "Locked" else "", enabled = !locked, color = style.colors.accent) {
+            sheet.confirm(
+                "Reset preferences?",
+                "All settings, allowed apps, routines and your tower are cleared.",
+                yes = "Reset", no = "Cancel",
+            ) {
+                prefs.reset()
+                apps.reload()
+                recreate()
+            }
+        }
+        row("About", "") {
+            sheet.show(
+                "About Still",
+                emptyList(),
+                "A launcher for choosing apps on purpose.\n\n" +
+                    "No network access or analytics. The phone lock sees only which app opened. " +
+                    "Everything stays on this device.\n\n" +
+                    "App icons, when shown, are drawn without colour.\n\n" +
+                    "Fonts: Outfit and Space Grotesk, under the SIL Open Font License 1.1.",
+            )
+        }
+        row("Version", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", enabled = false)
+    }
+
+    private fun name(value: Enum<*>) = value.name.lowercase().replaceFirstChar { it.uppercase() }
+
+    private fun header(title: String, onBack: () -> Unit) {
+        // The same round back button as the tower's.
+        column.addView(IconView(this, Icon.BACK, style.colors.text).apply {
+            background = style.pressable(style.colors.surface, dp(22).toFloat())
+            isFocusable = true
+            contentDescription = "Back"
+            setOnClickListener { onBack() }
+        }, dp(44), dp(44))
+        column.addView(style.text(title, Type.TITLE).apply {
+            typeface = style.strong
+            setPadding(style.inner, dp(20), style.inner, 0)
+        })
+    }
+
+    private fun section(title: String) {
+        group = null
+        column.addView(style.label(title).apply { setPadding(style.inner, dp(28), style.inner, dp(10)) })
+    }
+
+    private fun newGroup() = style.column().also {
+        style.tile(it, vertical = 6)
+        column.addView(it, MATCH, WRAP)
+        group = it
+    }
+
+    private fun note(text: String) {
+        group = null
+        column.addView(style.text(text, Type.LABEL, style.colors.muted).apply {
+            setLineSpacing(0f, 1.35f)
+            setPadding(style.inner, dp(10), style.inner, dp(10))
+        })
+    }
+
+    private fun row(
+        title: String,
+        value: String,
+        enabled: Boolean = true,
+        color: Int = style.colors.text,
+        control: View? = null,
+        onClick: () -> Unit = {},
+    ) {
+        val name = style.text(title, Type.BODY)
+        name.setTextColor(style.pressColors(if (enabled || control != null) color else style.colors.muted))
+        name.isDuplicateParentStateEnabled = true
+        val detail: View = control ?: style.text(value, Type.BODY, style.colors.muted).apply {
+            gravity = Gravity.END
+        }
+        val line = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(52)
+            setPadding(0, dp(8), 0, dp(8))
+            addView(name, LinearLayout.LayoutParams(0, WRAP, 1f).apply { marginEnd = dp(16) })
+            addView(detail, WRAP, WRAP)
+            contentDescription = if (value.isEmpty()) title else "$title, $value"
+        }
+        if (enabled) {
+            line.isFocusable = true
+            line.setOnClickListener { onClick() }
+        }
+        (group ?: newGroup()).addView(line, MATCH, WRAP)
+    }
+
+    private fun clock(minutes: Int) = String.format(Locale.ROOT, "%02d:%02d", minutes / 60, minutes % 60)
+
+    private fun permission(title: String, granted: Boolean, enabled: Boolean, open: () -> Unit) =
+        row(title, if (granted) "Allowed" else "Tap to allow", enabled = enabled, onClick = open)
+
+    /** The count with a button either side. */
+    private fun parachuteRow(enabled: Boolean) {
+        val control = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        fun step(label: String, by: Int, description: String) = style.text(label, Type.APP).apply {
+            gravity = Gravity.CENTER
+            background = style.pressable(style.colors.raised, dp(18).toFloat())
+            contentDescription = description
+            alpha = if (enabled) 1f else 0.4f
+            if (enabled) {
+                isFocusable = true
+                setOnClickListener {
+                    prefs.adjustParachutes(by)
+                    rebuild()
+                }
+            }
+        }
+        control.addView(step("−", -1, "One parachute fewer"), dp(48), dp(36))
+        control.addView(style.text("${prefs.parachutes().count}", Type.BODY).apply { gravity = Gravity.CENTER }, dp(48), WRAP)
+        control.addView(step("+", 1, "One parachute more"), dp(48), dp(36))
+        row("Parachutes", "", enabled = false, color = style.colors.text, control = control)
+    }
+
+    private fun toggle(title: String, value: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
+        row(title, if (value) "On" else "Off", enabled = enabled, control = Switch(this, style.colors, value)) {
+            onChange(!value)
+            rebuild()
+        }
+    }
+
+    private fun <T> choice(
+        title: String,
+        current: T,
+        options: List<T>,
+        label: (T) -> String,
+        enabled: Boolean = true,
+        onChange: (T) -> Unit,
+    ) {
+        row(title, label(current), enabled = enabled) {
+            sheet.show(title, options.map { option ->
+                Sheet.Option(label(option), selected = option == current) {
+                    onChange(option)
+                    rebuild()
+                }
+            })
+        }
+    }
+
+    private fun showHidden() {
+        val hidden = AppKey.resolveAll(prefs.hidden, apps.apps)
+        sheet.show("Tap to show again", hidden.map { app ->
+            Sheet.Option(app.label) {
+                prefs.hidden = prefs.hidden - app.key
+                rebuild()
+            }
+        })
+    }
+
+    private fun gesture(title: String, current: String, onChange: (String) -> Unit) {
+        fun describe(action: String): String = when (action) {
+            GestureAction.SEARCH -> "Search"
+            GestureAction.SETTINGS -> "Settings"
+            GestureAction.FOCUS -> "Go to the timer"
+            GestureAction.ALL_APPS -> "All apps"
+            GestureAction.NOTIFICATIONS -> "Notifications"
+            GestureAction.LOCK -> "Turn screen off"
+            else -> {
+                val key = GestureAction.appKey(action)
+                val app = key?.let { AppKey.resolveAll(listOf(it), apps.apps).firstOrNull() }
+                app?.let { "Open ${it.label}" } ?: "Nothing"
+            }
+        }
+        row(title, describe(current)) {
+            val options = GestureAction.FIXED.map { action ->
+                Sheet.Option(describe(action), selected = action == current) {
+                    onChange(action)
+                    rebuild()
+                }
+            } + Sheet.Option("Open an app…", selected = GestureAction.appKey(current) != null) {
+                chooseApp(title) {
+                    onChange(GestureAction.app(it.key))
+                    rebuild()
+                }
+            }
+            sheet.show(title, options)
+        }
+    }
+
+    private fun chooseApp(title: String, onChosen: (AppEntry) -> Unit) {
+        sheet.show("$title opens", apps.apps.map { app -> Sheet.Option(app.label) { onChosen(app) } })
+    }
+
+    // --- System ---
+
+    // The system file picker grants access to the one chosen file: no storage permission.
+    private fun pickBackupTarget() = startPicker(
+        Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("application/json").putExtra(Intent.EXTRA_TITLE, "still-backup.json"),
+        REQUEST_BACKUP,
+    )
+
+    private fun pickBackupSource() = startPicker(
+        // Some file providers label .json as plain bytes, so accept any type and validate.
+        Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),
+        REQUEST_RESTORE,
+    )
+
+    private fun startPicker(intent: Intent, request: Int) {
+        runCatching { startActivityForResult(intent, request) }
+            .onFailure { toast("This device has no file picker") }
+    }
+
+    @Deprecated("Framework result API; avoids an AndroidX dependency")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data ?: return
+        if (resultCode != RESULT_OK) return
+        when (requestCode) {
+            REQUEST_BACKUP -> writeBackup(uri)
+            REQUEST_RESTORE -> readBackup(uri)
+        }
+    }
+
+    // File access runs off the main thread: a document provider may be slow.
+    private fun writeBackup(uri: Uri) {
+        val json = prefs.exportBackup()
+        Thread {
+            val ok = runCatching {
+                contentResolver.openOutputStream(uri, "wt")!!.use { it.write(json.toByteArray()) }
+            }.isSuccess
+            runOnUiThread { toast(if (ok) "Settings backed up" else "Could not write the backup") }
+        }.start()
+    }
+
+    private fun readBackup(uri: Uri) {
+        Thread {
+            val json = runCatching {
+                contentResolver.openInputStream(uri)!!.use { input ->
+                    val out = ByteArrayOutputStream()
+                    val buffer = ByteArray(8192)
+                    while (true) {
+                        val n = input.read(buffer)
+                        if (n < 0) break
+                        out.write(buffer, 0, n)
+                        check(out.size() <= MAX_BACKUP_BYTES)
+                    }
+                    out.toString("UTF-8")
+                }
+            }.getOrNull()
+            runOnUiThread {
+                when {
+                    json == null -> toast("Could not read that file")
+                    prefs.session() != null -> toast("End the block before restoring")
+                    else -> try {
+                        prefs.importBackup(json)
+                        // Lists the apps again, which fills the first bag from an older backup.
+                        apps.reload()
+                        toast("Settings restored")
+                        recreate()
+                    } catch (e: BackupException) {
+                        toast(e.message ?: "Invalid backup")
+                    }
+                }
+            }
+        }.start()
+    }
+
+    private fun toast(message: String) =
+        Toast.makeText(applicationContext, message, Toast.LENGTH_SHORT).show()
+
+    companion object {
+        private const val STATE_SCROLL = "scroll"
+        private const val REQUEST_BACKUP = 1
+        private const val REQUEST_RESTORE = 2
+        private const val MAX_BACKUP_BYTES = 256 * 1024
+        private const val DISCLAIMER = "With the phone lock allowed, a block returns you to Still when you " +
+            "open anything not allowed. Calls, alarms and keyboards always work. Notifications from other " +
+            "apps are put away until the block ends. It does not use accessibility, which some payment " +
+            "apps refuse to run beside."
+    }
+}

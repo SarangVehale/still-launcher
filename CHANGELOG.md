@@ -1,0 +1,87 @@
+# Changelog
+
+All notable changes to Still. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and versions follow [Semantic Versioning](https://semver.org/).
+
+Versions before 1.8.0 were built and installed directly, before this repository existed, so
+they have no tags or release files here. Their entries come from the release notes written at
+the time.
+
+## [Unreleased]
+
+## [1.8.0] - 2026-12-08
+
+### Added
+- One **Allowed** list in place of the three bags, with an option to hide its tab.
+- Music apps stay open during a block.
+- Only allowed apps may notify during a block (needs notification access).
+- Swipe left, or tap **Apps**, to reach allowed apps during a block.
+- Themes **Auto by time** and **Follow phone**.
+- Sideways layouts, with the tab bar on the left.
+- More statistics: finished and ended early, best hour, apps turned away.
+- Buttons to remove parachutes as well as add them.
+
+### Changed
+- The phone lock now uses usage access and display over other apps.
+- Focus page: Pomodoro 25 is first and largest, with an upright wheel for other lengths.
+- Routines are hidden unless switched on.
+
+### Removed
+- The accessibility service, which some payment apps refuse to run beside.
+- The screen-off gesture, which depended on it.
+
+### Fixed
+- Turning the phone no longer jumps back to the Home tab.
+
+## [1.7.1] - 2026-12-08
+### Fixed
+- The "confirm it's you" fingerprint or PIN screen was blocked during a block.
+- Repeated copies of one calendar event are shown once.
+
+## [1.7.0] - 2026-12-08
+### Added
+- Still's own calendar on Home, read from the phone's calendar accounts, with **Join** links.
+### Removed
+- The default calendar and to-do widgets, and the timer shortcuts on Home.
+
+## [1.6.0] - 2026-12-08
+### Changed
+- Home rebuilt: a small dock of apps at the bottom, widgets above it.
+### Added
+- Up to three Android widgets on Home.
+
+## [1.5.1] - 2026-12-08
+### Fixed
+- **Until** could look selected when it was not, and could end later than the time shown.
+
+## [1.5.0] - 2026-12-08
+### Added
+- A **Home** tab with favourite apps, sums in search, a five-second pause before chosen apps,
+  renaming and hiding apps, and more gestures.
+### Fixed
+- A quick swipe on **Slide to start** or **Slide to exit** could be ignored.
+
+## [1.4.0] - 2026-12-08
+### Added
+- A phone lock during blocks, Do Not Disturb, routines that start by themselves, custom
+  Pomodoro, longer blocks and generated background sounds.
+
+## [1.3.0] - 2026-12-08
+### Changed
+- New layout around Session, Bag, Routines and Statistics tabs, with a streak tower,
+  parachutes and a locked screen during a block. Light theme by default.
+
+## [1.2.0] - 2026-12-08
+### Changed
+- Tiles and pills, block figures, the Outfit typeface, themes and accents.
+
+## [1.1.0] - 2026-12-07
+### Added
+- Dot-matrix clock, A to Z letter rail, app shortcuts, web search.
+### Changed
+- Search moved next to the keyboard.
+
+## [1.0.0] - 2026-11-29
+### Added
+- First version: a text home screen, swipe-down search, All apps, settings with backup and
+  restore, and a focus mode.

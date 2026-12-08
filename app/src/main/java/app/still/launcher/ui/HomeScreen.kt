@@ -1,0 +1,747 @@
+package app.still.launcher.ui
+
+import android.annotation.SuppressLint
+import android.content.res.Configuration
+import android.graphics.Rect
+import android.text.TextUtils
+import android.text.format.DateFormat
+import android.view.GestureDetector
+import android.view.Gravity
+import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextClock
+import android.widget.TextView
+import app.still.launcher.block.Blocks
+import app.still.launcher.core.AppEntry
+import app.still.launcher.core.AppKey
+import app.still.launcher.core.ExitRule
+import app.still.launcher.core.FocusSession
+import app.still.launcher.core.History
+import app.still.launcher.core.Sound
+import app.still.launcher.data.Prefs
+import java.time.LocalDate
+import java.time.LocalTime
+import java.util.Date
+import java.util.Locale
+
+enum class Tab(val title: String, val icon: Icon) {
+    HOME("Home", Icon.HOME),
+    SESSION("Focus", Icon.TIMER),
+    ALLOWED("Allowed", Icon.BAG),
+    ROUTINES("Routines", Icon.ROUTINE),
+    STATS("Stats", Icon.STATS),
+}
+
+/**
+ * The home screen: a top bar, one of the tabs and a floating bar to switch between them,
+ * stacked when upright and side by side when the phone is turned.
+ * While a session runs, the whole of it is replaced by the locked screen.
+ * Views are rebuilt on each change of state and are cheap to build.
+ */
+class HomeScreen(val activity: HomeActivity) {
+    val style = activity.style
+    val colors = style.colors
+    val prefs get() = activity.prefs
+
+    val view = GestureLayout(activity, activity::onSwipe)
+
+    var tab = Tab.HOME
+        private set
+
+    private val allowedTab = AllowedTab(this)
+    private val routinesTab = RoutinesTab(this)
+    private val statsTab = StatsTab(this)
+
+    /** Short screens get smaller fixed rows so that the tiles keep their shape. */
+    val compact get() = activity.resources.configuration.screenHeightDp < 700
+
+    /** The phone is on its side. */
+    val wide get() = activity.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    /**
+     * Two columns side by side when the phone is on its side, and [content] twice when it is
+     * upright. Upright, things appear in the order they are added; sideways, each in its column.
+     */
+    fun columns(content: LinearLayout, left: Float = 1f, right: Float = 1f): Pair<LinearLayout, LinearLayout> {
+        if (!wide) return content to content
+        content.orientation = LinearLayout.HORIZONTAL
+        val first = column()
+        val second = column()
+        content.addView(first, across(left, content))
+        content.addView(second, across(right, content))
+        return first to second
+    }
+
+    /** The space above the next thing in [column]: none for the first. */
+    fun gap(column: LinearLayout) = if (column.childCount == 0) 0 else GAP
+
+    private var battery: TextView? = null
+    private var percent = -1
+
+    // Parts of the running session that change every second.
+    private var timeFigures: Figures? = null
+    private var secondFigures: Figures? = null
+    private var periodLabel: TextView? = null
+
+    fun show(next: Tab) {
+        if (next == tab) return
+        tab = next
+        render()
+        activity.retick()
+    }
+
+    fun render() {
+        if (view.touching) {
+            view.pending = ::render
+            return
+        }
+        clock = null
+        view.scrollable = null
+        battery = null
+        timeFigures = null
+        secondFigures = null
+        periodLabel = null
+        val now = System.currentTimeMillis()
+        val session = prefs.session(now)
+        val content = if (session != null && !session.isBreak(now)) locked(session) else tabs(session, now)
+        view.removeAllViews()
+        view.addView(content, MATCH, MATCH)
+        holdForMenu(content)
+        if (session != null) update(session, now)
+        showBattery()
+    }
+
+    // --- Parts shared by the tabs ---
+
+    fun column() = style.column()
+
+    fun row() = LinearLayout(activity)
+
+    /** Fills the given share of a column's height. */
+    fun share(weight: Float, top: Int = GAP) =
+        LinearLayout.LayoutParams(MATCH, 0, weight).apply { topMargin = activity.dp(top) }
+
+    /** Fills the given share of a row's width. */
+    fun across(weight: Float, row: ViewGroup) = LinearLayout.LayoutParams(0, MATCH, weight).apply {
+        if (row.childCount > 0) marginStart = activity.dp(GAP)
+    }
+
+    fun fixed(height: Int, top: Int = GAP) =
+        LinearLayout.LayoutParams(MATCH, activity.dp(height)).apply { topMargin = activity.dp(top) }
+
+    /** A rounded, centred tile; tappable when [onClick] is given. */
+    fun tile(fill: Int = colors.raised, onClick: (() -> Unit)? = null) = column().apply {
+        gravity = Gravity.CENTER
+        if (onClick == null) {
+            background = style.card(fill)
+        } else {
+            background = if (fill == colors.text) style.card(fill) else style.pressable(fill)
+            isFocusable = true
+            setOnClickListener {
+                it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                onClick()
+            }
+        }
+    }
+
+    fun text(value: CharSequence, size: Float, color: Int = colors.text, strong: Boolean = false) =
+        style.text(value, size, color).apply {
+            gravity = Gravity.CENTER
+            if (strong) typeface = style.strong
+        }
+
+    fun caption(value: String, color: Int = colors.muted) = style.label(value, color).apply {
+        gravity = Gravity.CENTER
+    }
+
+    fun figures(color: Int = colors.text, tall: Int = 112) =
+        Figures(activity, style, prefs.clockStyle, color, tall)
+
+    fun time(minutes: Int) = String.format(Locale.ROOT, "%02d:%02d", minutes / 60, minutes % 60)
+
+    // --- Shell ---
+
+    private fun frame() = column().apply {
+        setPadding(style.edge, activity.dp(8), style.edge, activity.dp(8))
+    }
+
+    private fun shown() = Tab.entries.filter {
+        (it != Tab.ROUTINES || prefs.routinesShown) && (it != Tab.ALLOWED || prefs.allowedShown)
+    }
+
+    private fun tabs(session: FocusSession?, now: Long): View {
+        if (tab !in shown()) tab = Tab.HOME
+        val frame = frame()
+        frame.addView(topBar(), fixed(40, top = 0))
+        if (tab == Tab.HOME) notice()?.let { frame.addView(it, fixed(36)) }
+        val content = column()
+        when (tab) {
+            Tab.HOME -> homeTab(content)
+            Tab.SESSION -> sessionTab(content, session, now)
+            Tab.ALLOWED -> allowedTab.build(content, editable = session == null)
+            Tab.ROUTINES -> routinesTab.build(content)
+            Tab.STATS -> statsTab.build(content)
+        }
+        frame.addView(content, share(1f))
+        if (!wide) {
+            frame.addView(navigation(), fixed(if (compact) 52 else 62))
+            return frame
+        }
+        // On its side there is no height to spare: the bar stands along the left.
+        frame.setPadding(0, activity.dp(6), style.edge, activity.dp(6))
+        return row().apply {
+            addView(navigation(), LinearLayout.LayoutParams(activity.dp(68), MATCH).apply {
+                setMargins(style.edge, activity.dp(6), activity.dp(GAP), activity.dp(6))
+            })
+            addView(frame, LinearLayout.LayoutParams(0, MATCH, 1f))
+        }
+    }
+
+    private fun pill() = LinearLayout(activity).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        background = style.card(colors.surface, activity.dp(20).toFloat())
+        setPadding(activity.dp(4), 0, activity.dp(4), 0)
+    }
+
+    private fun topBar(): View {
+        val bar = FrameLayout(activity)
+        val days = History.byDay(prefs.history())
+        val streak = History.streak(days, LocalDate.now())
+
+        val tower = pill().apply {
+            setPadding(activity.dp(14), 0, activity.dp(16), 0)
+            addView(View(activity).apply {
+                setBackgroundColor(if (streak > 0) colors.accent else colors.muted)
+            }, activity.dp(10), activity.dp(10))
+            addView(text("$streak", Type.BODY, strong = true).apply { setPadding(activity.dp(8), 0, 0, 0) })
+            isFocusable = true
+            contentDescription = "Tower: $streak ${if (streak == 1) "day" else "days"} in a row"
+            setOnClickListener { activity.openTower() }
+        }
+        bar.addView(tower, FrameLayout.LayoutParams(WRAP, MATCH, Gravity.START))
+        bar.addView(Wordmark(activity, colors), FrameLayout.LayoutParams(WRAP, WRAP, Gravity.CENTER))
+
+        val count = prefs.parachutes().count
+        val right = pill().apply {
+            fun part(icon: Icon, label: String, description: String, action: () -> Unit) {
+                addView(row().apply {
+                    gravity = Gravity.CENTER
+                    isFocusable = true
+                    contentDescription = description
+                    setOnClickListener { action() }
+                    addView(IconView(activity, icon, colors.text, 18), activity.dp(28), MATCH)
+                    if (label.isNotEmpty()) addView(text(label, Type.BODY, strong = true))
+                    setPadding(activity.dp(6), 0, activity.dp(6), 0)
+                }, WRAP, MATCH)
+            }
+            part(Icon.PARACHUTE, "$count", "$count parachutes") { activity.explainParachutes() }
+            part(Icon.SETTINGS, "", "Settings") { activity.openSettings() }
+        }
+        bar.addView(right, FrameLayout.LayoutParams(WRAP, MATCH, Gravity.END))
+        return bar
+    }
+
+    private fun navigation() = row().apply {
+        if (wide) orientation = LinearLayout.VERTICAL
+        background = style.card(colors.surface, style.radius)
+        for (item in shown()) {
+            val selected = item == tab
+            val cell = column().apply {
+                gravity = Gravity.CENTER
+                isFocusable = true
+                isSelected = selected
+                contentDescription = item.title
+                setOnClickListener {
+                    it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                    show(item)
+                }
+            }
+            val icon = IconView(activity, item.icon, if (selected) colors.surface else colors.text, 20)
+            if (selected) icon.background = style.shape(colors.text, activity.dp(15).toFloat())
+            cell.addView(icon, activity.dp(52), activity.dp(if (compact) 26 else 30))
+            if (!compact) {
+                cell.addView(text(item.title, Type.LABEL, if (selected) colors.text else colors.muted, selected).apply {
+                    maxLines = 1
+                    setPadding(0, activity.dp(4), 0, 0)
+                })
+            }
+            addView(cell, if (wide) LinearLayout.LayoutParams(MATCH, 0, 1f) else LinearLayout.LayoutParams(0, MATCH, 1f))
+        }
+    }
+
+    // --- Home tab ---
+
+    private var clock: Figures? = null
+
+    /** One thing still to set up, above the clock so that nothing moves around inside it. */
+    private fun notice(): View? {
+        val (words, action) = when {
+            !activity.isDefaultHome -> "Set Still as your home app" to activity::requestDefault
+            !Blocks.usageAllowed(activity) -> "Phone lock 1 of 2: allow usage access" to activity::openLockSettings
+            !Blocks.overlayAllowed(activity) -> "Phone lock 2 of 2: allow display over apps" to activity::openLockSettings
+            else -> return null
+        }
+        return text(style.withPoint(words), Type.LABEL).apply {
+            background = style.pressable(colors.surface, activity.dp(18).toFloat())
+            isFocusable = true
+            setOnClickListener { action() }
+        }
+    }
+
+    /** The time, your calendar and any widgets, and your apps in a dock under the thumb. */
+    private fun homeTab(content: LinearLayout) {
+        val (left, right) = columns(content, 0.85f, 1.15f)
+        val hero = tile(colors.surface) { activity.openClock() }
+        val time = figures(tall = 76)
+        clock = time
+        hero.addView(time, share(1f, top = 12).apply {
+            marginStart = activity.dp(20)
+            marginEnd = activity.dp(20)
+        })
+        hero.addView(statusLine(home = true),
+            LinearLayout.LayoutParams(WRAP, WRAP).apply { bottomMargin = activity.dp(12) })
+        left.addView(hero, if (wide) share(1f, top = 0) else fixed(if (compact) 108 else 160, top = 0))
+        updateClock()
+
+        right.addView(agenda.build(), share(2f, top = gap(right)))
+        for (widget in activity.widgets.placed()) {
+            val frame = WidgetFrame(activity).apply {
+                background = style.card(colors.surface)
+                clipToOutline = true
+                addView(activity.widgets.view(widget), MATCH, MATCH)
+            }
+            right.addView(frame, share(if (widget.large) 2f else 1f))
+        }
+        left.addView(dock(locked = false, home = true), fixed(if (compact) 48 else 60))
+    }
+
+    private val agenda = AgendaCard(this)
+
+    val agendaExpires get() = agenda.expires
+
+    fun updateClock() {
+        val pattern = if (DateFormat.is24HourFormat(activity)) "HH:mm" else "h:mm"
+        clock?.text = DateFormat.format(pattern, System.currentTimeMillis()).toString()
+    }
+
+    // --- Session tab ---
+
+    private var minutesShown: Figures? = null
+
+    private fun sessionTab(content: LinearLayout, session: FocusSession?, now: Long) {
+        val resting = session != null
+        val hero = tile(colors.surface)
+        val figures = figures()
+        minutesShown = figures
+        hero.addView(figures, share(1f, top = 0).apply {
+            marginStart = activity.dp(20)
+            marginEnd = activity.dp(20)
+        })
+
+        if (resting) {
+            // A Pomodoro rest: everything is open until the next block starts.
+            timeFigures = figures(colors.accent)
+            periodLabel = caption("Break")
+            figures.visibility = View.GONE
+            hero.addView(timeFigures, 0, share(1f, top = 0))
+            hero.addView(periodLabel, LinearLayout.LayoutParams(WRAP, WRAP).apply { bottomMargin = activity.dp(14) })
+            content.addView(hero, share(1f, top = 0))
+            content.addView(style.pill("End the Pomodoro") { activity.requestLeave() }, fixed(56))
+            return
+        }
+        val (left, right) = columns(content, 0.9f, 1.1f)
+        endsLabel = caption("")
+        hero.addView(endsLabel, LinearLayout.LayoutParams(WRAP, WRAP).apply { bottomMargin = activity.dp(14) })
+        left.addView(hero, share(if (wide) 1f else 0.36f, top = 0))
+
+        val choose = row()
+        choose.addView(chooser(), across(1f, choose))
+        choose.addView(lengthStrip(), LinearLayout.LayoutParams(activity.dp(if (compact) 60 else 74), MATCH).apply {
+            marginStart = activity.dp(GAP)
+        })
+        right.addView(choose, share(if (wide) 1f else 0.64f, top = gap(right)))
+
+        left.addView(SlideControl(activity, style, "Slide to start", Icon.PLAY) { activity.startSession() },
+            fixed(if (compact) 54 else 68))
+        showMinutes()
+    }
+
+    /** A new length chosen on the strip, starting from the one on show. */
+    private fun stepMinutes(delta: Int) {
+        if (prefs.pomodoro) prefs.minutes = prefs.pomodoroWork
+        prefs.pomodoro = false
+        prefs.until = false
+        prefs.minutes += delta
+        showMinutes()
+    }
+
+    /** The upright wheel for any length, with buttons for five minutes more or less. */
+    private fun lengthStrip(): View = column().apply {
+        val wheel = Wheel(activity, colors, vertical = true, "Block length", ::stepMinutes).apply {
+            background = style.card(colors.surface)
+            onRelease = ::render
+        }
+        addView(wheel, share(1f, top = 0))
+        val buttons = column().apply { background = style.card(colors.surface) }
+        for ((icon, delta) in listOf(Icon.UP to 5, Icon.DOWN to -5)) {
+            buttons.addView(IconView(activity, icon, colors.text, 20).apply {
+                background = style.pressable(colors.surface)
+                isFocusable = true
+                contentDescription = if (delta > 0) "Five minutes more" else "Five minutes less"
+                setOnClickListener {
+                    it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    // To the next five, so that the figures stay round.
+                    val from = if (prefs.pomodoro) prefs.pomodoroWork else prefs.minutes
+                    val to = if (delta > 0) from / 5 * 5 + 5 else (from + 4) / 5 * 5 - 5
+                    stepMinutes(to - from)
+                    render()
+                }
+            }, share(1f, top = 0))
+        }
+        addView(buttons, fixed(if (compact) 80 else 112))
+    }
+
+    private var endsLabel: TextView? = null
+
+    private fun statusLine(home: Boolean = false): View {
+        val line = row().apply { gravity = Gravity.CENTER }
+        if (prefs.completedNotice) {
+            line.addView(caption("Block complete").apply { text = style.withPoint("BLOCK COMPLETE") })
+            return line
+        }
+        fun add(view: TextView) {
+            view.typeface = style.strong
+            view.letterSpacing = 0.12f
+            view.isAllCaps = true
+            line.addView(view)
+        }
+        // With the date off the status bar still tells the time, unless it is hidden.
+        if (prefs.showDate || prefs.hideStatusBar) {
+            add(TextClock(activity).apply {
+                style.apply(this, Type.LABEL, colors.muted)
+                // Home already shows the time in large figures.
+                val date = if (prefs.showDate) "EEE d MMM" else ""
+                val joined = if (date.isEmpty()) "" else "$date  ·  "
+                format12Hour = if (home) date else "${joined}h:mm"
+                format24Hour = if (home) date else "${joined}H:mm"
+                if (home) {
+                    isFocusable = true
+                    setOnClickListener { activity.openCalendar() }
+                }
+            })
+        }
+        if (prefs.showBattery) {
+            battery = style.text("", Type.LABEL, colors.muted).also(::add)
+        }
+        if (home) {
+            activity.nextAlarm()?.let { add(style.text("  ·  Alarm $it", Type.LABEL, colors.muted)) }
+        }
+        return line
+    }
+
+    private fun showMinutes() {
+        val figures = minutesShown ?: return
+        activity.followEndTime()
+        figures.text = time(if (prefs.pomodoro) prefs.pomodoroWork else prefs.minutes)
+        figures.contentDescription =
+            if (prefs.pomodoro) "Pomodoro" else "${prefs.minutes} minutes"
+        val length = if (prefs.pomodoro) {
+            FocusSession.pomodoroMinutes(prefs.pomodoroWork, prefs.pomodoroRest, prefs.pomodoroCycles)
+        } else {
+            prefs.minutes
+        }
+        val end = Date(System.currentTimeMillis() + length * FocusSession.MINUTE)
+        endsLabel?.text = "Ends ${DateFormat.getTimeFormat(activity).format(end)}".uppercase()
+    }
+
+    private fun setMinutes(value: Int) {
+        prefs.until = false
+        prefs.minutes = value
+        prefs.pomodoro = false
+        render()
+    }
+
+    /** Pomodoro first and largest, then four plain lengths. */
+    private fun chooser(): View {
+        val pomodoro = prefs.pomodoro
+        val chosen = if (pomodoro || prefs.until) 0 else prefs.minutes
+        val tomato = tile(if (pomodoro) colors.text else colors.surface) {
+            prefs.pomodoro = true
+            prefs.until = false
+            render()
+        }.apply {
+            val ink = if (pomodoro) colors.surface else colors.text
+            isSelected = pomodoro
+            contentDescription = "Pomodoro, ${prefs.pomodoroWork} minutes"
+            addView(row().apply {
+                gravity = Gravity.CENTER
+                addView(IconView(activity, Icon.TOMATO, colors.accent, 26), activity.dp(34), activity.dp(34))
+                addView(text("${prefs.pomodoroWork}", if (compact) Type.TITLE else Type.NUMERAL, ink, strong = true).apply {
+                    setPadding(activity.dp(8), 0, 0, 0)
+                })
+            })
+            addView(text("Pomodoro", Type.BODY, ink, strong = true).apply { setPadding(0, activity.dp(6), 0, 0) })
+            if (!compact) {
+                addView(text("${prefs.pomodoroCycles} rounds  ·  ${prefs.pomodoroRest} min breaks", Type.LABEL, ink).apply {
+                    alpha = 0.7f
+                    setPadding(0, activity.dp(4), 0, 0)
+                })
+            }
+        }
+        fun preset(row: LinearLayout, figure: String, unit: String, selected: Boolean, action: () -> Unit) {
+            val tile = tile(if (selected) colors.text else colors.surface, action).apply {
+                val ink = if (selected) colors.surface else colors.text
+                addView(text(figure, if (compact) Type.APP else Type.TITLE, ink, strong = true))
+                addView(text(unit, Type.LABEL, ink).apply { setPadding(0, activity.dp(if (compact) 1 else 4), 0, 0) })
+                isSelected = selected
+                contentDescription = "$figure $unit"
+            }
+            row.addView(tile, across(1f, row))
+        }
+        val first = row()
+        preset(first, "15", "Minutes", chosen == 15) { setMinutes(15) }
+        preset(first, "45", "Minutes", chosen == 45) { setMinutes(45) }
+        val second = row()
+        preset(second, "3", "Hours", chosen == 180) { setMinutes(180) }
+        preset(second, time(prefs.customEnd), "End at", !pomodoro && prefs.until) { activity.chooseEndTime() }
+        return column().apply {
+            addView(tomato, share(1.5f, top = 0))
+            addView(first, share(1f))
+            addView(second, share(1f))
+        }
+    }
+
+    // --- Dock ---
+
+    /**
+     * Search and a row of icons, with the phone apart. On home the icons are your dock apps;
+     * during a block they are the apps that stay open.
+     */
+    private fun dock(locked: Boolean, home: Boolean = false): View {
+        val apps = activity.apps.apps
+        val always = activity.apps.always
+        val phone = always.firstOrNull()
+        val chosen = if (home) AppKey.resolveAll(prefs.favorites, apps) else always.drop(1) + activity.allowedApps()
+        val shown = chosen.distinct().filter { it.key != phone?.key }
+        val side = activity.dp(if (compact) 30 else 34)
+        val cell = activity.dp(if (compact) 40 else 46)
+
+        val icons = row().apply { gravity = Gravity.CENTER_VERTICAL }
+        icons.addView(IconView(activity, Icon.SEARCH, colors.text, 20).apply {
+            isFocusable = true
+            contentDescription = if (locked) "Search allowed apps" else "Search apps"
+            setOnClickListener { activity.openSearch() }
+        }, cell, MATCH)
+        for (app in shown) icons.addView(appIcon(app, side), cell, MATCH)
+        if (home && chosen.size < Prefs.FAVORITES && activity.apps.loaded) {
+            icons.addView(text("+", Type.APP, colors.muted).apply {
+                isFocusable = true
+                contentDescription = "Add an app to the dock"
+                setOnClickListener { activity.addFavorite() }
+            }, cell, MATCH)
+        }
+
+        val scroll = HorizontalScrollView(activity).apply {
+            isHorizontalScrollBarEnabled = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            addView(icons, WRAP, MATCH)
+        }
+        val round = activity.dp(30).toFloat()
+        val holder = FrameLayout(activity).apply {
+            background = style.card(colors.surface, round)
+            setPadding(activity.dp(8), 0, activity.dp(8), 0)
+            addView(scroll, FrameLayout.LayoutParams(WRAP, MATCH, Gravity.CENTER))
+        }
+        return row().apply {
+            gravity = Gravity.CENTER
+            addView(holder, LinearLayout.LayoutParams(0, MATCH, 1f))
+            if (phone != null) {
+                val button = appIcon(phone, side).apply { background = style.card(colors.surface, round) }
+                addView(button, LinearLayout.LayoutParams(activity.dp(if (compact) 48 else 56), MATCH).apply {
+                    marginStart = activity.dp(GAP)
+                })
+            }
+        }
+    }
+
+    /** An app's icon in a touch target; tap opens, touch and hold shows its menu. */
+    fun appIcon(app: AppEntry, side: Int): FrameLayout = FrameLayout(activity).apply {
+        val icon = ImageView(activity).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
+        activity.bindIcon(icon, app, side)
+        addView(icon, FrameLayout.LayoutParams(side, side, Gravity.CENTER))
+        isFocusable = true
+        contentDescription = app.label
+        setOnClickListener { open(app, it) }
+        setOnLongClickListener {
+            activity.showAppMenu(app)
+            true
+        }
+    }
+
+    fun open(app: AppEntry, from: View) {
+        from.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+        val bounds = Rect()
+        from.getGlobalVisibleRect(bounds)
+        activity.launch(app, bounds)
+    }
+
+    // --- Locked ---
+
+    private fun locked(session: FocusSession): View {
+        val frame = frame()
+        frame.addView(FrameLayout(activity).apply {
+            addView(Wordmark(activity, colors), FrameLayout.LayoutParams(WRAP, WRAP, Gravity.CENTER))
+        }, fixed(if (wide) 24 else 40, top = 0))
+        val body = column()
+        frame.addView(body, share(1f))
+        val (first, second) = columns(body)
+
+        val hero = tile(colors.surface)
+        val hours = figures()
+        timeFigures = hours
+        hero.addView(hours, share(1f, top = 0).apply {
+            marginStart = activity.dp(20)
+            marginEnd = activity.dp(20)
+        })
+        hero.addView(statusLine(), LinearLayout.LayoutParams(WRAP, WRAP).apply { bottomMargin = activity.dp(14) })
+        first.addView(hero, share(if (wide) 1f else 0.34f, top = 0))
+
+        val middle = row()
+        val seconds = tile(colors.surface)
+        val inset = if (compact) 8 else 20
+        secondFigures = figures(tall = 64).also { seconds.addView(it, share(1f, top = inset)) }
+        seconds.addView(caption("Sec"), LinearLayout.LayoutParams(WRAP, WRAP).apply { bottomMargin = activity.dp(inset) })
+        middle.addView(seconds, across(0.6f, middle))
+
+        val used = prefs.extensions
+        val more = if (!session.pomodoro && used < MAX_EXTENSIONS) {
+            tile(colors.surface) { activity.extend(EXTEND_MINUTES) }
+        } else {
+            tile(colors.surface)
+        }
+        more.addView(text("+$EXTEND_MINUTES", Type.TITLE, strong = true))
+        more.addView(caption("Min"), LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = activity.dp(4) })
+        more.addView(row().apply {
+            for (i in 0 until MAX_EXTENSIONS) {
+                addView(View(activity).apply { setBackgroundColor(if (i < used) colors.accent else colors.raised) },
+                    LinearLayout.LayoutParams(activity.dp(10), activity.dp(10)).apply { marginStart = activity.dp(5) })
+            }
+        }, LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = activity.dp(if (compact) 6 else 14) })
+        more.contentDescription = "Add $EXTEND_MINUTES minutes, $used of $MAX_EXTENSIONS used"
+        middle.addView(more, across(0.4f, middle))
+        second.addView(middle, share(if (wide) 1f else 0.28f, top = gap(second)))
+
+        val lower = row()
+        val left = column()
+        val ends = row().apply {
+            gravity = Gravity.CENTER
+            background = style.card(colors.surface)
+            addView(caption("Ends"))
+            addView(text(DateFormat.getTimeFormat(activity).format(Date(session.endAt)), Type.BODY, strong = true).apply {
+                setPadding(activity.dp(10), 0, 0, 0)
+            })
+        }
+        left.addView(ends, share(1f, top = 0))
+        val parachutes = row().apply {
+            gravity = Gravity.CENTER
+            background = style.card(colors.surface)
+            addView(IconView(activity, Icon.PARACHUTE, colors.text), activity.dp(26), activity.dp(26))
+            val value = if (prefs.exitRule == ExitRule.FREE) "Free exit" else "${prefs.parachutes().count}"
+            addView(text(value, Type.BODY, strong = true).apply { setPadding(activity.dp(10), 0, 0, 0) })
+        }
+        left.addView(parachutes, share(1f))
+        val name = if (prefs.sound == Sound.OFF) "Sound off" else prefs.sound.name
+        left.addView(tile(colors.surface) { activity.chooseSound() }.apply {
+            addView(caption(name, if (prefs.sound == Sound.OFF) colors.muted else colors.accent))
+        }, share(1f))
+        lower.addView(left, across(0.5f, lower))
+
+        // The way to everything that stays open: this tile, or a swipe left.
+        val open = tile(colors.text) { activity.openAllowed() }.apply {
+            contentDescription = "Your apps"
+            addView(IconView(activity, Icon.BAG, colors.accent, 30), activity.dp(40), activity.dp(40))
+            addView(text("Apps", if (compact) Type.APP else Type.TITLE, colors.surface, strong = true))
+            addView(text("or swipe left", Type.LABEL, colors.surface).apply {
+                alpha = 0.7f
+                setPadding(0, activity.dp(4), 0, 0)
+            })
+        }
+        lower.addView(open, across(0.5f, lower))
+        second.addView(lower, share(if (wide) 1.5f else 0.38f, top = gap(second)))
+
+        // Say plainly whether the phone is locked or only this launcher.
+        val shut = Blocks.lockReady(activity)
+        if (session.pomodoro) {
+            periodLabel = caption("Focus").also {
+                first.addView(it, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(GAP * 2) })
+            }
+        }
+        val promise = if (shut) "Phone locked. Only allowed apps open."
+        else "Phone lock is off: only Still is locked."
+        first.addView(text(promise, Type.LABEL, colors.muted),
+            LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(GAP * 2) })
+        first.addView(SlideControl(activity, style, "Slide to exit", Icon.PARACHUTE) { activity.requestLeave() },
+            fixed(if (compact) 54 else 72))
+        second.addView(dock(locked = true), fixed(if (compact) 48 else 56, top = GAP * 2))
+        return frame
+    }
+
+    /** Called once a second while a session is on screen. */
+    fun update(session: FocusSession, now: Long) {
+        val period = (session.periodRemaining(now) + 999) / 1000
+        val hours = timeFigures ?: return
+        if (secondFigures != null) {
+            hours.text = time((period / 60).toInt())
+            secondFigures?.text = String.format(Locale.ROOT, "%02d", period % 60)
+        } else {
+            // A break counts minutes and seconds in one.
+            hours.text = time(period.toInt())
+        }
+        periodLabel?.let {
+            val name = if (session.isBreak(now)) "Break" else "Focus"
+            if (it.text.toString() != name.uppercase()) it.text = name.uppercase()
+        }
+    }
+
+    /** Touch and hold on empty space opens the menu; a double tap does the chosen action. */
+    @SuppressLint("ClickableViewAccessibility")
+    private fun holdForMenu(target: View) {
+        val detector = GestureDetector(activity, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onDown(e: MotionEvent) = true
+            override fun onLongPress(e: MotionEvent) {
+                target.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                activity.showHomeMenu()
+            }
+
+            override fun onDoubleTap(e: MotionEvent): Boolean {
+                activity.onDoubleTap()
+                return true
+            }
+        })
+        target.setOnTouchListener { _, event -> detector.onTouchEvent(event) }
+    }
+
+    fun setBattery(level: Int) {
+        percent = level
+        showBattery()
+    }
+
+    private fun showBattery() {
+        val view = battery ?: return
+        val lead = if (prefs.showDate || prefs.hideStatusBar) "  ·  " else ""
+        val value = if (percent >= 0) "$lead$percent%" else ""
+        if (view.text.toString() != value) view.text = value
+    }
+
+    companion object {
+        const val GAP = 6
+        private const val EXTEND_MINUTES = 15
+        private const val MAX_EXTENSIONS = 4
+    }
+}

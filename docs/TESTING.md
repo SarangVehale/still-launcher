@@ -1,0 +1,87 @@
+# Testing
+
+* **Unit tests (56):** search matching and ordering, block and Pomodoro timing, routines,
+  history, streaks and parachutes, the automatic theme, music apps, the daily tally, calendar
+  arrangement, filtering, key resolution, backup validation and figures.
+* **Manual and scripted checks** (`scripts/ui.py`, driven over adb; its labels predate 1.3.0) on AOSP emulators:
+  Android 17 at 1080×2400 and Android 8.0 at 480×800.
+
+The table below was run on version 1.0.0.
+
+| Checked | Android 17 | Android 8.0 |
+|---|:-:|:-:|
+| Default home, launching, swipe-down search, All apps | ✓ | home and search |
+| Keyboard opens, Back steps, recents, Go key | ✓ | |
+| Install, update, disable, uninstall while running | ✓ | |
+| Focus: filtering, persistence, confirm, timed expiry, locked settings | ✓ | |
+| Focus: unlimited, 10-second exit delay | | ✓ |
+| Customisation, greyscale icons, double tap, swipe up | ✓ | |
+| Backup, reset, restore, invalid file | ✓ | |
+| 8 apps at largest text, overflow scrolling, home limit | | ✓ |
+| Reorder, remove, open single match | | ✓ |
+| Add to home from search, landscape | ✓ | |
+| In-app **Set as default launcher** flow | ✓ | ✓ |
+| Gesture navigation: home and back swipes, app list clears the handle | ✓ | |
+
+**Version 1.1.0:** on emulators, shortcuts in search and the touch-and-hold menu, Focus
+timer, filtering and exit question, new settings rows and landscape home (Android 17); home,
+letter rail and search (Android 8.0). On a Motorola Edge 50 Neo (Android 16), not set as
+default: home, letter rail, All apps, search and maker labels.
+
+**Version 1.2.0:** on emulators, home, Focus start, countdown, slide and confirm, settings,
+the touch-and-hold menu, all three themes, several accents, both bundled fonts and the clock
+styles (Android 17); home, Focus start, Paper theme, search and the compact layout (Android
+8.0). On the phone: home, search, letter rail and Focus in Graphite.
+
+**Version 1.8.0** on an Android 17 emulator: every tab upright and sideways; a block with
+Settings, Chrome and YouTube sent back and Clock opening; the lock after screen off, process
+kill, a restart and an update; calls allowed from anyone in Still's own Do Not Disturb rule,
+with the phone's own rule unchanged; another app's notification held and returned; swipe to
+allowed apps; theme by time; parachute buttons; the Routines switch; an incoming phone call
+ringing over the lock; and an app with a call notification allowed to show its screen. 
+**Version 1.8.0** on a Motorola Edge 50 Neo (Android 16), with a one-minute block: YouTube,
+Android Settings and Google Pay (not on the allowed list) were sent back; WhatsApp and Firefox
+opened; swipe left listed the allowed apps; Still's Do Not Disturb rule let calls and messages
+from anyone through; the block ended on time and YouTube opened again. Payments with Google Pay
+worked outside a block with usage access and display over apps allowed. Notification access was
+not allowed there, so holding notifications is untested on the phone, as are a real incoming
+call, a restart and battery use during a block.
+
+**Version 1.7.1** on the phone, with one-minute blocks and the lock on: YouTube, WhatsApp and
+Settings were sent back; Outlook and Microsoft Authenticator (including its "confirm it's you"
+screen) stayed; Do Not Disturb went on and off with the block; the lock stayed on through an
+update. A call during a block, a reboot and a routine were not tried on the phone.
+
+**Version 1.7.0**: the calendar card, its permission request and swipes over a long list on an
+Android 17 emulator with
+sample events; installed on the phone, where calendar access had not yet been allowed.
+
+**Version 1.6.0** on the same phone: the dock layout, adding the Outlook calendar and Todoist
+widgets, and scrolling inside one. Removing, resizing and reordering widgets were not tried.
+
+**Version 1.5.1** was installed on a Motorola Edge 50 Neo (Android 16): five tabs, home favourites, bag packing and the Until time. The phone lock has not been tried there.
+
+**Version 1.5.0**, on emulators (Android 17 at 1200×2670, and Android 8): all five tabs,
+adding a home app, the calculator, pause, rename, notification and screen-off gestures, a
+block with the lock on, a Pomodoro with its break (lock and Do Not Disturb off, then on again),
+and quick flicks on the slider. Not tested: this version on the phone,
+hiding and unhiding an app, the next-alarm line, backup and restore on a device.
+
+**Version 1.4.0**, phone lock, on an Android 17 emulator: Settings, Chrome, recents and the
+uninstaller bounced; clock and messages stayed; an incoming call could be answered; the block
+released itself and Do Not Disturb cleared while another app was in front; a routine started on
+time while Settings was open; the lock held after a reboot; sound played behind a bag app and
+stopped on exit. Not tested: the lock on the phone itself, typing with an on-screen keyboard,
+Pomodoro breaks with the lock on, Android 8.
+
+**Version 1.3.0:** on emulators, start, +15, bag-only search, parachute exit, wheel, custom
+time, Pomodoro and a break, a routine starting and staying ended, completion, tower and
+statistics (Android 17); all tabs, the locked screen and exit on the compact layout (Android
+8.0). On the phone: the four tabs, app picker, tower, search and settings; **no block was run
+on the phone.**
+
+The 1.0.0 to 1.2.0 notes above describe the earlier list-based home screen.
+
+**Not tested:** backup and restore of 1.3.0 data on a device (the format has a unit test), gestures and shortcuts with Still as the default on a physical phone, other
+manufacturers' Android skins, tablets, work profiles, right-to-left languages, and TalkBack
+itself.

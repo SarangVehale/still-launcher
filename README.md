@@ -1,0 +1,147 @@
+# Still
+
+[![CI](https://github.com/SarangVehale/still-launcher/actions/workflows/ci.yml/badge.svg)](https://github.com/SarangVehale/still-launcher/actions/workflows/ci.yml)
+
+An Android home screen built around timed focus blocks. Rounded tiles, block figures and one
+accent colour. The layout follows Blockit, a focus-timer app, closely; the name, figures,
+icons and code are Still's own.
+
+* Android 8.0 (API 26) or later; targets API 37.
+* No network or analytics, and no accessibility service. Calendar, usage access, display over
+  apps, notification access and Do Not Disturb access each do nothing until you allow them.
+* A small APK, of which the two bundled fonts are the largest part. See
+  [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+
+## Using it
+
+| Tab | What is there |
+|---|---|
+| **Home** | The time (tap for alarms), date (tap for calendar), battery and next alarm; your calendar for the coming week; a dock with search, up to seven apps and the phone |
+| **Focus** | Pomodoro first and largest, then 15 min, 45 min, 3 h and **End at**; an upright wheel with 5-minute buttons for any length; **Slide to start** |
+| **Allowed** | Can be hidden in Settings. The apps that stay open during a block, a switch for music apps, and the three always allowed (phone, messages, camera) |
+| **Routines** | Off unless switched on in Settings. Three blocks that start by themselves: days, start and end |
+| **Stats** | Today, this week, streak; time by hour, day or month; totals, averages, blocks finished and ended early, and which apps were turned away |
+
+Turned sideways, each tab splits into two columns and the tab bar moves to the left.
+
+The top left button opens your **tower**: one block for each day in a row with at least 5
+focused minutes. Top right are your parachutes and Settings.
+
+**Finding apps.** Swipe down anywhere, or tap the search icon in the dock. Swipe up (changeable) lists
+everything A to Z with a letter rail. Type a sum such as `1200*15%` and the answer appears;
+tap it to copy.
+
+**Touch and hold an app** for its own shortcuts, and to add it to the dock or move it left, **allow** it
+during blocks, make it **pause five seconds before opening**, **rename** it, **hide** it from the
+lists (Settings → Hidden apps brings it back) or open app info. App shortcuts are those each
+app publishes, and Android gives them only to the default launcher.
+
+**Gestures.** Swipe down is search; touch and hold empty space opens the menu. Double tap and
+swipe up, left or right can open search, All apps, Settings, the timer, notifications or any app.
+During a block, swipe left or up for the allowed apps.
+Home or Back returns to the Home tab.
+
+**Calendar.** Home lists the next seven days from every calendar account synced to the phone,
+in Still's own type and colours. **Join** appears for Zoom, Meet, Teams, Webex, Jitsi and
+Whereby links; tap an event to open it, or **+** for a new one. A Microsoft 365 calendar that
+exists only inside Outlook shows up once Outlook is allowed to sync it to the phone.
+
+**Widgets.** Up to three Android widgets can sit under the calendar: touch and hold empty space,
+then **Widgets**. Touches on a widget go to the widget. Widgets are not shown during a block and
+are not part of a backup.
+
+**Looks** (Settings → Look): themes Paper (light, the default), Graphite (warm dark),
+Classic (black), **Auto by time** (Paper by day, Graphite between two times you set) and
+**Follow phone** (Android's dark theme, which it can switch at sunset and sunrise); accents Ember, Red, Lime, Sky, Violet and Mono; typefaces Outfit, Space
+Grotesk and four system faces. Large figures can be blocks, dots or the typeface.
+
+## Blocks
+
+While a block runs, home shows only the countdown, **+15 min** (up to four times), the end
+time, your parachutes, an **Apps** tile, **Slide to exit** and the dock. Search, All apps and
+gestures offer only the allowed apps. The allowed list, the exit rule, restore and reset are
+locked.
+
+* **Parachutes** end a block early. You start with 3, each full week of your tower adds one,
+  and Settings adds or removes them. With none left, a block ends only when its time is up; a
+  block over 3 hours, or a routine, will not start without one. **Ending early: Free** removes
+  the cost.
+* **Music apps stay open** (on by default): apps that declare themselves audio apps, and common
+  players. YouTube is never counted as one.
+* **Pomodoro**: focus, break and up to 8 cycles are set in Settings; everything is open in a break.
+* **Sound**: rain, waves, white noise or city, generated as it plays; fades over the last minute.
+
+### Notifications
+
+**Only allowed apps may notify** (on by default) needs two switches:
+
+* **Notification access** lets Still put other apps' notifications away until the block would
+  have ended, and pause what a blocked app is playing. After an early exit they still come back
+  at the original end time. Ongoing notifications are left alone. Their text is not read.
+* **Do Not Disturb access** keeps other noise down. Every call, repeat caller, alarm, message
+  and media sound is let through. A Do Not Disturb you set yourself is left alone.
+
+Limits: a messaging app that is not allowed may sound once before its notification is put away,
+and an allowed app whose notifications are not calls or messages (e-mail, for example) shows
+them without a sound.
+
+## Phone lock
+
+Allow two things in Settings → Blocks: **usage access** (which app opened) and **display over
+apps** (so Android lets Still come to the front; nothing is drawn over other apps). It runs as a
+foreground service only while a block is on. If Android calls a setting restricted for a
+sideloaded app: App info → ⋮ → **Allow restricted settings**, then try again.
+
+Opening anything not allowed returns you to Still within about a second. Always usable:
+phone, messages, camera, clock and alarms, keyboards, the "confirm it's you" fingerprint or PIN
+screen, the system's permission and file pickers, and Google sign-in screens. Nothing is
+bounced while a call is in progress. With notification access, an app that is not allowed can
+still show its own call screen while it is ringing you (Zoom, Telegram and the like); without
+it, that screen is sent home.
+
+Until 1.7 the lock was an accessibility service. Payment apps (Google Pay among them) can refuse
+to pay while one is switched on, so 1.8 replaced it.
+
+It is a strong nudge, not a security boundary. Switching off either permission, force-stopping
+Still or safe mode ends it. A website is part of the browser: if the browser is allowed, so is
+youtube.com. Time is counted from the timer.
+
+## Installing
+
+Download `still-x.y.z.apk` from [Releases](https://github.com/SarangVehale/still-launcher/releases),
+then copy it to the phone and open it, or:
+
+```sh
+adb install -r still-x.y.z.apk
+```
+
+Open **Still** once, tap **Set as default launcher**, and confirm. To go back: Android Settings →
+Apps → Default apps → Home app. Keep another launcher installed (your phone's own is fine) while
+you try it.
+
+## Building
+
+JDK 17 or later (built with 21) and the Android SDK with `platforms;android-37.0` and build
+tools. Point `local.properties` at the SDK (`sdk.dir=/path/to/Sdk`).
+
+```sh
+./gradlew testDebugUnitTest lintRelease assembleDebug
+```
+
+Signing and releases: [docs/RELEASING.md](docs/RELEASING.md).
+
+## Documentation
+
+| | |
+|---|---|
+| [Changelog](CHANGELOG.md) | What changed in each version |
+| [Privacy and permissions](docs/PRIVACY.md) | What is asked for, and why |
+| [Design](docs/DESIGN.md) | Technology choices, code layout, visual rules, limits |
+| [Testing](docs/TESTING.md) | What has been tried, where, and what has not |
+| [Performance](docs/PERFORMANCE.md) | Measurements |
+| [Releasing](docs/RELEASING.md) | Branches, versions, signing |
+| [Contributing](CONTRIBUTING.md) | Setting up and project rules |
+
+## Licence
+
+[MIT](LICENSE). The bundled fonts are under the SIL Open Font License 1.1.
