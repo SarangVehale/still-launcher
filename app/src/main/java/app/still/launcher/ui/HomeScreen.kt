@@ -299,8 +299,7 @@ class HomeScreen(val activity: HomeActivity) {
     private fun notice(): View? {
         val (words, action) = when {
             !activity.isDefaultHome -> "Set Still as your home app" to activity::requestDefault
-            !Blocks.usageAllowed(activity) -> "Phone lock 1 of 2: allow usage access" to activity::openLockSettings
-            !Blocks.overlayAllowed(activity) -> "Phone lock 2 of 2: allow display over apps" to activity::openLockSettings
+            !Blocks.usageAllowed(activity) -> "Phone lock: allow usage access" to activity::openLockSettings
             else -> return null
         }
         return text(style.withPoint(words), Type.LABEL).apply {
@@ -592,7 +591,7 @@ class HomeScreen(val activity: HomeActivity) {
     /** An app's icon in a touch target; tap opens, touch and hold shows its menu. */
     fun appIcon(app: AppEntry, side: Int): FrameLayout = FrameLayout(activity).apply {
         val icon = ImageView(activity).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
-        activity.bindIcon(icon, app, side)
+        activity.bindIcon(icon, app, side, plain = colors.text.takeIf { prefs.plainIcons })
         addView(icon, FrameLayout.LayoutParams(side, side, Gravity.CENTER))
         isFocusable = true
         contentDescription = app.label

@@ -4,8 +4,8 @@
 # and probe apps from make-probe-apps.sh (test.probe.p1 is the empty-app baseline).
 set -euo pipefail
 ADB=${ADB:-$HOME/Android/Sdk/platform-tools/adb}
-PKG=app.still.launcher
-ACT=$PKG/.ui.HomeActivity
+PKG=io.github.sarangvehale.still
+ACT=$PKG/app.still.launcher.ui.HomeActivity
 BASE=test.probe.p1
 RUNS=${RUNS:-10}
 sh_() { "$ADB" shell "$@" | tr -d '\r'; }

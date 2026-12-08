@@ -1,0 +1,18 @@
+Still is a home screen for people who use their phone for work and want it to stay out of the way.
+
+<b>Home</b>
+* The time, your calendar for the coming week with buttons to join meetings, and a small dock.
+* Swipe down to search apps; type a sum to get the answer.
+
+<b>Focus blocks</b>
+* Pomodoro, fixed lengths, or end at a time of your choosing.
+* During a block only the apps you allow will open. Phone, messages and camera always work, and music and banking apps stay open by default.
+* Optionally, only allowed apps may notify. Calls still come through.
+* Turned sideways on a charger, a block becomes a desk clock.
+
+<b>Looking back</b>
+* Focus time by day, week, month or year, and a tower that grows with your streak.
+
+<b>Privacy</b>
+* No network permission, no analytics, no ads, no accessibility service.
+* The phone lock needs only usage access and Still as your home app.

@@ -10,7 +10,7 @@ Each of these is optional; [PRIVACY.md](PRIVACY.md) says what each one reads.
 
 | For | Do this |
 |---|---|
-| Locking the phone | On Home, tap **Phone lock 1 of 2** (usage access), then **2 of 2** (display over other apps) |
+| Locking the phone | Make Still your home app, then tap **Phone lock: allow usage access** on Home |
 | Quiet during blocks | Settings → Blocks → **Notification access** and **Do Not Disturb access** |
 | Your week on Home | Tap **Show your calendar** |
 
@@ -20,13 +20,13 @@ If Android says a setting is restricted: App info → ⋮ → **Allow restricted
 <img src="screenshots/home.png" width="260" alt="Home: clock, the week's events and the dock">
 
 The time, your calendar for the week with **Join** on meeting links, and a dock. Touch and hold
-an app for its menu; swipe down anywhere to search.
+an app for its menu; swipe down anywhere to search. Settings → **Dock apps** arranges the dock.
 
 ## 4. Choose what stays open
 <img src="screenshots/allowed.png" width="260" alt="The Allowed tab">
 
-Add the apps you need while working. Phone, messages and camera always open, and music apps
-stay open unless you switch that off.
+Add the apps you need while working. Phone, messages and camera always open; music apps and
+banking apps stay open unless you switch that off.
 
 ## 5. Start a block
 <img src="screenshots/focus.png" width="260" alt="The Focus tab with Pomodoro selected">

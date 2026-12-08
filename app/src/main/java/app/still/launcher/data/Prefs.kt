@@ -104,6 +104,9 @@ class Prefs(context: Context) {
     val hasAllowed get() = store.contains("bag_0")
     /** Music and audiobook apps stay open without being listed. */
     var music by Flag("music", true)
+    var banking by Flag("banking", true)
+    /** Dock icons as one-colour shapes, all the same size, without their round backgrounds. */
+    var plainIcons by Flag("plain_icons", true)
     /** The Routines tab, and routines starting by themselves. */
     var routinesShown by Flag("routines_shown", false)
     var allowedShown by Flag("allowed_shown", true)
@@ -320,6 +323,8 @@ class Prefs(context: Context) {
             put("light_from", lightFrom)
             put("schema", SCHEMA_VERSION)
             put("music", music)
+            put("banking", banking)
+            put("plain_icons", plainIcons)
             put("routines_shown", routinesShown)
             put("allowed_shown", allowedShown)
             put("desk_charging", deskCharging)
@@ -472,7 +477,7 @@ class Prefs(context: Context) {
             Field.Keys("bag_0", ALLOWED), Field.Keys("bag_1", ALLOWED), Field.Keys("bag_2", ALLOWED),
             Field.Number("schema", (1..SCHEMA_VERSION).toList()),
             Field.Number("dark_from", HALF_HOURS), Field.Number("light_from", HALF_HOURS),
-            Field.Flag("music"), Field.Flag("routines_shown"), Field.Flag("allowed_shown"), Field.Flag("desk_charging"), Field.Keys("tally", Tally.MAX_ENTRIES),
+            Field.Flag("music"), Field.Flag("banking"), Field.Flag("plain_icons"), Field.Flag("routines_shown"), Field.Flag("allowed_shown"), Field.Flag("desk_charging"), Field.Keys("tally", Tally.MAX_ENTRIES),
             Field.Number("minutes", (1..FocusSession.MAX_MINUTES).toList()),
             Field.Number("custom_end", (0..1439).toList()),
             Field.Flag("pomodoro"), Field.Flag("until"), Field.choice<ExitRule>("exit_rule"),

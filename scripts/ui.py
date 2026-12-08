@@ -4,7 +4,7 @@ import os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
 ADB = os.environ.get("ADB", os.path.expanduser("~/Android/Sdk/platform-tools/adb"))
-PKG = "app.still.launcher"
+PKG = "io.github.sarangvehale.still"
 
 
 def adb(*args, binary=False):

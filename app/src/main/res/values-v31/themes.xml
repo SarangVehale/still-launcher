@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Still" parent="Theme.Still.Base">
+    <style name="Theme.Still" parent="Theme.Still.Light">
+        <item name="android:windowSplashScreenBackground">@color/paper</item>
+    </style>
+    <style name="Theme.Still.Dark" parent="Theme.Still.Night">
         <item name="android:windowSplashScreenBackground">@color/black</item>
     </style>
 </resources>

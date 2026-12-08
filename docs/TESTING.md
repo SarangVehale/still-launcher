@@ -1,8 +1,8 @@
 # Testing
 
-* **Unit tests (62):** search matching and ordering, block and Pomodoro timing, routines,
+* **Unit tests (65):** search matching and ordering, block and Pomodoro timing, routines,
   history, streaks and parachutes, the automatic theme, music apps, the daily tally, calendar
-  arrangement, statistics periods, filtering, key resolution, backup validation and figures.
+  arrangement, statistics periods, banking-app detection, filtering, key resolution, backup validation and figures.
 * **Manual and scripted checks** (`scripts/ui.py`, driven over adb; its labels predate 1.3.0) on AOSP emulators:
   Android 17 at 1080×2400 and Android 8.0 at 480×800.
 
@@ -17,6 +17,11 @@ back, WhatsApp opened, Do Not Disturb and the lock on and off with the block, th
 sideways. The sideways turn was forced through the rotation
 setting with the charger simulated as unplugged; turning the phone by hand on a charger was not
 tried.
+
+**Version 2.0.0** on an Android 17 emulator: a block with the overlay permission absent, with
+other apps sent back, after 40 seconds away and after the process was killed; a stand-in "Test
+Bank" app listed and opening; adding and moving a dock app in Settings; the plain wallpaper,
+which then showed behind the app during a swipe home.
 
 The table below was run on version 1.0.0.
 

@@ -1,5 +1,7 @@
 package app.still.launcher.ui
 
+import android.graphics.Bitmap
+import android.app.WallpaperManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -92,13 +94,11 @@ class SettingsActivity : BaseActivity() {
             if (it == ExitRule.PARACHUTE) "Costs a parachute" else "Free"
         }, enabled = !locked) { prefs.exitRule = it }
         // The lock cannot be loosened from inside a block.
-        permission("Lock: usage access", Blocks.usageAllowed(this), !locked) {
+        permission("Phone lock: usage access", Blocks.usageAllowed(this), !locked) {
             LockSetup.open(this, android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS)
         }
-        permission("Lock: display over apps", Blocks.overlayAllowed(this), !locked) {
-            LockSetup.open(this, android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
-        }
         toggle("Music apps stay open", prefs.music, enabled = !locked) { prefs.music = it }
+        toggle("Banking apps stay open", prefs.banking, enabled = !locked) { prefs.banking = it }
         toggle("Only allowed apps may notify", prefs.silence, enabled = !locked) {
             prefs.silence = it
             still.blocks.sync()
@@ -180,7 +180,18 @@ class SettingsActivity : BaseActivity() {
             recreate()
         }
 
+        row("Plain wallpaper in the theme colour", "Set") {
+            sheet.confirm(
+                "Replace your wallpaper?",
+                "The home screen wallpaper becomes one plain colour, the theme's. It is what shows behind " +
+                    "apps while you swipe home. The lock screen is left alone.",
+                yes = "Replace it", no = "Keep mine",
+            ) { setPlainWallpaper() }
+        }
+
         section("Home screen")
+        row("Dock apps", "${dockApps().size}") { showDock() }
+        toggle("Plain dock icons", prefs.plainIcons) { prefs.plainIcons = it }
         choice("Figures", prefs.clockStyle, ClockStyle.entries, {
             if (it == ClockStyle.TYPE) "Typeface" else name(it)
         }) { prefs.clockStyle = it }
@@ -276,6 +287,48 @@ class SettingsActivity : BaseActivity() {
         style.tile(it, vertical = 6)
         column.addView(it, MATCH, WRAP)
         group = it
+    }
+
+    private fun dockApps() = AppKey.resolveAll(prefs.favorites, apps.apps)
+
+    private fun saveDock(next: List<AppEntry>) {
+        prefs.favorites = next.map { it.key }
+        recreate()
+    }
+
+    /** The dock from left to right; touch an app to move or remove it. */
+    private fun showDock() {
+        val chosen = dockApps()
+        val options = chosen.map { app -> Sheet.Option(app.label) { showDockApp(app) } }.toMutableList()
+        if (chosen.size < Prefs.FAVORITES) {
+            options.add(Sheet.Option("Add an app", small = true) {
+                val others = apps.apps.filter { app -> chosen.none { it.key == app.key } }
+                sheet.show("Add to the dock", others.map { app -> Sheet.Option(app.label) { saveDock(chosen + app) } })
+            })
+        }
+        sheet.show("Dock, left to right", options)
+    }
+
+    private fun showDockApp(app: AppEntry) {
+        val chosen = dockApps()
+        val at = chosen.indexOfFirst { it.key == app.key }
+        if (at < 0) return
+        fun moved(to: Int) = chosen.toMutableList().apply { add(to, removeAt(at)) }
+        val options = ArrayList<Sheet.Option>()
+        if (at > 0) options.add(Sheet.Option("Move left") { saveDock(moved(at - 1)) })
+        if (at < chosen.lastIndex) options.add(Sheet.Option("Move right") { saveDock(moved(at + 1)) })
+        options.add(Sheet.Option("Remove from the dock") { saveDock(chosen - app) })
+        sheet.show(app.label, options)
+    }
+
+    private fun setPlainWallpaper() {
+        val size = resources.displayMetrics
+        val bitmap = Bitmap.createBitmap(size.widthPixels, size.heightPixels, Bitmap.Config.RGB_565)
+        bitmap.eraseColor(style.colors.background)
+        val done = runCatching {
+            WallpaperManager.getInstance(this).setBitmap(bitmap, null, true, WallpaperManager.FLAG_SYSTEM)
+        }.isSuccess
+        Toast.makeText(this, if (done) "Wallpaper set" else "Could not set the wallpaper", Toast.LENGTH_SHORT).show()
     }
 
     private fun note(text: String) {
@@ -495,7 +548,8 @@ class SettingsActivity : BaseActivity() {
         private const val REQUEST_RESTORE = 2
         private const val MAX_BACKUP_BYTES = 256 * 1024
         private const val DISCLAIMER = "With the phone lock allowed, a block returns you to Still when you " +
-            "open anything not allowed. Calls, alarms and keyboards always work. Notifications from other " +
+            "open anything not allowed; Still has to be your home app for that. Calls, alarms and keyboards " +
+            "always work. Notifications from other " +
             "apps are put away until the block ends. It does not use accessibility, which some payment " +
             "apps refuse to run beside."
     }

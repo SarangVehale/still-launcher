@@ -13,7 +13,7 @@ feature it powers missing.
 |---|---|---|
 | Calendar | The week on Home | Event titles, times, places and descriptions (for meeting links). Read only |
 | Usage access | Phone lock | Which app has come to the front, checked only while a block runs |
-| Display over other apps | Phone lock | Lets Still bring itself to the front from the background. Nothing is drawn over other apps |
+| Home app | Launcher and phone lock | Being your home app is what lets Still come to the front |
 | Notification access | "Only allowed apps may notify" | Which app posted, and the notification's category and flags. Its title and text are not read. Also used to pause playing media at the start of a block |
 | Do Not Disturb access | Quiet during blocks | Adds Still's own rule; calls, messages, alarms and media still come through |
 
@@ -25,8 +25,15 @@ feature it powers missing.
 | Exact alarms | Blocks, breaks and routines change on time |
 | Receive boot completed | A running block carries on after a restart |
 | Expand status bar | The "Notifications" gesture |
+| Set wallpaper | Only the "Plain wallpaper" button, when you press it |
+
+## Which apps are installed
+A launcher has to list your apps. Still also notes which of them declare payment links or an NFC
+payment service, so that banking apps stay open during a block. The list is not stored beyond
+the apps you choose yourself, and cannot be sent anywhere.
 
 ## No accessibility service
 
 Still deliberately has none. Up to 1.7 the lock was an accessibility service; some payment apps
-refuse to pay while one is switched on, so 1.8 replaced it.
+refuse to pay while one is switched on, so 1.8 replaced it. Since 2.0 Still does not ask to
+display over other apps either.
