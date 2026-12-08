@@ -1,0 +1,27 @@
+# Submitting to F-Droid
+
+**Not before 9 March 2027.** The [inclusion policy](https://f-droid.org/docs/Inclusion_Policy/)
+asks for at least three months of active development in public, and the repository became public
+on 9 December 2026. It makes exceptions for apps that already have users and for authors who
+maintain other F-Droid apps. Keep releasing in the meantime: the policy looks for activity.
+
+## Ready
+
+* Application ID under a domain the author controls: `io.github.sarangvehale.still`.
+* Listing text, icon and screenshots in `fastlane/metadata/android/en-US/`.
+* A tag for each release.
+* The build recipe: [io.github.sarangvehale.still.yml](io.github.sarangvehale.still.yml).
+* A clean clone of `v2.0.0` builds the same files as the released APK, signature aside.
+
+## To do on the day
+
+1. Point `Builds`, `CurrentVersion` and `CurrentVersionCode` at the latest release only, with the
+   full commit hash.
+2. Fork [fdroiddata](https://gitlab.com/fdroid/fdroiddata), copy the recipe to
+   `metadata/io.github.sarangvehale.still.yml`, and open a merge request titled
+   `New app: Still`.
+3. Fill in the template: what the app does, why it exists and what it offers over other
+   launchers, then the checklist.
+4. Watch the pipeline. It has not been run yet: F-Droid's build server has to cope with this
+   project's Android Gradle plugin and SDK 37, and reproducible-build verification has to pass
+   there.

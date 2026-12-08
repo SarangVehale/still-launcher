@@ -1,0 +1,29 @@
+Categories:
+  - Launcher
+  - Timer
+License: MIT
+AuthorName: Sarang Vehale
+SourceCode: https://github.com/SarangVehale/still-launcher
+IssueTracker: https://github.com/SarangVehale/still-launcher/issues
+Changelog: https://github.com/SarangVehale/still-launcher/blob/HEAD/CHANGELOG.md
+
+AutoName: Still
+
+RepoType: git
+Repo: https://github.com/SarangVehale/still-launcher.git
+Binaries: https://github.com/SarangVehale/still-launcher/releases/download/v%v/still-%v.apk
+
+Builds:
+  - versionName: 2.0.0
+    versionCode: 13
+    commit: 9d7f91345b162fa361257e6154b16e64ab01b5a4
+    subdir: app
+    gradle:
+      - yes
+
+AllowedAPKSigningKeys: 36909ad19bd60b35a029bcec680bf4034c4e5f353b2acc707f5a719c8fbcc2f6
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 2.0.0
+CurrentVersionCode: 13
