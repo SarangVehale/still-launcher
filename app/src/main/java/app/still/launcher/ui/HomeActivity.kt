@@ -1,5 +1,6 @@
 package app.still.launcher.ui
 
+import app.still.launcher.block.Blocks
 import android.view.WindowManager
 import android.content.pm.ActivityInfo
 import android.annotation.SuppressLint
@@ -83,6 +84,14 @@ class HomeActivity : BaseActivity() {
         look = currentLook()
         widgets = Widgets(this)
         calendar = CalendarSource(this) { render() }
+        if (!prefs.setupDone && !prefs.setupResume) {
+            // Someone updating has already set Still up.
+            if (DefaultHome.isDefault(this) || Blocks.usageAllowed(this)) {
+                prefs.setupDone = true
+            } else if (savedInstanceState == null) {
+                openSetup()
+            }
+        }
         if (savedInstanceState == null) widgets.prune() else widgets.restore(savedInstanceState)
         screen = HomeScreen(this)
         root.addView(screen.view, MATCH, MATCH)
@@ -141,19 +150,13 @@ class HomeActivity : BaseActivity() {
 
     // --- Calendar ---
 
-    fun allowCalendar() {
-        // Once Android stops asking, only its own settings can grant it.
-        if (prefs.askedCalendar && !shouldShowRequestPermissionRationale(Manifest.permission.READ_CALENDAR)) {
-            start(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
-        } else {
-            prefs.askedCalendar = true
-            requestPermissions(arrayOf(Manifest.permission.READ_CALENDAR), CALENDAR_REQUEST)
-        }
-    }
+    private fun openSetup() = startActivity(Intent(this, SetupActivity::class.java))
+
+    fun allowCalendar() = Access.CALENDAR.request(this)
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == CALENDAR_REQUEST) {
+        if (requestCode == Access.CALENDAR_REQUEST) {
             calendar.start()
             render()
         }
@@ -198,6 +201,10 @@ class HomeActivity : BaseActivity() {
         }
         resumed = true
         still.blocks.homeInFront = true
+        if (prefs.setupResume) {
+            prefs.setupResume = false
+            openSetup()
+        }
         still.blocks.changed()
         isDefaultHome = DefaultHome.isDefault(this)
         render()
@@ -647,7 +654,7 @@ class HomeActivity : BaseActivity() {
     )
 
     /** Opens the first of the phone lock's two switches that is still off. */
-    fun openLockSettings() = LockSetup.open(this, android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS)
+    fun openLockSettings() = Access.USAGE.request(this)
 
     fun explainParachutes() = sheet.show(
         "Parachutes  ·  ${prefs.parachutes().count}",
@@ -810,7 +817,6 @@ class HomeActivity : BaseActivity() {
         const val PAUSE_SECONDS = 5
 
         // Clear of search's bottom bar; below the status area.
-        private const val CALENDAR_REQUEST = 43
         const val RAIL_BOTTOM_DP = 128
         const val RAIL_TOP_DP = 48
     }

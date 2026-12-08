@@ -94,9 +94,7 @@ class SettingsActivity : BaseActivity() {
             if (it == ExitRule.PARACHUTE) "Costs a parachute" else "Free"
         }, enabled = !locked) { prefs.exitRule = it }
         // The lock cannot be loosened from inside a block.
-        permission("Phone lock: usage access", Blocks.usageAllowed(this), !locked) {
-            LockSetup.open(this, android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS)
-        }
+        permission("Phone lock: usage access", Blocks.usageAllowed(this), !locked) { Access.USAGE.request(this) }
         toggle("Music apps stay open", prefs.music, enabled = !locked) { prefs.music = it }
         toggle("Banking apps stay open", prefs.banking, enabled = !locked) { prefs.banking = it }
         toggle("Only allowed apps may notify", prefs.silence, enabled = !locked) {
@@ -104,11 +102,11 @@ class SettingsActivity : BaseActivity() {
             still.blocks.sync()
         }
         if (prefs.silence) {
-            permission("Notification access", Blocks.notificationAccess(this), !locked) {
-                runCatching { startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+            permission("Notification access", Access.NOTIFICATIONS.granted(this), !locked) {
+                Access.NOTIFICATIONS.request(this)
             }
-            permission("Do Not Disturb access", still.blocks.canSilence, !locked) {
-                runCatching { startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) }
+            permission("Do Not Disturb access", Access.DO_NOT_DISTURB.granted(this), !locked) {
+                Access.DO_NOT_DISTURB.request(this)
             }
         }
         choice("Sound", prefs.sound, Sound.entries, ::name) {
@@ -235,6 +233,7 @@ class SettingsActivity : BaseActivity() {
         section("System")
         val isDefault = DefaultHome.isDefault(this)
         row("Default launcher", if (isDefault) "Still" else "Not set") { DefaultHome.request(this) }
+        row("Set up Still", "") { startActivity(Intent(this, SetupActivity::class.java)) }
         row("Back up settings", "") { pickBackupTarget() }
         row("Restore settings", if (locked) "Locked" else "", enabled = !locked) { pickBackupSource() }
         row("Reset preferences", if (locked) "Locked" else "", enabled = !locked, color = style.colors.accent) {

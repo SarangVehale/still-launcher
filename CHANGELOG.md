@@ -9,6 +9,13 @@ the time.
 
 ## [Unreleased]
 
+### Added
+- A setup screen on first run, also under Settings, with one button for each permission.
+
+### Changed
+- Asking for a permission explains it first and opens Still's own switch. The home app and the
+  calendar use Android's pop-ups.
+
 ## [2.0.1] - 2026-12-09
 
 ### Fixed

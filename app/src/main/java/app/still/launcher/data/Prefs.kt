@@ -105,6 +105,10 @@ class Prefs(context: Context) {
     /** Music and audiobook apps stay open without being listed. */
     var music by Flag("music", true)
     var banking by Flag("banking", true)
+    /** The first-run screen has been seen. It belongs to this phone, so backups leave it out. */
+    var setupDone by Flag("setup_done", false)
+    /** Setup asked to be the home app, which makes Android jump to Home: it has to come back. */
+    var setupResume by Flag("setup_resume", false)
     /** Dock icons as one-colour shapes, all the same size, without their round backgrounds. */
     var plainIcons by Flag("plain_icons", true)
     /** The Routines tab, and routines starting by themselves. */

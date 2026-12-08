@@ -10,7 +10,7 @@ Each of these is optional; [PRIVACY.md](PRIVACY.md) says what each one reads.
 
 | For | Do this |
 |---|---|
-| Locking the phone | Make Still your home app, then tap **Phone lock: allow usage access** on Home |
+| Locking the phone | On the setup screen allow **Home app** and **Usage access** (later: Settings → Set up Still) |
 | Quiet during blocks | Settings → Blocks → **Notification access** and **Do Not Disturb access** |
 | Your week on Home | Tap **Show your calendar** |
 
