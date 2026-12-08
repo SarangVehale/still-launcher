@@ -9,6 +9,15 @@ the time.
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-09
+
+### Fixed
+- The phone, which has its own button, no longer takes one of the dock's seven places or appears
+  in the dock list. A full dock now says so.
+
+### Changed
+- The note about the bundled fonts' licence moved to NOTICE.
+
 ## [2.0.0] - 2026-12-09
 
 **Installs as a new app.** The application ID is now `io.github.sarangvehale.still`. Back up
