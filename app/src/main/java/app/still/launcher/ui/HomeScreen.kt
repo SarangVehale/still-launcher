@@ -89,6 +89,12 @@ class HomeScreen(val activity: HomeActivity) {
     private var secondFigures: Figures? = null
     private var periodLabel: TextView? = null
 
+    /** The sideways desk view is on show: the system bars are put away for it. */
+    var desk = false
+        private set
+    private var deskView: View? = null
+    private var progress: Figures? = null
+
     fun show(next: Tab) {
         if (next == tab) return
         tab = next
@@ -107,14 +113,24 @@ class HomeScreen(val activity: HomeActivity) {
         timeFigures = null
         secondFigures = null
         periodLabel = null
+        deskView = null
+        progress = null
         val now = System.currentTimeMillis()
         val session = prefs.session(now)
-        val content = if (session != null && !session.isBreak(now)) locked(session) else tabs(session, now)
+        // Sideways, a block is a desk clock. A break is one too on a charger; otherwise
+        // it gives the tabs back.
+        desk = wide && session != null && (!session.isBreak(now) || activity.plugged)
+        val content = when {
+            session != null && desk -> deskScreen(session, now)
+            session != null && !session.isBreak(now) -> locked(session)
+            else -> tabs(session, now)
+        }
         view.removeAllViews()
         view.addView(content, MATCH, MATCH)
         holdForMenu(content)
         if (session != null) update(session, now)
         showBattery()
+        activity.fitSystemBars()
     }
 
     // --- Parts shared by the tabs ---
@@ -409,6 +425,9 @@ class HomeScreen(val activity: HomeActivity) {
 
     private var endsLabel: TextView? = null
 
+    /** The status bar is away, so the time has to be said here. */
+    private fun clockHere() = prefs.hideStatusBar || desk
+
     private fun statusLine(home: Boolean = false): View {
         val line = row().apply { gravity = Gravity.CENTER }
         if (prefs.completedNotice) {
@@ -422,7 +441,7 @@ class HomeScreen(val activity: HomeActivity) {
             line.addView(view)
         }
         // With the date off the status bar still tells the time, unless it is hidden.
-        if (prefs.showDate || prefs.hideStatusBar) {
+        if (prefs.showDate || clockHere()) {
             add(TextClock(activity).apply {
                 style.apply(this, Type.LABEL, colors.muted)
                 // Home already shows the time in large figures.
@@ -597,10 +616,9 @@ class HomeScreen(val activity: HomeActivity) {
         val frame = frame()
         frame.addView(FrameLayout(activity).apply {
             addView(Wordmark(activity, colors), FrameLayout.LayoutParams(WRAP, WRAP, Gravity.CENTER))
-        }, fixed(if (wide) 24 else 40, top = 0))
+        }, fixed(40, top = 0))
         val body = column()
         frame.addView(body, share(1f))
-        val (first, second) = columns(body)
 
         val hero = tile(colors.surface)
         val hours = figures()
@@ -610,7 +628,7 @@ class HomeScreen(val activity: HomeActivity) {
             marginEnd = activity.dp(20)
         })
         hero.addView(statusLine(), LinearLayout.LayoutParams(WRAP, WRAP).apply { bottomMargin = activity.dp(14) })
-        first.addView(hero, share(if (wide) 1f else 0.34f, top = 0))
+        body.addView(hero, share(0.34f, top = 0))
 
         val middle = row()
         val seconds = tile(colors.surface)
@@ -619,23 +637,9 @@ class HomeScreen(val activity: HomeActivity) {
         seconds.addView(caption("Sec"), LinearLayout.LayoutParams(WRAP, WRAP).apply { bottomMargin = activity.dp(inset) })
         middle.addView(seconds, across(0.6f, middle))
 
-        val used = prefs.extensions
-        val more = if (!session.pomodoro && used < MAX_EXTENSIONS) {
-            tile(colors.surface) { activity.extend(EXTEND_MINUTES) }
-        } else {
-            tile(colors.surface)
-        }
-        more.addView(text("+$EXTEND_MINUTES", Type.TITLE, strong = true))
-        more.addView(caption("Min"), LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = activity.dp(4) })
-        more.addView(row().apply {
-            for (i in 0 until MAX_EXTENSIONS) {
-                addView(View(activity).apply { setBackgroundColor(if (i < used) colors.accent else colors.raised) },
-                    LinearLayout.LayoutParams(activity.dp(10), activity.dp(10)).apply { marginStart = activity.dp(5) })
-            }
-        }, LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = activity.dp(if (compact) 6 else 14) })
-        more.contentDescription = "Add $EXTEND_MINUTES minutes, $used of $MAX_EXTENSIONS used"
+        val more = extendTile(session)
         middle.addView(more, across(0.4f, middle))
-        second.addView(middle, share(if (wide) 1f else 0.28f, top = gap(second)))
+        body.addView(middle, share(0.28f))
 
         val lower = row()
         val left = column()
@@ -656,39 +660,143 @@ class HomeScreen(val activity: HomeActivity) {
             addView(text(value, Type.BODY, strong = true).apply { setPadding(activity.dp(10), 0, 0, 0) })
         }
         left.addView(parachutes, share(1f))
-        val name = if (prefs.sound == Sound.OFF) "Sound off" else prefs.sound.name
-        left.addView(tile(colors.surface) { activity.chooseSound() }.apply {
-            addView(caption(name, if (prefs.sound == Sound.OFF) colors.muted else colors.accent))
-        }, share(1f))
+        left.addView(soundTile(), share(1f))
         lower.addView(left, across(0.5f, lower))
 
-        // The way to everything that stays open: this tile, or a swipe left.
-        val open = tile(colors.text) { activity.openAllowed() }.apply {
-            contentDescription = "Your apps"
-            addView(IconView(activity, Icon.BAG, colors.accent, 30), activity.dp(40), activity.dp(40))
-            addView(text("Apps", if (compact) Type.APP else Type.TITLE, colors.surface, strong = true))
-            addView(text("or swipe left", Type.LABEL, colors.surface).apply {
-                alpha = 0.7f
-                setPadding(0, activity.dp(4), 0, 0)
-            })
-        }
+        val open = appsTile()
         lower.addView(open, across(0.5f, lower))
-        second.addView(lower, share(if (wide) 1.5f else 0.38f, top = gap(second)))
+        body.addView(lower, share(0.38f))
 
         // Say plainly whether the phone is locked or only this launcher.
         val shut = Blocks.lockReady(activity)
         if (session.pomodoro) {
             periodLabel = caption("Focus").also {
-                first.addView(it, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(GAP * 2) })
+                body.addView(it, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(GAP * 2) })
             }
         }
         val promise = if (shut) "Phone locked. Only allowed apps open."
         else "Phone lock is off: only Still is locked."
-        first.addView(text(promise, Type.LABEL, colors.muted),
+        body.addView(text(promise, Type.LABEL, colors.muted),
             LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(GAP * 2) })
-        first.addView(SlideControl(activity, style, "Slide to exit", Icon.PARACHUTE) { activity.requestLeave() },
+        body.addView(SlideControl(activity, style, "Slide to exit", Icon.PARACHUTE) { activity.requestLeave() },
             fixed(if (compact) 54 else 72))
-        second.addView(dock(locked = true), fixed(if (compact) 48 else 56, top = GAP * 2))
+        body.addView(dock(locked = true), fixed(if (compact) 48 else 56, top = GAP * 2))
+        return frame
+    }
+
+    private fun extendTile(session: FocusSession): LinearLayout {
+        val used = prefs.extensions
+        val more = if (!session.pomodoro && used < MAX_EXTENSIONS) {
+            tile(colors.surface) { activity.extend(EXTEND_MINUTES) }
+        } else {
+            tile(colors.surface)
+        }
+        more.addView(text("+$EXTEND_MINUTES", Type.TITLE, strong = true))
+        more.addView(caption("Min"), LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = activity.dp(4) })
+        more.addView(row().apply {
+            for (i in 0 until MAX_EXTENSIONS) {
+                addView(View(activity).apply { setBackgroundColor(if (i < used) colors.accent else colors.raised) },
+                    LinearLayout.LayoutParams(activity.dp(10), activity.dp(10)).apply { marginStart = activity.dp(5) })
+            }
+        }, LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = activity.dp(if (compact) 6 else 14) })
+        more.contentDescription = "Add $EXTEND_MINUTES minutes, $used of $MAX_EXTENSIONS used"
+        return more
+    }
+
+    /** The way to everything that stays open: this tile, or a swipe left. */
+    private fun appsTile() = tile(colors.text) { activity.openAllowed() }.apply {
+        contentDescription = "Your apps"
+        addView(IconView(activity, Icon.BAG, colors.accent, 30), activity.dp(40), activity.dp(40))
+        addView(text("Apps", if (compact) Type.APP else Type.TITLE, colors.surface, strong = true))
+        if (!wide) {
+            addView(text("or swipe left", Type.LABEL, colors.surface).apply {
+                alpha = 0.7f
+                setPadding(0, activity.dp(4), 0, 0)
+            })
+        }
+    }
+
+    private fun soundTile() = tile(colors.surface) { activity.chooseSound() }.apply {
+        val off = prefs.sound == Sound.OFF
+        addView(caption(if (off) "Sound off" else prefs.sound.name, if (off) colors.muted else colors.accent))
+    }
+
+    // --- Desk ---
+
+    /** Read from further away than a phone in the hand. */
+    private fun enlarge(view: View) {
+        if (view is TextView) view.textSize = DESK_TEXT
+        if (view is ViewGroup) for (i in 0 until view.childCount) enlarge(view.getChildAt(i))
+    }
+
+    /**
+     * Sideways during a block: the countdown takes the room and the rest keeps to the
+     * edges, so that it can be read from a stand across a desk.
+     */
+    private fun deskScreen(session: FocusSession, now: Long): View {
+        val resting = session.isBreak(now)
+        val frame = row().apply {
+            setPadding(style.edge, activity.dp(GAP * 2), style.edge, activity.dp(GAP * 2))
+        }
+        deskView = frame
+
+        val main = column()
+        val hero = tile(colors.surface)
+        val figures = figures(if (resting) colors.accent else colors.text, tall = 240)
+        timeFigures = figures
+        hero.addView(figures, share(1f, top = 8).apply {
+            marginStart = activity.dp(28)
+            marginEnd = activity.dp(28)
+        })
+        progress = Figures(activity, style, prefs.clockStyle, colors.text).also {
+            it.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            hero.addView(it, MATCH, activity.dp(12))
+        }
+        val facts = row().apply { gravity = Gravity.CENTER }
+        val ends = DateFormat.getTimeFormat(activity).format(Date(session.endAt))
+        // A Pomodoro's end is the last round's, not that of the period being counted down.
+        val label = when {
+            resting -> "Break  ·  Pomodoro ends $ends"
+            session.pomodoro -> "Focus  ·  Pomodoro ends $ends"
+            else -> "Ends $ends"
+        }
+        facts.addView(caption(label, colors.text))
+        facts.addView(caption("  ·  "))
+        facts.addView(statusLine())
+        enlarge(facts)
+        hero.addView(facts, LinearLayout.LayoutParams(MATCH, WRAP).apply {
+            topMargin = activity.dp(8)
+            bottomMargin = activity.dp(14)
+        })
+        main.addView(hero, share(1f, top = 0))
+
+        val bottom = row()
+        val leave = if (resting) {
+            style.pill("End the Pomodoro") { activity.requestLeave() }
+        } else {
+            SlideControl(activity, style, "Slide to exit", Icon.PARACHUTE) { activity.requestLeave() }
+        }
+        bottom.addView(leave, across(1f, bottom))
+        bottom.addView(soundTile(), LinearLayout.LayoutParams(activity.dp(120), MATCH).apply {
+            marginStart = activity.dp(GAP)
+        })
+        main.addView(bottom, fixed(56))
+        frame.addView(main, across(1f, frame))
+
+        val side = column()
+        if (!resting) {
+            val seconds = tile(colors.surface)
+            secondFigures = figures(tall = 48).also { seconds.addView(it, share(1f, top = 6)) }
+            seconds.addView(caption("Sec"), LinearLayout.LayoutParams(WRAP, WRAP).apply {
+                bottomMargin = activity.dp(8)
+            })
+            side.addView(seconds, share(1f, top = 0))
+            side.addView(extendTile(session), share(1f))
+        }
+        side.addView(appsTile(), share(1.2f, top = gap(side)))
+        frame.addView(side, LinearLayout.LayoutParams(activity.dp(132), MATCH).apply {
+            marginStart = activity.dp(GAP)
+        })
         return frame
     }
 
@@ -706,6 +814,13 @@ class HomeScreen(val activity: HomeActivity) {
         periodLabel?.let {
             val name = if (session.isBreak(now)) "Break" else "Focus"
             if (it.text.toString() != name.uppercase()) it.text = name.uppercase()
+        }
+        progress?.line(PROGRESS, 0 until (session.progress(now) * PROGRESS).toInt())
+        deskView?.let {
+            // Figures that stand still for hours can mark an OLED screen: move them a little.
+            val (x, y) = DRIFT[((now / FocusSession.MINUTE) % DRIFT.size).toInt()]
+            it.translationX = activity.dp(x).toFloat()
+            it.translationY = activity.dp(y).toFloat()
         }
     }
 
@@ -734,7 +849,7 @@ class HomeScreen(val activity: HomeActivity) {
 
     private fun showBattery() {
         val view = battery ?: return
-        val lead = if (prefs.showDate || prefs.hideStatusBar) "  ·  " else ""
+        val lead = if (prefs.showDate || clockHere()) "  ·  " else ""
         val value = if (percent >= 0) "$lead$percent%" else ""
         if (view.text.toString() != value) view.text = value
     }
@@ -743,5 +858,8 @@ class HomeScreen(val activity: HomeActivity) {
         const val GAP = 6
         private const val EXTEND_MINUTES = 15
         private const val MAX_EXTENSIONS = 4
+        private const val PROGRESS = 24
+        private const val DESK_TEXT = 15f
+        private val DRIFT = listOf(0 to 0, 3 to 2, 0 to 3, -3 to 2, -3 to -2, 0 to -3, 3 to -2)
     }
 }

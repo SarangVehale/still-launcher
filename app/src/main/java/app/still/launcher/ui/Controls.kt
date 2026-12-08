@@ -10,14 +10,10 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
-import kotlin.math.PI
-import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.sin
 
 private fun View.click() = performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
 
-/** Shared by the wheel and the knob: screen readers step them with scroll actions. */
+/** The base of the wheel: screen readers step it with scroll actions. */
 abstract class Stepper(context: Context, private val onStep: (Int) -> Unit) : View(context) {
     protected fun step(delta: Int) {
         if (delta == 0) return
@@ -116,72 +112,6 @@ class Wheel(
     }
 }
 
-/** A round dial: turning it clockwise steps forward. */
-@SuppressLint("ViewConstructor")
-class Knob(context: Context, private val colors: Colors, description: String, onStep: (Int) -> Unit) :
-    Stepper(context, onStep) {
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private var angle = -PI / 2
-    private var last = 0.0
-    private var carried = 0.0
-
-    init {
-        contentDescription = description
-        isFocusable = true
-    }
-
-    @SuppressLint("ClickableViewAccessibility")
-    override fun onTouchEvent(event: MotionEvent): Boolean {
-        val now = atan2((event.y - height / 2f).toDouble(), (event.x - width / 2f).toDouble())
-        when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
-                parent.requestDisallowInterceptTouchEvent(true)
-                last = now
-                carried = 0.0
-            }
-            MotionEvent.ACTION_MOVE -> {
-                var turn = now - last
-                if (turn > PI) turn -= 2 * PI
-                if (turn < -PI) turn += 2 * PI
-                last = now
-                angle += turn
-                carried += turn
-                val steps = (carried / DETENT).toInt()
-                carried -= steps * DETENT
-                step(steps)
-                invalidate()
-            }
-        }
-        return true
-    }
-
-    override fun onDraw(canvas: Canvas) {
-        val x = width / 2f
-        val y = height / 2f
-        val radius = minOf(width, height) / 2f - context.dp(4)
-        paint.strokeWidth = context.dp(1).toFloat()
-        paint.color = colors.muted
-        paint.alpha = 0x66
-        for (i in 0 until 40) {
-            val a = i * PI / 20
-            val c = cos(a).toFloat()
-            val s = sin(a).toFloat()
-            canvas.drawLine(x + c * radius * 0.92f, y + s * radius * 0.92f, x + c * radius, y + s * radius, paint)
-        }
-        paint.color = colors.background
-        canvas.drawCircle(x, y, radius * 0.82f, paint)
-        paint.color = colors.accent
-        canvas.drawCircle(
-            x + cos(angle).toFloat() * radius * 0.6f, y + sin(angle).toFloat() * radius * 0.6f,
-            context.dp(7).toFloat(), paint,
-        )
-    }
-
-    private companion object {
-        const val DETENT = PI / 10
-    }
-}
-
 enum class Icon { HOME, TIMER, BAG, ROUTINE, STATS, SEARCH, PARACHUTE, SETTINGS, TOMATO, PLAY, BACK, UP, DOWN }
 
 /** The launcher's own icons, drawn in a 24 by 24 box. */
@@ -260,27 +190,84 @@ class IconView(context: Context, private val icon: Icon, private val color: Int,
 class Bars(context: Context, private val colors: Colors) : View(context) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var values = IntArray(0)
-    private var selected = 0
+    private var labels = emptyList<String>()
+    private var selected = -1
 
-    fun show(next: IntArray, mark: Int) {
+    /** Called with the bar under the finger. */
+    var onPick: ((Int) -> Unit)? = null
+
+    fun show(next: IntArray, mark: Int, names: List<String>) {
         values = next
+        labels = names
         selected = mark
+        isFocusable = true
         invalidate()
+    }
+
+    fun mark(index: Int) {
+        selected = index
+        invalidate()
+    }
+
+    private fun pick(index: Int) {
+        val bar = index.coerceIn(values.indices)
+        if (bar == selected) return
+        performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        onPick?.invoke(bar)
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (values.isEmpty() || width == 0) return false
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
+                // A drag along the bars is ours, not a home screen swipe.
+                parent.requestDisallowInterceptTouchEvent(true)
+                pick((event.x * values.size / width).toInt())
+            }
+        }
+        return true
+    }
+
+    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD)
+        info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD)
+    }
+
+    override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean {
+        val step = when (action) {
+            AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> 1
+            AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> -1
+            else -> return super.performAccessibilityAction(action, arguments)
+        }
+        if (values.isNotEmpty()) pick(selected + step)
+        return true
     }
 
     override fun onDraw(canvas: Canvas) {
         if (values.isEmpty()) return
-        val gap = context.dp(3).toFloat()
+        val gap = context.dp(if (values.size > 14) 3 else 8).toFloat()
         val wide = (width - gap * (values.size - 1)) / values.size
-        val foot = height - context.dp(14).toFloat()
+        val text = context.dp(11).toFloat()
+        val foot = height - text - context.dp(8)
         val most = maxOf(values.max(), 1)
+        val round = minOf(wide / 2, context.dp(5).toFloat())
+        paint.textSize = text
+        paint.textAlign = Paint.Align.CENTER
         for ((i, value) in values.withIndex()) {
             val x = i * (wide + gap)
-            val tall = foot * value / most
-            paint.color = if (i == selected) colors.accent else colors.text
-            if (value > 0) canvas.drawRect(x, foot - maxOf(tall, gap), x + wide, foot, paint)
-            paint.color = if (i == selected) colors.accent else colors.raised
-            canvas.drawRect(x, height - wide.coerceAtMost(context.dp(6).toFloat()), x + wide, height.toFloat(), paint)
+            // An empty bar is a stub, so that the period keeps its shape without clutter.
+            paint.color = when {
+                i == selected -> colors.accent
+                value > 0 -> colors.text
+                else -> colors.raised
+            }
+            val tall = if (value > 0) maxOf(foot * value / most, round * 2) else context.dp(5).toFloat()
+            canvas.drawRoundRect(x, foot - tall, x + wide, foot, round, round, paint)
+            paint.color = if (i == selected) colors.accent else colors.muted
+            val label = labels.getOrElse(i) { "" }
+            if (label.isNotEmpty()) canvas.drawText(label, x + wide / 2, height - context.dp(1).toFloat(), paint)
         }
     }
 }

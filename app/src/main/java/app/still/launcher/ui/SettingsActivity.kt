@@ -125,6 +125,8 @@ class SettingsActivity : BaseActivity() {
             prefs.pomodoroCycles = it
         }
         parachuteRow(enabled = !locked)
+        toggle("Desk clock on a charger", prefs.deskCharging) { prefs.deskCharging = it }
+        note("During a block on a charger, the screen turns with the phone, and sideways it stays on as a desk clock.")
         toggle("Allowed apps tab", prefs.allowedShown) { prefs.allowedShown = it }
         toggle("Routines tab", prefs.routinesShown, enabled = !locked) {
             prefs.routinesShown = it

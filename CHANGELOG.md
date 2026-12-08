@@ -9,6 +9,21 @@ the time.
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-08
+
+### Added
+- A desk view: turned sideways, a running block is a full-screen countdown with a progress line.
+- On a charger during a block the screen turns with the phone, and the desk view stays on
+  (can be switched off).
+- Statistics by week, and a bar can be touched to read it.
+
+### Changed
+- Statistics redesigned around one period at a time, so that every figure on the page means the
+  same stretch of time. Lifetime records are in the tower.
+
+### Removed
+- The round dial on the statistics page.
+
 ## [1.8.0] - 2026-12-08
 
 ### Added
