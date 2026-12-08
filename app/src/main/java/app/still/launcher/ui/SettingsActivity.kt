@@ -289,7 +289,8 @@ class SettingsActivity : BaseActivity() {
         group = it
     }
 
-    private fun dockApps() = AppKey.resolveAll(prefs.favorites, apps.apps)
+    private fun dockApps() =
+        AppKey.resolveAll(prefs.favorites, apps.apps).filter { it.key != apps.always.firstOrNull()?.key }
 
     private fun saveDock(next: List<AppEntry>) {
         prefs.favorites = next.map { it.key }
@@ -300,13 +301,15 @@ class SettingsActivity : BaseActivity() {
     private fun showDock() {
         val chosen = dockApps()
         val options = chosen.map { app -> Sheet.Option(app.label) { showDockApp(app) } }.toMutableList()
-        if (chosen.size < Prefs.FAVORITES) {
+        if (chosen.size < Prefs.DOCK) {
             options.add(Sheet.Option("Add an app", small = true) {
-                val others = apps.apps.filter { app -> chosen.none { it.key == app.key } }
+                val phone = apps.always.firstOrNull()?.key
+                val others = apps.apps.filter { app -> app.key != phone && chosen.none { it.key == app.key } }
                 sheet.show("Add to the dock", others.map { app -> Sheet.Option(app.label) { saveDock(chosen + app) } })
             })
         }
-        sheet.show("Dock, left to right", options)
+        val full = "The dock is full: remove one to add another.".takeIf { chosen.size >= Prefs.DOCK }
+        sheet.show("Dock, left to right", options, full)
     }
 
     private fun showDockApp(app: AppEntry) {

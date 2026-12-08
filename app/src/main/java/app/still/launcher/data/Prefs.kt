@@ -450,6 +450,8 @@ class Prefs(context: Context) {
     companion object {
         const val MAX_RECENTS = 5
         const val FAVORITES = 8
+        /** Apps in the dock itself; the phone's button is one more. */
+        const val DOCK = FAVORITES - 1
         const val ALLOWED = 40
         private const val SCHEMA_VERSION = 2
         val HALF_HOURS = (0 until 24 * 60 step 30).toList()
