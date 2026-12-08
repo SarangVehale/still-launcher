@@ -24,7 +24,7 @@ import app.still.launcher.ui.HomeActivity
 /**
  * The phone lock, running only while a block or Pomodoro is on. It asks Android which app
  * came to the front and has [Blocks] send anything not allowed home. It is not an
- * accessibility service, which payment apps refuse to run beside.
+ * accessibility service, which payment apps refuse to run beside, and nothing drawn over apps.
  */
 class LockService : Service() {
     private val blocks get() = (application as StillApp).blocks

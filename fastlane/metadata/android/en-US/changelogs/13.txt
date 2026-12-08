@@ -1,0 +1,1 @@
+New application ID: back up settings in 1.x and restore them here. Banking apps stay open, editable dock, plain dock icons, and no "display over other apps" permission.

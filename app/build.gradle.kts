@@ -15,11 +15,12 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "app.still.launcher"
+        // The code stays in app.still.launcher; the installed ID is under a domain the author controls.
+        applicationId = "io.github.sarangvehale.still"
         minSdk = 26
         targetSdk = 37
-        versionCode = 12
-        versionName = "1.9.0"
+        versionCode = 13
+        versionName = "2.0.0"
     }
 
     signingConfigs {

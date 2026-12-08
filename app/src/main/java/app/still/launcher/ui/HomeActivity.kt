@@ -419,8 +419,11 @@ class HomeActivity : BaseActivity() {
     fun isLocked(now: Long = System.currentTimeMillis()) = prefs.session(now)?.isBreak(now) == false
 
     /** What was chosen to stay open, with music apps if wanted. */
-    fun allowedApps(): List<AppEntry> =
-        (AppKey.resolveAll(prefs.allowed, apps.apps) + if (prefs.music) apps.music else emptyList()).distinct()
+    fun allowedApps(): List<AppEntry> = (
+        AppKey.resolveAll(prefs.allowed, apps.apps) +
+            (if (prefs.music) apps.music else emptyList()) +
+            (if (prefs.banking) apps.banking else emptyList())
+        ).distinct()
 
     fun allowedKeys(): List<String> = (apps.always + allowedApps()).map { it.key }
 
@@ -501,7 +504,8 @@ class HomeActivity : BaseActivity() {
         return android.text.format.DateFormat.getTimeFormat(this).format(Date(next))
     }
 
-    fun bindIcon(view: ImageView, app: AppEntry, size: Int) = still.icons.bind(view, app, size, apps)
+    fun bindIcon(view: ImageView, app: AppEntry, size: Int, plain: Int? = null) =
+        still.icons.bind(view, app, size, apps, plain)
 
     private fun chosenKeys() = AppKey.resolveAll(prefs.allowed, apps.apps).map { it.key }
 
@@ -639,7 +643,7 @@ class HomeActivity : BaseActivity() {
     )
 
     /** Opens the first of the phone lock's two switches that is still off. */
-    fun openLockSettings() = LockSetup.open(this)
+    fun openLockSettings() = LockSetup.open(this, android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS)
 
     fun explainParachutes() = sheet.show(
         "Parachutes  ·  ${prefs.parachutes().count}",

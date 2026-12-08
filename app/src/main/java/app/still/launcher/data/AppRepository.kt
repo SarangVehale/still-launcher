@@ -1,5 +1,8 @@
 package app.still.launcher.data
 
+import app.still.launcher.core.PaymentApps
+import android.nfc.cardemulation.HostApduService
+import android.net.Uri
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -101,6 +104,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs, priv
         val sorted = unsorted.sortedWith { a, b -> collator.compare(a.label, b.label) }
         snapshot = sorted
         val players = sorted.map { it.packageName }.distinct().filterTo(HashSet(), ::isMusic)
+        val payers = paymentPackages(sorted)
         main.post {
             val names = prefs.names()
             apps = if (names.isEmpty()) sorted else sorted.map { app ->
@@ -108,6 +112,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs, priv
             }.sortedWith { a, b -> collator.compare(a.label, b.label) }
             loaded = true
             music = apps.filter { it.packageName in players }
+            banking = apps.filter { it.packageName in payers }
             if (sorted.isNotEmpty()) {
                 always = alwaysAllowed(sorted)
                 if (!prefs.hasAllowed) seedAllowed(sorted)
@@ -126,6 +131,28 @@ class AppRepository(private val context: Context, private val prefs: Prefs, priv
             context.packageManager.getApplicationInfo(packageName, 0).category == ApplicationInfo.CATEGORY_AUDIO
         }.getOrDefault(false)
         return MusicApps.matches(packageName, audio)
+    }
+
+    /** Banking and payment apps, which the "Banking" setting keeps open. */
+    var banking: List<AppEntry> = emptyList()
+        private set
+
+    private fun paymentPackages(list: List<AppEntry>): Set<String> {
+        val pm = context.packageManager
+        val links = runCatching {
+            pm.queryIntentActivities(Intent(Intent.ACTION_VIEW, Uri.parse("upi://pay")), 0)
+                .mapTo(HashSet()) { it.activityInfo.packageName }
+        }.getOrDefault(HashSet())
+        val cards = runCatching {
+            pm.queryIntentServices(Intent(HostApduService.SERVICE_INTERFACE), 0)
+                .mapTo(HashSet()) { it.serviceInfo.packageName }
+        }.getOrDefault(HashSet())
+        return list.filter { app ->
+            val game = runCatching {
+                pm.getApplicationInfo(app.packageName, 0).category == ApplicationInfo.CATEGORY_GAME
+            }.getOrDefault(false)
+            PaymentApps.matches(app.packageName, app.label, app.packageName in links, app.packageName in cards, game)
+        }.mapTo(HashSet()) { it.packageName }
     }
 
     /** Phone, messages and camera: usable during a block without being listed. */

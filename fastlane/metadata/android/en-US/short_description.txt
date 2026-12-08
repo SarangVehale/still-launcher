@@ -1,0 +1,1 @@
+Minimal launcher built around timed focus blocks, with a phone lock
