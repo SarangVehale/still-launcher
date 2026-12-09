@@ -2,10 +2,16 @@
 
 The screenshots use sample data on an emulator.
 
+<a href="media/still-walkthrough.mp4"><img src="media/still-walkthrough.gif" width="260" alt="A short walkthrough: the tabs, then starting a block"></a>
+
+A 30-second video of the tabs and a block. Select it for the full-quality version.
+
 ## 1. First run
 Install the APK, open **Still**, tap **Set as default launcher** and confirm.
 
 ## 2. Allow what you want to use
+<img src="screenshots/setup.png" width="260" alt="The setup screen">
+
 Each of these is optional; [PRIVACY.md](PRIVACY.md) says what each one reads.
 
 | For | Do this |
@@ -26,6 +32,8 @@ Social and video apps (YouTube, Instagram and the like) are kept out of the phon
 opened from Still. Settings → **Kept out of recent apps** changes the list, as does **Keep out of
 recent apps** in an app's menu. An app opened from a link or a notification still leaves a card until you
 swipe it away.
+
+<img src="screenshots/recents.png" width="260" alt="Settings: Kept out of recent apps">
 
 ## 4. Choose what stays open
 <img src="screenshots/allowed.png" width="260" alt="The Allowed tab">

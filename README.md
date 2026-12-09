@@ -21,6 +21,8 @@ icons and code are Still's own.
 </p>
 <p><img src="docs/screenshots/desk.png" width="97%" alt="A block on a stand"></p>
 
+<p><a href="docs/media/still-walkthrough.mp4"><img src="docs/media/still-walkthrough.gif" width="26%" alt="A short walkthrough: the tabs, then starting a block"></a><br><sub>A 30-second walkthrough. Select it for the full-quality video.</sub></p>
+
 New here? Follow the [walkthrough](docs/WALKTHROUGH.md).
 
 ## Using it
