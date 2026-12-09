@@ -35,7 +35,7 @@ jobs:
         run: ./gradlew testDebugUnitTest lintRelease assembleDebug assembleRelease
 
       - name: Check what the release APK asks for
-        run: scripts/check-apk.sh app/build/outputs/apk/release/app-release.apk
+        run: scripts/check-apk.sh app/build/outputs/apk/release/*.apk
 
       - name: Keep the reports and the debug APK
         if: always()
