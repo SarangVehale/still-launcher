@@ -22,6 +22,11 @@ If Android says a setting is restricted: App info → ⋮ → **Allow restricted
 The time, your calendar for the week with **Join** on meeting links, and a dock. Touch and hold
 an app for its menu; swipe down anywhere to search. Settings → **Dock apps** arranges the dock.
 
+Social and video apps (YouTube, Instagram and the like) are kept out of the phone's recent apps when
+opened from Still. Settings → **Kept out of recent apps** changes the list, as does **Keep out of
+recent apps** in an app's menu. An app opened from a link or a notification still leaves a card until you
+swipe it away.
+
 ## 4. Choose what stays open
 <img src="screenshots/allowed.png" width="260" alt="The Allowed tab">
 

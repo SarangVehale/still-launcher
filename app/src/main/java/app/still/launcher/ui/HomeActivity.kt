@@ -443,7 +443,8 @@ class HomeActivity : BaseActivity() {
     }
 
     private fun remember(app: AppEntry) {
-        if (prefs.recentsEnabled) {
+        // An app kept out of recent apps stays out of search's recently used ones too.
+        if (prefs.recentsEnabled && !prefs.leftOutOfRecents(app.key)) {
             prefs.recents = (listOf(app.key) + prefs.recents.filterNot { it == app.key }).take(Prefs.MAX_RECENTS)
         }
     }
@@ -460,6 +461,13 @@ class HomeActivity : BaseActivity() {
             onYes = open,
         )
     }
+
+    /**
+     * The app's quick actions. None for an app kept out of recent apps: Android would list it
+     * again, and going the long way round is the point.
+     */
+    fun shortcuts(app: AppEntry, limit: Int): List<ShortcutInfo> =
+        if (apps.isPersonal(app) && prefs.leftOutOfRecents(app.key)) emptyList() else apps.shortcuts(app, limit)
 
     fun launchShortcut(app: AppEntry, shortcut: ShortcutInfo) {
         if (blocked(app)) return
@@ -753,7 +761,7 @@ class HomeActivity : BaseActivity() {
 
     fun showAppMenu(app: AppEntry) {
         val options = ArrayList<Sheet.Option>()
-        for (shortcut in apps.shortcuts(app, MENU_SHORTCUTS)) {
+        for (shortcut in shortcuts(app, MENU_SHORTCUTS)) {
             val title = (shortcut.longLabel ?: shortcut.shortLabel)?.toString() ?: continue
             options.add(Sheet.Option(title) { launchShortcut(app, shortcut) })
         }
@@ -792,6 +800,10 @@ class HomeActivity : BaseActivity() {
             val paused = app.key in prefs.paused
             option("Pause before opening", paused) {
                 prefs.paused = if (paused) prefs.paused - app.key else prefs.paused + app.key
+            }
+            if (apps.isPersonal(app)) {
+                val leftOut = prefs.leftOutOfRecents(app.key)
+                option("Keep out of recent apps", leftOut) { prefs.setLeftOutOfRecents(app.key, !leftOut) }
             }
             option("Rename") { rename(app) }
             val hidden = app.key in prefs.hidden

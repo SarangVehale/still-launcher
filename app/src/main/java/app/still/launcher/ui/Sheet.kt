@@ -51,12 +51,12 @@ class Sheet(private val style: Style, private val host: FrameLayout, private val
         }
     }
 
-    /** A sheet with its own content, closed by [fill]'s controls or by Cancel. */
-    fun custom(title: String, message: String?, fill: (LinearLayout) -> Unit) {
+    /** A sheet with its own content, closed by [fill]'s controls or by the [close] pill. */
+    fun custom(title: String, message: String?, close: String = "Cancel", fill: (LinearLayout) -> Unit) {
         dismiss()
         build(title, message) { column ->
             fill(column)
-            column.addView(style.pill("Cancel") { dismiss() }, spaced())
+            column.addView(style.pill(close) { dismiss() }, spaced())
         }
     }
 

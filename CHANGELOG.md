@@ -10,6 +10,8 @@ the time.
 ## [Unreleased]
 
 ### Added
+
+- Social and video apps opened from Still are left out of the phone's recent apps; choose which in Settings or by touching and holding an app.
 - A setup screen on first run, also under Settings, with one button for each permission.
 
 ### Changed

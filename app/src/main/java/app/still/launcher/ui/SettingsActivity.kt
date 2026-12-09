@@ -190,6 +190,11 @@ class SettingsActivity : BaseActivity() {
         section("Home screen")
         row("Dock apps", "${dockApps().size}") { showDock() }
         toggle("Plain dock icons", prefs.plainIcons) { prefs.plainIcons = it }
+        row("Kept out of recent apps", "${personalApps().count { prefs.leftOutOfRecents(it.key) }}") { showOffRecents() }
+        note(
+            "Opened from Still, these leave no card behind in recent apps. One opened from a link or a " +
+                "notification does, until you swipe it away.",
+        )
         choice("Figures", prefs.clockStyle, ClockStyle.entries, {
             if (it == ClockStyle.TYPE) "Typeface" else name(it)
         }) { prefs.clockStyle = it }
@@ -321,6 +326,32 @@ class SettingsActivity : BaseActivity() {
         if (at < chosen.lastIndex) options.add(Sheet.Option("Move right") { saveDock(moved(at + 1)) })
         options.add(Sheet.Option("Remove from the dock") { saveDock(chosen - app) })
         sheet.show(app.label, options)
+    }
+
+    private fun personalApps() = apps.apps.filter(apps::isPersonal)
+
+    /** Every app, the chosen ones first; a touch switches one without closing the list. */
+    private fun showOffRecents() {
+        val sorted = personalApps().sortedBy { !prefs.leftOutOfRecents(it.key) }
+        sheet.custom("Kept out of recent apps", "Touch an app to add or remove it.", close = "Done") { column ->
+            val list = style.column().also { style.tile(it, vertical = 8) }
+            for (app in sorted) {
+                val button = style.button(app.label, Type.APP, style.colors.text) {}
+                fun show() {
+                    val chosen = prefs.leftOutOfRecents(app.key)
+                    button.text = if (chosen) style.withPoint(app.label) else app.label
+                    button.isSelected = chosen
+                }
+                button.setOnClickListener {
+                    prefs.setLeftOutOfRecents(app.key, !prefs.leftOutOfRecents(app.key))
+                    show()
+                    rebuild()
+                }
+                show()
+                list.addView(button, MATCH, WRAP)
+            }
+            column.addView(list, MATCH, WRAP)
+        }
     }
 
     private fun setPlainWallpaper() {

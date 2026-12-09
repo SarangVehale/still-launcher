@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import app.still.launcher.core.Accent
 import app.still.launcher.core.BackupCodec
 import app.still.launcher.core.ClockStyle
+import app.still.launcher.core.DistractingApps
 import app.still.launcher.core.Field
 import app.still.launcher.core.ExitRule
 import app.still.launcher.core.FocusSession
@@ -80,6 +81,17 @@ class Prefs(context: Context) {
     /** Apps that wait a few seconds before opening. */
     var paused by Keys("paused")
     private var nameLines by Keys("names")
+
+    // Recent apps: the known social and video apps are left out, plus or minus your choices.
+    private var addedOffRecents by Keys("off_recents")
+    private var keptInRecents by Keys("kept_recents")
+
+    fun leftOutOfRecents(key: String) = DistractingApps.leftOut(key, addedOffRecents, keptInRecents)
+
+    fun setLeftOutOfRecents(key: String, leftOut: Boolean) {
+        addedOffRecents = if (leftOut) (addedOffRecents - key) + key else addedOffRecents - key
+        keptInRecents = if (leftOut) keptInRecents - key else (keptInRecents - key) + key
+    }
 
     /** Your own names for apps, by key. */
     fun names(): Map<String, String> = nameLines.mapNotNull { line ->
@@ -351,6 +363,8 @@ class Prefs(context: Context) {
             put("hidden", hidden)
             put("paused", paused)
             put("names", nameLines)
+            put("off_recents", addedOffRecents)
+            put("kept_recents", keptInRecents)
             put("minutes", minutes)
             put("until", until)
             put("custom_end", customEnd)
@@ -394,6 +408,8 @@ class Prefs(context: Context) {
         if (favorites.any(matches)) favorites = favorites.filterNot(matches)
         if (hidden.any(matches)) hidden = hidden.filterNot(matches)
         if (paused.any(matches)) paused = paused.filterNot(matches)
+        addedOffRecents = addedOffRecents.filterNot(matches)
+        keptInRecents = keptInRecents.filterNot(matches)
         if (names().keys.any(matches)) nameLines = nameLines.filterNot { matches(it.substringBefore('\t')) }
         fun clean(action: String) =
             if (GestureAction.appKey(action)?.let(matches) == true) GestureAction.NONE else action
@@ -496,6 +512,7 @@ class Prefs(context: Context) {
             Field.Keys("history", History.MAX_ENTRIES),
             Field.Keys("favorites", FAVORITES), Field.Keys("hidden", MAX_KEYS),
             Field.Keys("paused", MAX_KEYS), Field.Keys("names", MAX_KEYS),
+            Field.Keys("off_recents", MAX_KEYS), Field.Keys("kept_recents", MAX_KEYS),
             Field.Number("parachutes", (0..Parachutes.MAX).toList()),
             Field.Number("parachute_weeks", (0..10_000).toList()),
         )
