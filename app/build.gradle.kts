@@ -63,5 +63,5 @@ dependencies {
     // The app itself has no libraries beyond the Kotlin standard library.
     testImplementation("junit:junit:4.13.2")
     // android.jar stubs org.json in local unit tests, so tests need a real one.
-    testImplementation("org.json:json:20250517")
+    testImplementation("org.json:json:20260814")
 }
