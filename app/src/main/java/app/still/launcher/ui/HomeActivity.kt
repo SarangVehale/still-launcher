@@ -170,7 +170,11 @@ class HomeActivity : BaseActivity() {
 
     fun newEvent() = start(Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI))
 
-    fun openLink(link: String) = start(Intent(Intent.ACTION_VIEW, Uri.parse(link)))
+    /** Only web links: the text comes from calendar invites, which anyone can send. */
+    fun openLink(link: String) {
+        val uri = Uri.parse(link)
+        if (uri.scheme.equals("https", ignoreCase = true)) start(Intent(Intent.ACTION_VIEW, uri))
+    }
 
     private fun start(intent: Intent) {
         runCatching { startActivity(intent) }.onFailure { toast("No app can open this") }
