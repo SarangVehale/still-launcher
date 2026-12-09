@@ -25,7 +25,7 @@ copy of the repository could do. It is not an outside audit.
 ## Accepted, and why
 
 - **Usage access** shows which app is in front. That is how the lock works, and it is read only while a
-  block runs.
+  block runs. With a daily limit set it also reads today's time in front of one app, when you open it.
 - **Notification access** can read any notification. Still reads sender and kind only; the code is short
   enough to check (`block/NotificationGuard.kt`).
 - **Overlay attacks** (tapjacking) on the permission and confirm buttons: Android 12 and later blocks

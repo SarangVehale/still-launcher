@@ -12,10 +12,10 @@ feature it powers missing.
 | Access | Used for | What Still reads or does |
 |---|---|---|
 | Calendar | The week on Home | Event titles, times, places and descriptions (for meeting links). Read only |
-| Usage access | Phone lock | Which app has come to the front, checked only while a block runs |
+| Usage access | Phone lock | Which app has come to the front, checked only while a block runs. If you set a daily limit: how long one of the apps kept out of recent apps was in front today, checked only when you open it |
 | Home app | Launcher and phone lock | Being your home app is what lets Still come to the front |
 | Notification access | "Only allowed apps may notify" | Which app posted, and the notification's category and flags. Its title and text are not read. Also used to pause playing media at the start of a block |
-| Do Not Disturb access | Quiet during blocks | Adds Still's own rule; calls, messages, alarms and media still come through |
+| Do Not Disturb access | Quiet during blocks, and grey in blocks | Adds Still's own rules; calls, messages, alarms and media still come through. The grey rule only changes the screen's colour |
 
 ## Permissions granted at install
 

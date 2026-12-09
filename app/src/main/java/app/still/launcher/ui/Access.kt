@@ -19,7 +19,7 @@ import app.still.launcher.block.NotificationGuard
  */
 enum class Access(val title: String, val why: String) {
     HOME("Home app", "Makes Still your home screen. The phone lock needs this too."),
-    USAGE("Usage access", "For the phone lock: which app was opened, looked at only while a block runs."),
+    USAGE("Usage access", "For the phone lock: which app was opened, looked at only while a block runs. Also for a daily limit, if you set one."),
     CALENDAR("Calendar", "Your coming week on the home screen. Read only."),
     NOTIFICATIONS("Notification access", "Puts other apps' notifications away during a block. Their text is not read."),
     DO_NOT_DISTURB("Do Not Disturb access", "Keeps other sounds down during a block. Calls and alarms still ring.");

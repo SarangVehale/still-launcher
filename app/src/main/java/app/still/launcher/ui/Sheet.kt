@@ -7,6 +7,7 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import app.still.launcher.core.Friction
 
 /**
  * The only menu and dialog in the app: a full layer with options near the thumb.
@@ -84,6 +85,87 @@ class Sheet(private val style: Style, private val host: FrameLayout, private val
             tick.run()
             column.addView(style.pill(no) { dismiss() }, spaced())
             column.addView(confirm, spaced())
+        }
+    }
+
+    /**
+     * The step before an app that leads you astray: a wait, and optionally a line on what
+     * you are opening it for. "Open" unlocks when both are done.
+     */
+    fun gate(
+        title: String,
+        message: String,
+        delaySeconds: Int,
+        askWhy: Boolean,
+        onOpen: (reason: String) -> Unit,
+    ) {
+        dismiss()
+        build(title, message) { column ->
+            var remaining = delaySeconds
+            val open = style.pill("Open", filled = true) {}
+            var field: android.widget.EditText? = null
+            fun reason() = field?.text?.toString().orEmpty()
+            val ready = { remaining <= 0 && (field == null || Friction.valid(reason())) }
+            val refresh = {
+                val ok = ready()
+                open.isEnabled = ok
+                open.alpha = if (ok) 1f else 0.45f
+                open.text = when {
+                    remaining > 0 -> "Open in $remaining"
+                    else -> "Open"
+                }
+            }
+            if (askWhy) {
+                field = android.widget.EditText(style.context).apply {
+                    style.apply(this, Type.APP, colors.text)
+                    hint = "What for?"
+                    setHintTextColor(colors.muted)
+                    isSingleLine = true
+                    filters = arrayOf(android.text.InputFilter.LengthFilter(Friction.MAX_REASON))
+                    imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+                    background = style.card(colors.surface)
+                    setPadding(style.inner, style.context.dp(16), style.inner, style.context.dp(16))
+                    addTextChangedListener(object : android.text.TextWatcher {
+                        override fun afterTextChanged(s: android.text.Editable?) = refresh()
+                        override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                        override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                    })
+                }
+                column.addView(field, MATCH, WRAP)
+            }
+            open.setOnClickListener {
+                if (!ready()) return@setOnClickListener
+                val text = Friction.clean(reason())
+                field?.let { f ->
+                    style.context.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+                        .hideSoftInputFromWindow(f.windowToken, 0)
+                }
+                dismiss()
+                onOpen(text)
+            }
+            val tick = object : Runnable {
+                override fun run() {
+                    refresh()
+                    if (remaining > 0) {
+                        remaining--
+                        handler.postDelayed(this, 1000)
+                    }
+                }
+            }
+            tick.run()
+            column.addView(style.pill("Not now") {
+                field?.let { f ->
+                    style.context.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+                        .hideSoftInputFromWindow(f.windowToken, 0)
+                }
+                dismiss()
+            }, spaced())
+            column.addView(open, spaced())
+            field?.requestFocus()
+            field?.post {
+                style.context.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+                    .showSoftInput(field, 0)
+            }
         }
     }
 

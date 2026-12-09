@@ -293,6 +293,7 @@ class StatsTab(private val screen: HomeScreen) {
         val hero = hero(period, hours, days, today)
         val figures = figures(tally, days, today)
         val stopped = turnedAway(tally)
+        val why = reasons(period)
         val height = if (screen.compact) 60 else 76
 
         // Sideways, the chart has the left to itself and everything else stands beside it.
@@ -301,11 +302,13 @@ class StatsTab(private val screen: HomeScreen) {
             right.addView(spans, screen.fixed(44, top = 0))
             right.addView(figures, screen.share(1f))
             right.addView(stopped, screen.share(1f))
+            why?.let { right.addView(it, screen.share(1f)) }
         } else {
             content.addView(spans, screen.fixed(if (screen.compact) 40 else 48, top = 0))
             content.addView(hero, screen.share(1f))
             content.addView(figures, screen.fixed(height))
             content.addView(stopped, screen.fixed(height))
+            why?.let { content.addView(it, screen.fixed(height)) }
         }
     }
 
@@ -412,6 +415,28 @@ class StatsTab(private val screen: HomeScreen) {
         // The streak is about now, whatever period is on show; it opens the tower.
         add(History.streak(days, today), "Streak ›") { activity.openTower() }
         return row
+    }
+
+    /** What you said an app was for, newest first; nothing at all if no one was asked. */
+    private fun reasons(period: Period): View? {
+        val zone = java.time.ZoneId.systemDefault()
+        val given = screen.prefs.reasons().filter {
+            java.time.Instant.ofEpochMilli(it.time).atZone(zone).toLocalDate() in period
+        }.asReversed()
+        if (given.isEmpty()) return null
+        val names = given.take(3).joinToString("   ·   ") { reason ->
+            val name = AppKey.packageOf(reason.key)
+            val label = activity.apps.apps.firstOrNull { it.packageName == name }?.label ?: name.substringAfterLast('.')
+            "$label: ${reason.text}"
+        }
+        return screen.tile(colors.surface).apply {
+            addView(screen.caption("Opened for, ${given.size} ${if (given.size == 1) "time" else "times"}"))
+            addView(screen.text(names, Type.BODY, strong = true).apply {
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                setPadding(activity.dp(16), activity.dp(6), activity.dp(16), 0)
+            }, MATCH, WRAP)
+        }
     }
 
     private fun turnedAway(tally: Map<String, Int>): View {
