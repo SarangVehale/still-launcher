@@ -1,6 +1,6 @@
 # Submitting to F-Droid
 
-**Not before 9 March 2027.** The [inclusion policy](https://f-droid.org/docs/Inclusion_Policy/)
+**Submitted on 9 December 2026, earlier than the policy's three months, at the author's wish; expect the maintainers to ask for more time.** The [inclusion policy](https://f-droid.org/docs/Inclusion_Policy/)
 asks for at least three months of active development in public, and the repository became public
 on 9 December 2026. It makes exceptions for apps that already have users and for authors who
 maintain other F-Droid apps. Keep releasing in the meantime: the policy looks for activity.
@@ -11,7 +11,7 @@ maintain other F-Droid apps. Keep releasing in the meantime: the policy looks fo
 * Listing text, icon and screenshots in `fastlane/metadata/android/en-US/`.
 * A tag for each release.
 * The build recipe: [io.github.sarangvehale.still.yml](io.github.sarangvehale.still.yml).
-* A clean clone of `v2.0.0` builds the same files as the released APK, signature aside.
+* A clean clone of `v2.1.0` builds the same files as the released APK, signature aside.
 
 ## To do on the day
 
