@@ -45,6 +45,14 @@ focused minutes. Top right are your parachutes and Settings.
 everything A to Z with a letter rail. Type a sum such as `1200*15%` and the answer appears;
 tap it to copy.
 
+**Friction.** Apps kept out of recent apps, and any you set to **Pause before opening**, make
+you wait when opened from Still. The wait grows with each open that day (5 s, 10 s, 15 s and so
+on, up to 45 s). Settings → **Friction** can also ask **what for** first (you type a few
+letters; Stats lists the answers for the period) and set a **daily limit**: past it, the wait
+starts at 30 s and the box says how long you have used the app. The limit needs usage access.
+**Grayscale during blocks** (Android 15 and later) turns the screen grey while a block runs.
+None of this applies to an app opened from a link or a notification.
+
 **The dock.** Settings → Home screen → **Dock apps** adds, removes and reorders. Its icons are
 drawn as plain shapes of one size, without their round backgrounds (**Plain dock icons**).
 

@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.app.WallpaperManager
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -19,6 +20,7 @@ import app.still.launcher.core.AppEntry
 import app.still.launcher.core.AppKey
 import app.still.launcher.core.ClockStyle
 import app.still.launcher.core.ExitRule
+import app.still.launcher.core.Friction
 import app.still.launcher.core.BackupException
 import app.still.launcher.core.GestureAction
 import app.still.launcher.core.MatchMode
@@ -125,6 +127,17 @@ class SettingsActivity : BaseActivity() {
         parachuteRow(enabled = !locked)
         toggle("Desk clock on a charger", prefs.deskCharging) { prefs.deskCharging = it }
         note("During a block on a charger, the screen turns with the phone, and sideways it stays on as a desk clock.")
+        if (Build.VERSION.SDK_INT >= 35) {
+            toggle("Grayscale during blocks", prefs.grayBlocks) {
+                if (it && !still.blocks.canSilence) {
+                    Access.DO_NOT_DISTURB.request(this)
+                } else {
+                    prefs.grayBlocks = it
+                    still.blocks.sync()
+                }
+            }
+            note("Turns the whole screen grey while a block runs, and back to colour in a break. Uses Do Not Disturb access.")
+        }
         toggle("Allowed apps tab", prefs.allowedShown) { prefs.allowedShown = it }
         toggle("Routines tab", prefs.routinesShown, enabled = !locked) {
             prefs.routinesShown = it
@@ -223,6 +236,21 @@ class SettingsActivity : BaseActivity() {
         note("All apps is always listed A to Z. The keyboard's Go key opens the marked result.")
 
         row("Hidden apps", "${prefs.hidden.size}", enabled = prefs.hidden.isNotEmpty()) { showHidden() }
+
+        section("Friction")
+        toggle("Slow down distracting apps", prefs.frictionOnDistracting) { prefs.frictionOnDistracting = it }
+        toggle("Longer wait with each open", prefs.risingPause) { prefs.risingPause = it }
+        toggle("Ask what for", prefs.askWhy) { prefs.askWhy = it }
+        choice("Daily limit", prefs.dailyLimit, Friction.LIMIT_CHOICES, { if (it == 0) "Off" else "$it min" }) {
+            prefs.dailyLimit = it
+            if (it > 0 && !Blocks.usageAllowed(this)) Access.USAGE.request(this)
+        }
+        note(
+            "Applies to the apps kept out of recent apps, and any you set to pause before opening, when " +
+                "opened from Still. Past the daily limit the wait starts at 30 seconds. The limit needs " +
+                "usage access, which then reads those apps' time in front, only when you open one. Your " +
+                "answers stay on this phone, in Stats.",
+        )
 
         section("Gestures")
         row("Swipe down", "Search", enabled = false)

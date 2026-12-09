@@ -24,6 +24,21 @@ class BackupCodecTest {
         assertEquals(values, BackupCodec.decode(schema, BackupCodec.encode(schema, values)))
     }
 
+    @Test fun frictionSettingsSurviveABackup() {
+        val friction = listOf(
+            Field.Flag("friction_distracting"), Field.Flag("rising_pause"), Field.Flag("ask_why"),
+            Field.Flag("gray_blocks"), Field.Number("daily_limit", Friction.LIMIT_CHOICES),
+        )
+        val set: Map<String, Any> = mapOf(
+            "friction_distracting" to true, "rising_pause" to false, "ask_why" to true,
+            "gray_blocks" to true, "daily_limit" to 45,
+        )
+        assertEquals(set, BackupCodec.decode(friction, BackupCodec.encode(friction, set)))
+        assertThrows(BackupException::class.java) {
+            BackupCodec.decode(friction, wrap("""{"daily_limit":7}"""))
+        }
+    }
+
     @Test fun ignoresUnknownSettings() {
         assertEquals(mapOf("flag" to true), BackupCodec.decode(schema, wrap("""{"flag":true,"later":1}""")))
     }

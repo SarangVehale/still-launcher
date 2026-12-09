@@ -9,6 +9,13 @@ the time.
 
 ## [Unreleased]
 
+### Added
+- Friction for distracting apps. The wait before they open grows with each open that day, and an optional
+  box asks what for; the answers appear in Stats. Settings → Friction turns each part on or off.
+- A daily limit for those apps, from 10 minutes to 2 hours. Past it, the wait starts at 30 seconds.
+  It needs usage access.
+- Grayscale during blocks on Android 15 and later, through Do Not Disturb's display effects.
+
 ## [2.1.0] - 2026-12-09
 
 ### Added

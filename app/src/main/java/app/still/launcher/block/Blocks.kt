@@ -88,6 +88,7 @@ class Blocks(private val app: StillApp) {
         val shut = session != null && !session.isBreak(now)
         if (shut) allowed = allowedPackages()
         silence(shut)
+        grayscale?.apply(shut)
         val sound = if (shut) prefs.sound else Sound.OFF
         if (sound != Sound.OFF || noise.isInitialized()) {
             noise.value.set(sound, session?.let { now + it.periodRemaining(now) } ?: 0)
@@ -201,6 +202,10 @@ class Blocks(private val app: StillApp) {
                 .filterNot { permits(it.packageName) }
                 .forEach { it.transportControls.pause() }
         }
+    }
+
+    private val grayscale by lazy(LazyThreadSafetyMode.NONE) {
+        if (Build.VERSION.SDK_INT >= 35) Grayscale(app, prefs) else null
     }
 
     val canSilence get() = app.getSystemService(NotificationManager::class.java).isNotificationPolicyAccessGranted

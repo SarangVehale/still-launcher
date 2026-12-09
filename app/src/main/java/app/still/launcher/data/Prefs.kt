@@ -9,6 +9,7 @@ import app.still.launcher.core.DistractingApps
 import app.still.launcher.core.Field
 import app.still.launcher.core.ExitRule
 import app.still.launcher.core.FocusSession
+import app.still.launcher.core.Friction
 import app.still.launcher.core.History
 import app.still.launcher.core.Parachutes
 import app.still.launcher.core.Routine
@@ -81,6 +82,38 @@ class Prefs(context: Context) {
     /** Apps that wait a few seconds before opening. */
     var paused by Keys("paused")
     private var nameLines by Keys("names")
+
+    // Friction: what happens before an app that leads you astray opens.
+    /** The apps kept out of recent apps also wait before opening. */
+    var frictionOnDistracting by Flag("friction_distracting", true)
+    /** Each open of the day adds to the wait. */
+    var risingPause by Flag("rising_pause", true)
+    /** Say what for before the app opens. */
+    var askWhy by Flag("ask_why", true)
+    /** Minutes a day, zero for no limit. Needs usage access to be measured. */
+    var dailyLimit by Count("daily_limit", 0, Friction.LIMIT_CHOICES)
+    /** Dim the screen to grey while a block runs. */
+    var grayBlocks by Flag("gray_blocks", false)
+    /** Whether Still has switched the grey on, and the Do Not Disturb rule that does it. */
+    var grayOn by Flag("gray_on", false)
+    var grayRule by Action("gray_rule", "")
+    /** Today's opens and the reasons given stay on this phone and are not part of a backup. */
+    private var openLines by Keys("opens")
+    private var reasonLines by Keys("reasons")
+
+    fun hasFriction(key: String) = key in paused || (frictionOnDistracting && leftOutOfRecents(key))
+
+    fun opensToday(key: String, day: String = LocalDate.now().toString()) = Friction.opensOn(openLines, key, day)
+
+    fun countOpen(key: String, day: String = LocalDate.now().toString()) {
+        openLines = Friction.withOpen(openLines, key, day)
+    }
+
+    fun reasons(): List<Friction.Reason> = Friction.reasons(reasonLines)
+
+    fun addReason(key: String, text: String, now: Long = System.currentTimeMillis()) {
+        reasonLines = Friction.withReason(reasonLines, Friction.Reason(now, key, text))
+    }
 
     // Recent apps: the known social and video apps are left out, plus or minus your choices.
     private var addedOffRecents by Keys("off_recents")
@@ -365,6 +398,11 @@ class Prefs(context: Context) {
             put("names", nameLines)
             put("off_recents", addedOffRecents)
             put("kept_recents", keptInRecents)
+            put("friction_distracting", frictionOnDistracting)
+            put("rising_pause", risingPause)
+            put("ask_why", askWhy)
+            put("gray_blocks", grayBlocks)
+            put("daily_limit", dailyLimit)
             put("minutes", minutes)
             put("until", until)
             put("custom_end", customEnd)
@@ -408,6 +446,8 @@ class Prefs(context: Context) {
         if (favorites.any(matches)) favorites = favorites.filterNot(matches)
         if (hidden.any(matches)) hidden = hidden.filterNot(matches)
         if (paused.any(matches)) paused = paused.filterNot(matches)
+        openLines = openLines.filterNot { matches(it.substringBefore('\t')) }
+        reasonLines = reasonLines.filterNot { matches(it.split('\t').getOrElse(1) { "" }) }
         addedOffRecents = addedOffRecents.filterNot(matches)
         keptInRecents = keptInRecents.filterNot(matches)
         if (names().keys.any(matches)) nameLines = nameLines.filterNot { matches(it.substringBefore('\t')) }
@@ -513,6 +553,8 @@ class Prefs(context: Context) {
             Field.Keys("favorites", FAVORITES), Field.Keys("hidden", MAX_KEYS),
             Field.Keys("paused", MAX_KEYS), Field.Keys("names", MAX_KEYS),
             Field.Keys("off_recents", MAX_KEYS), Field.Keys("kept_recents", MAX_KEYS),
+            Field.Flag("friction_distracting"), Field.Flag("rising_pause"), Field.Flag("ask_why"),
+            Field.Flag("gray_blocks"), Field.Number("daily_limit", Friction.LIMIT_CHOICES),
             Field.Number("parachutes", (0..Parachutes.MAX).toList()),
             Field.Number("parachute_weeks", (0..10_000).toList()),
         )
