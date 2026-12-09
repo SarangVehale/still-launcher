@@ -56,7 +56,8 @@ jobs:
           queries: security-extended
 
       - name: Build for the analysis
-        run: ./gradlew assembleDebug
+        # Always recompile, or a cached build gives CodeQL no source to watch.
+        run: ./gradlew assembleDebug --rerun-tasks --no-build-cache --no-daemon
 
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4
         with:
