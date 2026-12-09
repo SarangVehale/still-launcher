@@ -136,7 +136,7 @@ def footer(root):
     return f"""<footer class="foot">
 <div class="wrap">
 <div class="cols">
-<div><strong>Still</strong><p>A home screen for choosing apps on purpose. Free software under the MIT licence.</p></div>
+<div><strong>Still</strong><p>An Android launcher for timed focus blocks. Free software under the MIT licence.</p></div>
 <div><strong>Use</strong><a href="{root}download/">Download</a><a href="{root}docs/guide/">User guide</a><a href="{root}docs/walkthrough/">Walkthrough</a><a href="{root}docs/changelog/">Changelog</a></div>
 <div><strong>Trust</strong><a href="{root}docs/privacy/">Privacy and permissions</a><a href="{root}docs/security-review/">Security review</a><a href="{root}docs/security-policy/">Report a vulnerability</a></div>
 <div><strong>Project</strong><a href="{REPO}">Source code</a><a href="{REPO}/releases">Releases</a><a href="{REPO}/issues">Issues</a><a href="{REPO}/blob/main/LICENSE">Licence</a></div>
@@ -222,7 +222,7 @@ def build_docs_index():
 {nav(root, "docs")}
 <main class="wrap narrow">
 <h1>Documentation</h1>
-<p class="lead">Still is small enough to document completely. Start with the walkthrough if you are new, and read the privacy page before you allow anything.</p>
+<p class="lead">Guides, privacy information and project documents for Still. If you are new, start with the walkthrough, and read the privacy page before you grant any permission.</p>
 {"".join(cards)}
 </main>
 {footer(root)}</body>
@@ -254,9 +254,9 @@ def build_download(ver, apk, digest, size_kb):
 <h1>Download Still</h1>
 <div class="tile dl">
 <div>
-<p class="eyebrow">Latest version</p>
+<p class="eyebrow">Latest release</p>
 <p class="big">Still {esc(ver)}</p>
-<p class="muted">Android 8.0 or later. {size_kb} KB.</p>
+<p class="muted">Requires Android 8.0 or later. {size_kb} KB.</p>
 </div>
 <a class="button" href="{name}" download>Download the APK</a>
 </div>
@@ -303,14 +303,14 @@ def tile(icon, title, text):
 def build_home(ver, size_kb):
     root = ""
     features = "".join([
-        tile("1", "Focus blocks", "Pomodoro, 15 or 45 minutes, 3 hours, or end at a set time. Slide to start. Home shows a countdown and nothing else."),
-        tile("2", "A phone lock without accessibility", "Open something that is not allowed and you are back in Still within about a second. It needs only usage access, so payment apps keep working."),
-        tile("3", "Calls, music and banking stay open", "Phone, messages and camera always open. Music and banking apps stay open unless you turn that off."),
-        tile("4", "Friction for distracting apps", "YouTube and other social apps wait before they open. The wait grows with each open, you say what for, and a daily limit makes it longer."),
-        tile("5", "Out of recent apps", "Distracting apps leave no card behind when opened from Still, so going back takes a decision, not a swipe."),
-        tile("6", "Your week on Home", "The next seven days from every calendar on the phone, in Still's own type, with Join for meeting links. Read only."),
-        tile("7", "Stats and a tower", "A day, week, month or year at a time, which apps were turned away, and one block in your tower for each day you focused."),
-        tile("8", "Desk clock and grey", "Turn the phone sideways on a charger for a full-screen countdown. On Android 15 and later the screen can go grey during a block."),
+        tile("1", "Focus blocks", "Start a Pomodoro, a block of 15 minutes, 45 minutes or 3 hours, or one that ends at a set time. During a block, Home shows the countdown, the end time and the apps you allowed."),
+        tile("2", "Phone lock", "While a block runs, opening an app that is not allowed returns you to Still within about a second. The lock uses usage access, not an accessibility service, so payment apps continue to work."),
+        tile("3", "Apps that always open", "Phone, messages and camera always open. Music apps and banking apps stay open by default, and you can turn either off."),
+        tile("4", "Friction", "Apps such as YouTube and Instagram open after a wait that increases with each open that day. Optionally, Still asks what you are opening the app for, and applies a longer wait once a daily limit is passed."),
+        tile("5", "Recent apps", "Apps opened from Still can be kept out of Android's recent apps list, so returning to one means opening it again from Still."),
+        tile("6", "Calendar", "Home lists the next seven days of events from the calendars on the phone, with a Join button for meeting links. Access is read only."),
+        tile("7", "Statistics", "Stats show focused time by day, week, month or year, how many blocks you finished or ended early, and which apps were turned away."),
+        tile("8", "Desk clock and grayscale", "On a charger, a sideways phone shows a full-screen countdown. On Android 15 and later, the screen can turn grey during a block."),
     ])
     shots = "".join(
         f'<figure><img src="screenshots/{n}.png" alt="{alt}" loading="lazy"><figcaption>{cap}</figcaption></figure>'
@@ -322,68 +322,69 @@ def build_home(ver, size_kb):
         ]
     )
     perms = [
-        ("Calendar", "Your week on Home. Read only."),
-        ("Usage access", "Which app opened, for the phone lock. Also a daily limit, if you set one."),
-        ("Notification access", "Puts other apps' notifications away during a block. Their text is not read."),
-        ("Do Not Disturb access", "Quiet during blocks, and grey if you choose it. Calls, alarms and messages still come through."),
+        ("Calendar", "Shows your week on Home. Read only."),
+        ("Usage access", "Shows which app opened, for the phone lock, and measures a daily limit if you set one."),
+        ("Notification access", "Holds back other apps' notifications during a block. The text of a notification is not read."),
+        ("Do Not Disturb access", "Mutes other sounds during a block and, if enabled, turns the screen grey. Calls, alarms and messages still come through."),
     ]
     perm_rows = "".join(f"<li><strong>{esc(a)}</strong><span>{esc(b)}</span></li>" for a, b in perms)
-    desc = "Still is an Android home screen built around timed focus blocks. No network, no analytics, no accessibility service. Free and open source."
-    page = head("Still: a home screen for choosing apps on purpose", desc, root, "") + f"""<body>
+    desc = "Still is an Android launcher for timed focus blocks. It has no network access, no analytics and no accessibility service. Free software under the MIT licence."
+    page = head("Still: an Android launcher for timed focus blocks", desc, root, "") + f"""<body>
 {nav(root, "home")}
 <main>
 <section class="hero">
 <div class="wrap">
-<p class="eyebrow">Android launcher, free and open source</p>
-<h1>A home screen for choosing apps on purpose.</h1>
-<p class="lead">Still is built around timed focus blocks. Start one and your phone opens only what you allowed. It has no network access, no analytics and no accessibility service.</p>
-<p class="actions"><a class="button" href="download/">Download Still {esc(ver)}</a><a class="button ghost" href="docs/walkthrough/">Take the walkthrough</a></p>
-<p class="muted">Android 8.0 or later. {size_kb} KB. MIT licence.</p>
+<p class="eyebrow">Android launcher</p>
+<h1>Still: a launcher for timed focus blocks.</h1>
+<p class="lead">Still replaces your home screen. During a focus block it opens only the apps you have allowed. It has no network access, no analytics and no accessibility service.</p>
+<p class="actions"><a class="button" href="download/">Download Still {esc(ver)}</a><a class="button ghost" href="docs/">Read the documentation</a></p>
+<p class="muted">Requires Android 8.0 or later. {size_kb} KB. MIT licence.</p>
 <div class="shots">{shots}</div>
 </div>
 </section>
 
 <section class="facts"><div class="wrap">
-<div><strong>0</strong><span>network permissions</span></div>
-<div><strong>10</strong><span>permissions in all, each optional to use</span></div>
-<div><strong>{size_kb} KB</strong><span>the whole app</span></div>
-<div><strong>MIT</strong><span>licence, source on GitHub</span></div>
+<div><strong>0</strong><span>Network permissions</span></div>
+<div><strong>10</strong><span>Permissions declared, none required to start</span></div>
+<div><strong>{size_kb} KB</strong><span>APK size</span></div>
+<div><strong>MIT</strong><span>Licence. Source on GitHub</span></div>
 </div></section>
 
 <section id="features" class="wrap section">
-<h2>What it does</h2>
-<p class="lead">Rounded tiles, block figures and one accent colour. A launcher that gets out of the way, and puts a small step in front of the apps that lead you astray.</p>
+<h2>Features</h2>
+<p class="lead">Still has four tabs: Home, Focus, Allowed and Stats. This is a summary of what each part does. The <a href="docs/guide/">user guide</a> has the details.</p>
 <div class="grid4">{features}</div>
 </section>
 
 <section class="wrap section">
-<h2>See it work</h2>
+<h2>Walkthrough</h2>
 <div class="media">
 <video controls preload="metadata" poster="screenshots/home.png" width="270">
 <source src="media/still-walkthrough.mp4" type="video/mp4">
 <a href="media/still-walkthrough.mp4">Watch the walkthrough video</a>
 </video>
 <div class="steps">
-<h3>How a block goes</h3>
+<h3>A typical block</h3>
+<p class="muted">A 30-second recording of the tabs and a block, using sample data.</p>
 <ol>
-<li><strong>Choose what stays open.</strong> The Allowed tab lists the apps you need while working.</li>
-<li><strong>Pick a length and slide to start.</strong> Pomodoro is the default.</li>
-<li><strong>Work.</strong> Other apps send you back to Still. Notifications from them are put away until the end.</li>
-<li><strong>Look back.</strong> Stats show your focused time and what was turned away.</li>
+<li>On the Allowed tab, choose the apps that stay open.</li>
+<li>On the Focus tab, choose a length and slide to start. Pomodoro is selected by default.</li>
+<li>Other apps return you to Still until the block ends. Their notifications are held back.</li>
+<li>Afterwards, Stats shows your focused time and the apps that were turned away.</li>
 </ol>
-<p><a class="textlink" href="docs/walkthrough/">Read the full walkthrough</a></p>
+<p><a class="textlink" href="docs/walkthrough/">Read the walkthrough</a></p>
 </div>
 </div>
 </section>
 
 <section id="privacy" class="wrap section">
-<h2>Private by construction</h2>
-<p class="lead">Still never asks for the internet, so nothing can leave your phone. Each permission it does ask for does nothing until you grant it, and each one is explained.</p>
+<h2>Privacy and security</h2>
+<p class="lead">Still does not request the INTERNET permission, so it cannot send data off the phone. Each permission below is used only after you grant it.</p>
 <div class="two">
 <ul class="perms">{perm_rows}</ul>
 <div class="tile">
-<h3>Checked, not just claimed</h3>
-<p>Every release is checked by a script that fails the build if the app asks for the network, is debuggable, allows backups or exports a component it should not. Builds are reproducible, so the file on GitHub can be rebuilt from source and compared. A written security review lists what was checked and what is accepted.</p>
+<h3>Verification</h3>
+<p>The release process runs a script that fails if the APK requests network access, is debuggable, allows backups, or exports a component other than the home screen and the notification listener. The build is reproducible: a clean checkout builds the same files as the release, apart from the signature. The security review lists what was checked and what is accepted.</p>
 <p><a class="textlink" href="docs/privacy/">Privacy and permissions</a> &nbsp; <a class="textlink" href="docs/security-review/">Security review</a></p>
 </div>
 </div>
@@ -391,7 +392,7 @@ def build_home(ver, size_kb):
 
 <section class="wrap section">
 <div class="tile cta">
-<div><h2>Try Still {esc(ver)}</h2><p>Keep your current launcher installed while you try it. You can go back to it at any time.</p></div>
+<div><h2>Install Still {esc(ver)}</h2><p>Keep your current launcher installed while you try Still, so you can switch back.</p></div>
 <a class="button" href="download/">Download</a>
 </div>
 </section>
