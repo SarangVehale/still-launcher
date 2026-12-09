@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/SarangVehale/still-launcher/actions/workflows/ci.yml/badge.svg)](https://github.com/SarangVehale/still-launcher/actions/workflows/ci.yml)
 
+**Website, downloads and documentation: <https://sarangvehale.github.io/still-launcher/>**
+
 An Android home screen built around timed focus blocks. Rounded tiles, block figures and one
 accent colour. The layout is inspired by Blockit, a focus-timer app; the name, figures,
 icons and code are Still's own.
@@ -174,6 +176,7 @@ Signing and releases: [docs/RELEASING.md](docs/RELEASING.md).
 
 | | |
 |---|---|
+| [Website](https://sarangvehale.github.io/still-launcher/) | Product page, downloads and all of these documents |
 | [Walkthrough](docs/WALKTHROUGH.md) | Setting up and a day of use, with screenshots |
 | [Security review](docs/SECURITY_REVIEW.md) | What was checked, what is accepted, how to run it again |
 | [Changelog](CHANGELOG.md) | What changed in each version |

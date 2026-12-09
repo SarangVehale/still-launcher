@@ -24,3 +24,7 @@ The release cycle is described in [docs/RELEASING.md](docs/RELEASING.md).
 Gradle checks build dependencies against `gradle/verification-metadata.xml`, which here lists the Linux
 build of `aapt2`. On macOS or Windows, add yours with
 `./gradlew --write-verification-metadata sha256 assembleDebug` and leave that change out of your pull request.
+
+## The website
+
+The site in `site/` is built from the Markdown documents in this repository and the latest release by `python3 site/build.py`, with no dependencies. Preview it with `python3 site/build.py _site <folder with a release APK>` and `python3 -m http.server -d _site`. Edit the documents, not generated pages. A pull request that touches them builds the site and checks its links; merging to `main` publishes it.
