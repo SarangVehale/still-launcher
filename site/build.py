@@ -365,7 +365,7 @@ def build_home(ver, size_kb):
 </video>
 <div class="steps">
 <h3>A typical block</h3>
-<p class="muted">A 30-second recording of the tabs and a block, using sample data.</p>
+<p class="muted">A one-minute recording of the setup screen, the wait before an app opens and a block, using sample data.</p>
 <ol>
 <li>On the Allowed tab, choose the apps that stay open.</li>
 <li>On the Focus tab, choose a length and slide to start. Pomodoro is selected by default.</li>

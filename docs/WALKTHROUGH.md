@@ -2,9 +2,9 @@
 
 The screenshots use sample data on an emulator.
 
-<a href="media/still-walkthrough.mp4"><img src="media/still-walkthrough.gif" width="260" alt="A short walkthrough: the tabs, then starting a block"></a>
+<a href="media/still-walkthrough.mp4"><img src="media/still-walkthrough.gif" width="260" alt="A short walkthrough: setup, friction and a block"></a>
 
-A 30-second video of the tabs and a block. Select it for the full-quality version.
+A one-minute video of the setup screen, the friction settings, the wait before an app opens, and a block. Select it for the full-quality version.
 
 ## 1. First run
 Install the APK, open **Still**, tap **Set as default launcher** and confirm.
