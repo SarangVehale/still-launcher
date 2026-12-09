@@ -1,0 +1,3 @@
+More friction for distracting apps: the wait before they open grows with each open that day, and a box can ask what for. Answers appear in Stats.
+An optional daily limit, after which the wait starts at 30 seconds. It needs usage access.
+Grayscale during blocks on Android 15 and later.

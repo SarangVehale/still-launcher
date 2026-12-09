@@ -9,6 +9,8 @@ the time.
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-09
+
 ### Added
 - Friction for distracting apps. The wait before they open grows with each open that day, and an optional
   box asks what for; the answers appear in Stats. Settings → Friction turns each part on or off.
