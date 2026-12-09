@@ -9,6 +9,24 @@ the time.
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-09
+
+### Added
+
+- A setup screen on first run, also under Settings, with one button for each permission.
+- Social and video apps (YouTube, Instagram, Reddit and the like) opened from Still are left out of
+  the phone's recent apps. Choose which in Settings or by touching and holding an app.
+- `SECURITY.md`, a security review (`docs/SECURITY_REVIEW.md`), a check that fails the build if the
+  app ever asks for network access or another permission, secret scanning and CodeQL in CI, and
+  Dependabot.
+
+### Changed
+
+- Asking for a permission explains it first and opens Still's own switch. The home app and the
+  calendar use Android's pop-ups.
+- Meeting links from calendar events open only if they are https.
+- GitHub Actions are pinned to commit hashes, and Gradle checks the checksums of build dependencies.
+
 ## [2.0.1] - 2026-12-09
 
 ### Fixed

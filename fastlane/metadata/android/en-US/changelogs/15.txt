@@ -1,0 +1,3 @@
+A setup screen on first run, with one button for each permission. Permissions are asked for with Android's own pop-ups where Android has them, and with an explanation and a direct link to Still's switch where it does not.
+YouTube and other social apps opened from Still no longer appear in recent apps. Choose which ones in Settings.
+Security checks added to the build.

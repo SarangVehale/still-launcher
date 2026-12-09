@@ -94,9 +94,7 @@ class SettingsActivity : BaseActivity() {
             if (it == ExitRule.PARACHUTE) "Costs a parachute" else "Free"
         }, enabled = !locked) { prefs.exitRule = it }
         // The lock cannot be loosened from inside a block.
-        permission("Phone lock: usage access", Blocks.usageAllowed(this), !locked) {
-            LockSetup.open(this, android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS)
-        }
+        permission("Phone lock: usage access", Blocks.usageAllowed(this), !locked) { Access.USAGE.request(this) }
         toggle("Music apps stay open", prefs.music, enabled = !locked) { prefs.music = it }
         toggle("Banking apps stay open", prefs.banking, enabled = !locked) { prefs.banking = it }
         toggle("Only allowed apps may notify", prefs.silence, enabled = !locked) {
@@ -104,11 +102,11 @@ class SettingsActivity : BaseActivity() {
             still.blocks.sync()
         }
         if (prefs.silence) {
-            permission("Notification access", Blocks.notificationAccess(this), !locked) {
-                runCatching { startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+            permission("Notification access", Access.NOTIFICATIONS.granted(this), !locked) {
+                Access.NOTIFICATIONS.request(this)
             }
-            permission("Do Not Disturb access", still.blocks.canSilence, !locked) {
-                runCatching { startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) }
+            permission("Do Not Disturb access", Access.DO_NOT_DISTURB.granted(this), !locked) {
+                Access.DO_NOT_DISTURB.request(this)
             }
         }
         choice("Sound", prefs.sound, Sound.entries, ::name) {
@@ -192,6 +190,11 @@ class SettingsActivity : BaseActivity() {
         section("Home screen")
         row("Dock apps", "${dockApps().size}") { showDock() }
         toggle("Plain dock icons", prefs.plainIcons) { prefs.plainIcons = it }
+        row("Kept out of recent apps", "${personalApps().count { prefs.leftOutOfRecents(it.key) }}") { showOffRecents() }
+        note(
+            "Opened from Still, these leave no card behind in recent apps. One opened from a link or a " +
+                "notification does, until you swipe it away.",
+        )
         choice("Figures", prefs.clockStyle, ClockStyle.entries, {
             if (it == ClockStyle.TYPE) "Typeface" else name(it)
         }) { prefs.clockStyle = it }
@@ -235,6 +238,7 @@ class SettingsActivity : BaseActivity() {
         section("System")
         val isDefault = DefaultHome.isDefault(this)
         row("Default launcher", if (isDefault) "Still" else "Not set") { DefaultHome.request(this) }
+        row("Set up Still", "") { startActivity(Intent(this, SetupActivity::class.java)) }
         row("Back up settings", "") { pickBackupTarget() }
         row("Restore settings", if (locked) "Locked" else "", enabled = !locked) { pickBackupSource() }
         row("Reset preferences", if (locked) "Locked" else "", enabled = !locked, color = style.colors.accent) {
@@ -322,6 +326,32 @@ class SettingsActivity : BaseActivity() {
         if (at < chosen.lastIndex) options.add(Sheet.Option("Move right") { saveDock(moved(at + 1)) })
         options.add(Sheet.Option("Remove from the dock") { saveDock(chosen - app) })
         sheet.show(app.label, options)
+    }
+
+    private fun personalApps() = apps.apps.filter(apps::isPersonal)
+
+    /** Every app, the chosen ones first; a touch switches one without closing the list. */
+    private fun showOffRecents() {
+        val sorted = personalApps().sortedBy { !prefs.leftOutOfRecents(it.key) }
+        sheet.custom("Kept out of recent apps", "Touch an app to add or remove it.", close = "Done") { column ->
+            val list = style.column().also { style.tile(it, vertical = 8) }
+            for (app in sorted) {
+                val button = style.button(app.label, Type.APP, style.colors.text) {}
+                fun show() {
+                    val chosen = prefs.leftOutOfRecents(app.key)
+                    button.text = if (chosen) style.withPoint(app.label) else app.label
+                    button.isSelected = chosen
+                }
+                button.setOnClickListener {
+                    prefs.setLeftOutOfRecents(app.key, !prefs.leftOutOfRecents(app.key))
+                    show()
+                    rebuild()
+                }
+                show()
+                list.addView(button, MATCH, WRAP)
+            }
+            column.addView(list, MATCH, WRAP)
+        }
     }
 
     private fun setPlainWallpaper() {

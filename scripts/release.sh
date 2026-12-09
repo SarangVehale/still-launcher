@@ -19,6 +19,7 @@ notes=$(awk -v v="[$version]" '$1=="##" {on = ($2==v); next} on' CHANGELOG.md)
 [[ -n ${notes//[$'\n ']/} ]] || { echo "CHANGELOG.md has no section for $version." >&2; exit 1; }
 
 ./gradlew testDebugUnitTest lintRelease assembleRelease
+scripts/check-apk.sh app/build/outputs/apk/release/app-release.apk
 mkdir -p dist
 cp app/build/outputs/apk/release/app-release.apk "$apk"
 (cd dist && sha256sum "still-$version.apk" > "still-$version.apk.sha256")

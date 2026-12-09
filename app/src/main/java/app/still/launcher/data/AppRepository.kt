@@ -197,8 +197,24 @@ class AppRepository(private val context: Context, private val prefs: Prefs, priv
     /** Returns false if Android refused, for example because the app was just removed. */
     fun launch(app: AppEntry, bounds: Rect?): Boolean = attempt {
         val user = userFor(app.userSerial) ?: return false
-        launcherApps.startMainActivity(ComponentName(app.packageName, app.className), user, bounds, null)
+        val component = ComponentName(app.packageName, app.className)
+        if (isPersonal(app) && prefs.leftOutOfRecents(app.key)) {
+            // Only an intent of our own can ask Android to leave the app out of recent apps. It
+            // holds for a task that starts here; one that is already listed stays listed.
+            val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(component)
+                .addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED or
+                        Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS,
+                )
+            intent.sourceBounds = bounds
+            context.startActivity(intent)
+        } else {
+            launcherApps.startMainActivity(component, user, bounds, null)
+        }
     }
+
+    /** Whether the app belongs to this profile rather than, say, a work profile. */
+    fun isPersonal(app: AppEntry) = userFor(app.userSerial) == Process.myUserHandle()
 
     /**
      * The app's own quick actions ("Compose", "New event"). Android only gives these to the

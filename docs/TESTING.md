@@ -23,6 +23,11 @@ other apps sent back, after 40 seconds away and after the process was killed; a 
 Bank" app listed and opening; adding and moving a dock app in Settings; the plain wallpaper,
 which then showed behind the app during a swipe home.
 
+**Version 2.1.0** on the Moto Edge 50 Neo: a one-minute block with YouTube sent back and WhatsApp,
+Firefox and a payment app opening; a test notification held during a block and returned after it, with
+Do Not Disturb on and then off; YouTube and Reddit opened from Still leaving no card in recent apps while
+Clock did; the security checks in [SECURITY_REVIEW.md](SECURITY_REVIEW.md).
+
 The table below was run on version 1.0.0.
 
 | Checked | Android 17 | Android 8.0 |
