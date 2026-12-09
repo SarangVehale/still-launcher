@@ -294,7 +294,7 @@ class SearchView(
             typing -> SearchEngine.search(visible, query, prefs.matchMode, prefs.resultOrder)
             allApps -> visible
             pick == null && prefs.recentsEnabled && !activity.isLocked() ->
-                AppKey.resolveAll(prefs.recents, visible).also { showingRecent = it.isNotEmpty() }
+                AppKey.resolveAll(prefs.recents, visible).filterNot { app -> prefs.leftOutOfRecents(app.key) }.also { showingRecent = it.isNotEmpty() }
             else -> emptyList()
         }
         val alphabetical = allApps && !typing
@@ -335,7 +335,7 @@ class SearchView(
                 add(style.button("=  $sum", Type.APP) { activity.copy(sum) }.apply { contentDescription = "Copy $sum" })
             }
             results.firstOrNull()?.let { best ->
-                val found = shortcuts.getOrPut(best.key) { activity.apps.shortcuts(best, SEARCH_SHORTCUTS) }
+                val found = shortcuts.getOrPut(best.key) { activity.shortcuts(best, SEARCH_SHORTCUTS) }
                 for (shortcut in found) {
                     val title = shortcut.shortLabel?.toString() ?: continue
                     add(style.button(title, Type.BODY) {

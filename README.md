@@ -165,6 +165,7 @@ Signing and releases: [docs/RELEASING.md](docs/RELEASING.md).
 | | |
 |---|---|
 | [Walkthrough](docs/WALKTHROUGH.md) | Setting up and a day of use, with screenshots |
+| [Security review](docs/SECURITY_REVIEW.md) | What was checked, what is accepted, how to run it again |
 | [Changelog](CHANGELOG.md) | What changed in each version |
 | [Privacy and permissions](docs/PRIVACY.md) | What is asked for, and why |
 | [Design](docs/DESIGN.md) | Technology choices, code layout, visual rules, limits |

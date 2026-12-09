@@ -18,3 +18,9 @@ build tools. Point `local.properties` at the SDK (`sdk.dir=/path/to/Sdk`).
 - Add a line under **Unreleased** in `CHANGELOG.md`.
 
 The release cycle is described in [docs/RELEASING.md](docs/RELEASING.md).
+
+## Dependency checksums
+
+Gradle checks build dependencies against `gradle/verification-metadata.xml`, which here lists the Linux
+build of `aapt2`. On macOS or Windows, add yours with
+`./gradlew --write-verification-metadata sha256 assembleDebug` and leave that change out of your pull request.

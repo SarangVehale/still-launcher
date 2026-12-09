@@ -1,5 +1,6 @@
 package app.still.launcher.ui
 
+import app.still.launcher.block.Blocks
 import android.view.WindowManager
 import android.content.pm.ActivityInfo
 import android.annotation.SuppressLint
@@ -83,6 +84,14 @@ class HomeActivity : BaseActivity() {
         look = currentLook()
         widgets = Widgets(this)
         calendar = CalendarSource(this) { render() }
+        if (!prefs.setupDone && !prefs.setupResume) {
+            // Someone updating has already set Still up.
+            if (DefaultHome.isDefault(this) || Blocks.usageAllowed(this)) {
+                prefs.setupDone = true
+            } else if (savedInstanceState == null) {
+                openSetup()
+            }
+        }
         if (savedInstanceState == null) widgets.prune() else widgets.restore(savedInstanceState)
         screen = HomeScreen(this)
         root.addView(screen.view, MATCH, MATCH)
@@ -141,19 +150,13 @@ class HomeActivity : BaseActivity() {
 
     // --- Calendar ---
 
-    fun allowCalendar() {
-        // Once Android stops asking, only its own settings can grant it.
-        if (prefs.askedCalendar && !shouldShowRequestPermissionRationale(Manifest.permission.READ_CALENDAR)) {
-            start(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
-        } else {
-            prefs.askedCalendar = true
-            requestPermissions(arrayOf(Manifest.permission.READ_CALENDAR), CALENDAR_REQUEST)
-        }
-    }
+    private fun openSetup() = startActivity(Intent(this, SetupActivity::class.java))
+
+    fun allowCalendar() = Access.CALENDAR.request(this)
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == CALENDAR_REQUEST) {
+        if (requestCode == Access.CALENDAR_REQUEST) {
             calendar.start()
             render()
         }
@@ -167,7 +170,11 @@ class HomeActivity : BaseActivity() {
 
     fun newEvent() = start(Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI))
 
-    fun openLink(link: String) = start(Intent(Intent.ACTION_VIEW, Uri.parse(link)))
+    /** Only web links: the text comes from calendar invites, which anyone can send. */
+    fun openLink(link: String) {
+        val uri = Uri.parse(link)
+        if (uri.scheme.equals("https", ignoreCase = true)) start(Intent(Intent.ACTION_VIEW, uri))
+    }
 
     private fun start(intent: Intent) {
         runCatching { startActivity(intent) }.onFailure { toast("No app can open this") }
@@ -198,6 +205,10 @@ class HomeActivity : BaseActivity() {
         }
         resumed = true
         still.blocks.homeInFront = true
+        if (prefs.setupResume) {
+            prefs.setupResume = false
+            openSetup()
+        }
         still.blocks.changed()
         isDefaultHome = DefaultHome.isDefault(this)
         render()
@@ -436,7 +447,8 @@ class HomeActivity : BaseActivity() {
     }
 
     private fun remember(app: AppEntry) {
-        if (prefs.recentsEnabled) {
+        // An app kept out of recent apps stays out of search's recently used ones too.
+        if (prefs.recentsEnabled && !prefs.leftOutOfRecents(app.key)) {
             prefs.recents = (listOf(app.key) + prefs.recents.filterNot { it == app.key }).take(Prefs.MAX_RECENTS)
         }
     }
@@ -453,6 +465,13 @@ class HomeActivity : BaseActivity() {
             onYes = open,
         )
     }
+
+    /**
+     * The app's quick actions. None for an app kept out of recent apps: Android would list it
+     * again, and going the long way round is the point.
+     */
+    fun shortcuts(app: AppEntry, limit: Int): List<ShortcutInfo> =
+        if (apps.isPersonal(app) && prefs.leftOutOfRecents(app.key)) emptyList() else apps.shortcuts(app, limit)
 
     fun launchShortcut(app: AppEntry, shortcut: ShortcutInfo) {
         if (blocked(app)) return
@@ -647,7 +666,7 @@ class HomeActivity : BaseActivity() {
     )
 
     /** Opens the first of the phone lock's two switches that is still off. */
-    fun openLockSettings() = LockSetup.open(this, android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS)
+    fun openLockSettings() = Access.USAGE.request(this)
 
     fun explainParachutes() = sheet.show(
         "Parachutes  ·  ${prefs.parachutes().count}",
@@ -746,7 +765,7 @@ class HomeActivity : BaseActivity() {
 
     fun showAppMenu(app: AppEntry) {
         val options = ArrayList<Sheet.Option>()
-        for (shortcut in apps.shortcuts(app, MENU_SHORTCUTS)) {
+        for (shortcut in shortcuts(app, MENU_SHORTCUTS)) {
             val title = (shortcut.longLabel ?: shortcut.shortLabel)?.toString() ?: continue
             options.add(Sheet.Option(title) { launchShortcut(app, shortcut) })
         }
@@ -786,6 +805,10 @@ class HomeActivity : BaseActivity() {
             option("Pause before opening", paused) {
                 prefs.paused = if (paused) prefs.paused - app.key else prefs.paused + app.key
             }
+            if (apps.isPersonal(app)) {
+                val leftOut = prefs.leftOutOfRecents(app.key)
+                option("Keep out of recent apps", leftOut) { prefs.setLeftOutOfRecents(app.key, !leftOut) }
+            }
             option("Rename") { rename(app) }
             val hidden = app.key in prefs.hidden
             option(if (hidden) "Unhide" else "Hide from lists") {
@@ -810,7 +833,6 @@ class HomeActivity : BaseActivity() {
         const val PAUSE_SECONDS = 5
 
         // Clear of search's bottom bar; below the status area.
-        private const val CALENDAR_REQUEST = 43
         const val RAIL_BOTTOM_DP = 128
         const val RAIL_TOP_DP = 48
     }

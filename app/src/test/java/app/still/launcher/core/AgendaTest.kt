@@ -76,4 +76,13 @@ class AgendaTest {
         assertEquals(at(0, 20), Agenda.nextChange(listOf(event("Next", 0, 20)), at(0, 12), zone))
         assertEquals(at(1, 0), Agenda.nextChange(emptyList(), at(0, 12), zone))
     }
+
+    @Test
+    fun meetingLinkIgnoresLookalikesAndOtherSchemes() {
+        for (text in listOf(
+            "http://zoom.us/j/1", "https://zoom.us.evil.example/j/1", "https://evil.example/zoom.us/j/1",
+            "https://zoom.us@evil.example/j/1", "javascript:alert(1)", "intent://zoom.us/j/1#Intent;end",
+            "file:///sdcard/meet.google.com/",
+        )) assertNull(text, Agenda.meetingLink(text))
+    }
 }

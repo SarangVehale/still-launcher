@@ -88,6 +88,11 @@
             android:name=".ui.SettingsActivity"
             android:exported="false" />
 
+        <!-- First run: allowing what Still can use. -->
+        <activity
+            android:name=".ui.SetupActivity"
+            android:exported="false" />
+
         <!-- The phone lock. Runs only during a block. -->
         <service
             android:name=".block.LockService"
