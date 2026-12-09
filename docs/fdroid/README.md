@@ -1,6 +1,6 @@
 # Submitting to F-Droid
 
-**Submitted on 9 December 2026, earlier than the policy's three months, at the author's wish; expect the maintainers to ask for more time.** The [inclusion policy](https://f-droid.org/docs/Inclusion_Policy/)
+**Submitted on 9 December 2026 as merge request !61404, earlier than the policy's three months, at the author's wish; expect the maintainers to ask for more time.** The [inclusion policy](https://f-droid.org/docs/Inclusion_Policy/)
 asks for at least three months of active development in public, and the repository became public
 on 9 December 2026. It makes exceptions for apps that already have users and for authors who
 maintain other F-Droid apps. Keep releasing in the meantime: the policy looks for activity.

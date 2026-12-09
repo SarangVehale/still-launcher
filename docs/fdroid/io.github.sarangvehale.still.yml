@@ -11,7 +11,8 @@ AutoName: Still
 
 RepoType: git
 Repo: https://github.com/SarangVehale/still-launcher.git
-Binaries: https://github.com/SarangVehale/still-launcher/releases/download/v%v/still-%v.apk
+Binaries: 
+  https://github.com/SarangVehale/still-launcher/releases/download/v%v/still-%v.apk
 
 Builds:
   - versionName: 2.1.0
