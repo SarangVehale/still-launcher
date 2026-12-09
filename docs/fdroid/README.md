@@ -1,6 +1,6 @@
 # Submitting to F-Droid
 
-**Submitted on 9 December 2026 as merge request !61404, earlier than the policy's three months, at the author's wish; expect the maintainers to ask for more time.** The [inclusion policy](https://f-droid.org/docs/Inclusion_Policy/)
+**Submitted on 9 December 2026 as merge request !61404, whose pipeline passed all jobs. A maintainer closed it the same day because the app is under three months old. Resubmit on or after 9 March 2027.** The [inclusion policy](https://f-droid.org/docs/Inclusion_Policy/)
 asks for at least three months of active development in public, and the repository became public
 on 9 December 2026. It makes exceptions for apps that already have users and for authors who
 maintain other F-Droid apps. Keep releasing in the meantime: the policy looks for activity.
@@ -22,6 +22,6 @@ maintain other F-Droid apps. Keep releasing in the meantime: the policy looks fo
    `New app: Still`.
 3. Fill in the template: what the app does, why it exists and what it offers over other
    launchers, then the checklist.
-4. Watch the pipeline. It has not been run yet: F-Droid's build server has to cope with this
-   project's Android Gradle plugin and SDK 37, and reproducible-build verification has to pass
-   there.
+4. Watch the pipeline. It passed in December 2026, so the build server copes with this project's
+   Android Gradle plugin and SDK 37. The release APK embeds the git revision, so never rewrite
+   history after a release: the reproducible-build check compares that line.
