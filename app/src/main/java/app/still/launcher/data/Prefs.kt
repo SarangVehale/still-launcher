@@ -70,7 +70,7 @@ class Prefs(context: Context) {
     var swipeUp by Action("gesture_swipe_up", GestureAction.ALL_APPS)
     var swipeLeft by Action("gesture_swipe_left")
     var swipeRight by Action("gesture_swipe_right")
-    var doubleTap by Action("gesture_double_tap")
+    var doubleTap by Action("gesture_double_tap", GestureAction.LOCK)
 
     // Home and the app list
     var favorites by Keys("favorites")
@@ -161,7 +161,6 @@ class Prefs(context: Context) {
     /** The Routines tab, and routines starting by themselves. */
     var routinesShown by Flag("routines_shown", false)
     var allowedShown by Flag("allowed_shown", true)
-    var agendaShown by Flag("agenda_shown", true)
     /** On a charger during a block: turn with the phone, and stay on as a desk clock. */
     var deskCharging by Flag("desk_charging", true)
 
@@ -406,7 +405,6 @@ class Prefs(context: Context) {
             put("ask_why", askWhy)
             put("gray_blocks", grayBlocks)
             put("screen_time", screenTime)
-            put("agenda_shown", agendaShown)
             put("daily_limit", dailyLimit)
             put("minutes", minutes)
             put("until", until)
@@ -559,7 +557,7 @@ class Prefs(context: Context) {
             Field.Keys("paused", MAX_KEYS), Field.Keys("names", MAX_KEYS),
             Field.Keys("off_recents", MAX_KEYS), Field.Keys("kept_recents", MAX_KEYS),
             Field.Flag("friction_distracting"), Field.Flag("rising_pause"), Field.Flag("ask_why"),
-            Field.Flag("gray_blocks"), Field.Flag("screen_time"), Field.Flag("agenda_shown"), Field.Number("daily_limit", Friction.LIMIT_CHOICES),
+            Field.Flag("gray_blocks"), Field.Flag("screen_time"), Field.Number("daily_limit", Friction.LIMIT_CHOICES),
             Field.Number("parachutes", (0..Parachutes.MAX).toList()),
             Field.Number("parachute_weeks", (0..10_000).toList()),
         )

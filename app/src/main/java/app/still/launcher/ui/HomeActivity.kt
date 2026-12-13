@@ -1,6 +1,7 @@
 package app.still.launcher.ui
 
 import app.still.launcher.block.Blocks
+import app.still.launcher.block.ScreenLock
 import android.view.WindowManager
 import android.content.pm.ActivityInfo
 import android.annotation.SuppressLint
@@ -182,48 +183,45 @@ class HomeActivity : BaseActivity() {
         runCatching { startActivity(intent) }.onFailure { toast("No app can open this") }
     }
 
+    /** What stands in the middle of home: the calendar, or one widget from a work app. */
     fun editWidgets() {
-        val options = mutableListOf<Sheet.Option>()
-        val placed = widgets.placed()
-        for ((index, widget) in placed.withIndex()) {
-            val name = widget.info.loadLabel(packageManager)
-            options.add(Sheet.Option("Remove $name") { widgets.remove(widget.id) })
-            if (placed.size > 1) {
-                options.add(Sheet.Option(if (widget.large) "Smaller: $name" else "Larger: $name") {
-                    widgets.resize(widget.id)
-                })
-                if (index > 0) options.add(Sheet.Option("Move up: $name") { widgets.moveUp(widget.id) })
-            }
-        }
-        if (placed.size < Widgets.MAX) options.add(Sheet.Option("Add a widget") { chooseWidget() })
-        sheet.show(
-            "Widgets",
-            options,
-            "Up to ${Widgets.MAX}. With more than one, the calendar card can be switched off in Settings."
-                .takeIf { placed.isNotEmpty() },
-        )
-    }
-
-    /** Still's own widget list: by app, with a search field. */
-    private fun chooseWidget() {
         val choices = widgets.choices()
-        sheet.custom("Add a widget", "Apps kept out of recent apps are left out.") { column ->
+        val current = widgets.current()
+        sheet.custom(
+            "Calendar or widget",
+            "One at a time. Only work apps are listed: mail, calendar, tasks, notes and work chat.",
+        ) { column ->
+            val calendar = style.column().also { style.tile(it, vertical = 8) }
+            val built = "Still's calendar"
+            val own = if (current == null) style.withPoint(built) else built
+            calendar.addView(style.button(own, Type.APP, style.colors.text) {
+                sheet.dismiss()
+                widgets.remove()
+            }.apply { isSelected = current == null }, MATCH, WRAP)
+            column.addView(calendar, MATCH, WRAP)
             val groups = choices.map { app ->
                 val group = style.column()
                 group.addView(style.label(app.label).apply { setPadding(style.inner, dp(14), style.inner, dp(6)) })
                 val tile = style.column().also { style.tile(it, vertical = 8) }
                 for ((info, name) in app.widgets) {
-                    tile.addView(style.button(name, Type.APP, style.colors.text) {
+                    val on = current?.info?.provider == info.provider && current.info.profile == info.profile
+                    tile.addView(style.button(if (on) style.withPoint(name) else name, Type.APP, style.colors.text) {
                         sheet.dismiss()
-                        widgets.add(info)
-                    }, MATCH, WRAP)
+                        if (!on) widgets.add(info)
+                    }.apply { isSelected = on }, MATCH, WRAP)
                 }
                 group.addView(tile, MATCH, WRAP)
                 group to (app.label + " " + app.widgets.joinToString(" ") { it.second })
             }
-            column.addView(sheet.searchField("Search widgets") { query ->
-                for ((group, words) in groups) group.isVisible(words.contains(query, ignoreCase = true))
-            }, MATCH, WRAP)
+            if (groups.isEmpty()) {
+                column.addView(style.text("No work app on this phone has a widget.", Type.BODY, style.colors.muted).apply {
+                    setPadding(style.inner, dp(14), style.inner, 0)
+                })
+            } else {
+                column.addView(sheet.searchField("Search widgets") { query ->
+                    for ((group, words) in groups) group.isVisible(words.contains(query, ignoreCase = true))
+                }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(14) })
+            }
             for ((group, _) in groups) column.addView(group, MATCH, WRAP)
         }
     }
@@ -776,6 +774,13 @@ class HomeActivity : BaseActivity() {
 
     fun onDoubleTap() = perform(prefs.doubleTap)
 
+    /** Whether a single tap should wait to see if a second follows. */
+    val doubleTapUsed get() = prefs.doubleTap != GestureAction.NONE
+
+    private fun lockScreen() {
+        if (ScreenLock.allowed(this)) ScreenLock.lock(this) else Access.SCREEN_LOCK.request(this)
+    }
+
     /** Android offers launchers no public way to pull down notifications. */
     @SuppressLint("WrongConstant", "PrivateApi")
     private fun openNotifications() {
@@ -787,6 +792,7 @@ class HomeActivity : BaseActivity() {
 
     private fun perform(action: String) {
         when (action) {
+            GestureAction.LOCK -> lockScreen()
             GestureAction.SEARCH -> openSearch()
             GestureAction.ALL_APPS -> openSearch(allApps = true)
             GestureAction.NOTIFICATIONS -> openNotifications()
@@ -805,7 +811,7 @@ class HomeActivity : BaseActivity() {
         listOf(
             Sheet.Option("Search apps") { openSearch() },
             Sheet.Option("All apps") { openSearch(allApps = true) },
-            Sheet.Option("Widgets") { editWidgets() },
+            Sheet.Option("Calendar or widget") { editWidgets() },
             Sheet.Option("Settings") { openSettings() },
         ),
     )

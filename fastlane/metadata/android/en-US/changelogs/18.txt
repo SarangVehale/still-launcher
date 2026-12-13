@@ -1,0 +1,3 @@
+Double tap anywhere on Home to lock the screen.
+A work-app widget can replace the calendar card.
+Settings spacing fixed.

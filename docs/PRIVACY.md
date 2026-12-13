@@ -13,6 +13,7 @@ feature it powers missing.
 |---|---|---|
 | Calendar | The week on Home | Event titles, times, places and descriptions (for meeting links). Read only |
 | Usage access | Phone lock, screen time in Stats, daily limit | Which app has come to the front, checked while a block runs. For screen time: how long each app was in front and when, read when you open Stats or return home, added up by day and hour and kept on this phone (not in backups; Settings → Friction and stats switches it off and deletes it). For a daily limit: one app's time today, when you open it |
+| Device admin (screen lock) | Double tap to lock | Can turn the screen off and lock it. It reads nothing and can do nothing else |
 | Home app | Launcher and phone lock | Being your home app is what lets Still come to the front |
 | Notification access | "Only allowed apps may notify" | Which app posted, and the notification's category and flags. Its title and text are not read. Also used to pause playing media at the start of a block |
 | Do Not Disturb access | Quiet during blocks, and grey in blocks | Adds Still's own rules; calls, messages, alarms and media still come through. The grey rule only changes the screen's colour |

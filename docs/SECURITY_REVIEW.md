@@ -28,6 +28,9 @@ copy of the repository could do. It is not an outside audit.
   block runs. With a daily limit set it also reads today's time in front of one app, when you open it. Screen
   time in Stats reads every app's time in front and keeps daily totals on the phone, outside backups; a switch
   in Settings turns it off and deletes them.
+- **Device admin** is asked for only when double tap to lock is used, with the single policy `force-lock`
+  (`res/xml/device_admin.xml`). Its receiver is exported, as Android requires, and guarded by
+  `BIND_DEVICE_ADMIN`, so only the system can send to it. Choosing another double-tap action gives it back.
 - **Notification access** can read any notification. Still reads sender and kind only; the code is short
   enough to check (`block/NotificationGuard.kt`).
 - **Overlay attacks** (tapjacking) on the permission and confirm buttons: Android 12 and later blocks
