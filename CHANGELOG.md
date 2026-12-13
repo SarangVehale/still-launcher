@@ -9,11 +9,17 @@ the time.
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-13
+
 ### Added
 - Screen time in Stats: the total for a day, week, month or year, with the most used apps. It needs usage
   access, is kept only on the phone and can be switched off. Focus figures are on a second view.
+- Still's own widget list, grouped by app and searchable, with mail, calendar, to-do and work apps first.
+  It is also reached from Settings. The calendar card can be switched off to make room.
+- A search field in Settings and in long lists of apps.
 
 ### Changed
+- Settings open as a short list of sections instead of one long page, with shorter notes.
 - Switching on "Keep out of recent apps" now says to swipe away a card that is already listed, which
   Android keeps until you do.
 

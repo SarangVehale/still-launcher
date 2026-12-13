@@ -324,8 +324,13 @@ class HomeScreen(val activity: HomeActivity) {
         left.addView(hero, if (wide) share(1f, top = 0) else fixed(if (compact) 108 else 160, top = 0))
         updateClock()
 
-        right.addView(agenda.build(), share(2f, top = gap(right)))
-        for (widget in activity.widgets.placed()) {
+        val placed = activity.widgets.placed()
+        if (prefs.agendaShown) {
+            right.addView(agenda.build(), share(2f, top = gap(right)))
+        } else if (placed.isEmpty()) {
+            right.addView(View(activity), share(2f))
+        }
+        for (widget in placed) {
             val frame = WidgetFrame(activity).apply {
                 background = style.card(colors.surface)
                 clipToOutline = true
@@ -338,7 +343,7 @@ class HomeScreen(val activity: HomeActivity) {
 
     private val agenda = AgendaCard(this)
 
-    val agendaExpires get() = agenda.expires
+    val agendaExpires get() = if (prefs.agendaShown) agenda.expires else Long.MAX_VALUE
 
     fun updateClock() {
         val pattern = if (DateFormat.is24HourFormat(activity)) "HH:mm" else "h:mm"

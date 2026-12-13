@@ -11,7 +11,8 @@ import java.time.temporal.ChronoUnit
  * those for only a few days, so each day's figures are kept here to build up the longer views.
  */
 object ScreenTime {
-    enum class Kind { RESUME, PAUSE, OFF }
+    /** [ON]: the screen came on, or the phone started. */
+    enum class Kind { RESUME, PAUSE, OFF, ON }
 
     /** [activity] tells apart the screens of one app, which hand over to each other. */
     class Event(val time: Long, val kind: Kind, val packageName: String = "", val activity: String = "")
@@ -23,11 +24,15 @@ object ScreenTime {
 
     const val MAX_APPS = 40
     const val MAX_DAYS = 400
+    private const val GRACE_MS = 10_000L
 
     /**
      * The days between [from] and [now], from events in any order. An app counts while any of
      * its screens is in front; the screen going off ends every stay, and one still going counts
      * up to [now]. Packages in [ignore] are left out altogether.
+     *
+     * A phone that dies records no end. So a stay still open when the screen comes on again
+     * ends at the last thing known to have happened before that.
      */
     fun days(events: List<Event>, from: Long, now: Long, zone: ZoneId, ignore: Set<String>): Map<LocalDate, Day> {
         val days = mutableMapOf<LocalDate, Day>()
@@ -39,6 +44,7 @@ object ScreenTime {
             if (packageName !in ignore) add(days, packageName, maxOf(began, from), minOf(at, now), zone)
         }
 
+        var last = from
         for (event in events.sortedBy { it.time }) {
             when (event.kind) {
                 Kind.RESUME -> {
@@ -54,7 +60,13 @@ object ScreenTime {
                     since.keys.toList().forEach { close(it, event.time) }
                     open.clear()
                 }
+                // An app can come forward a moment before the screen is reported on, as an alarm does.
+                Kind.ON -> since.filterValues { event.time - it > GRACE_MS }.keys.toList().forEach {
+                    close(it, last)
+                    open.remove(it)
+                }
             }
+            last = event.time
         }
         since.keys.toList().forEach { close(it, now) }
         return days

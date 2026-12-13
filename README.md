@@ -78,9 +78,14 @@ in Still's own type and colours. **Join** appears for Zoom, Meet, Teams, Webex, 
 Whereby links; tap an event to open it, or **+** for a new one. A Microsoft 365 calendar that
 exists only inside Outlook shows up once Outlook is allowed to sync it to the phone.
 
-**Widgets.** Up to three Android widgets can sit under the calendar: touch and hold empty space,
-then **Widgets**. Touches on a widget go to the widget. Widgets are not shown during a block and
-are not part of a backup.
+**Widgets.** Up to three widgets from any app sit on Home: mail, calendars, to-do lists, notes and
+so on. Touch and hold empty space, then **Widgets** (or Settings → Home screen → **Widgets**).
+The list is grouped by app, can be searched and puts the work apps first; apps kept out of recent
+apps are left out. Android asks once whether Still may show widgets. The calendar card can be
+switched off to make room. Widgets are not shown during a block and are not part of a backup.
+
+**Settings** open as a short list of sections, with a search across all of them. Long lists of
+apps can be searched too.
 
 **Looks** (Settings → Look): themes Paper (light, the default), Graphite (warm dark),
 Classic (black), **Auto by time** (Paper by day, Graphite between two times you set) and

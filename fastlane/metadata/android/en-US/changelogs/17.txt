@@ -1,0 +1,3 @@
+Screen time in Stats, with the most used apps.
+A searchable widget list for mail, calendar, to-do and other apps.
+Search in Settings and in long app lists, and Settings split into sections.
