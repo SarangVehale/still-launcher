@@ -22,6 +22,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.Configuration
+import app.still.launcher.core.ScreenShape
 import android.content.pm.PackageManager
 import android.content.pm.ShortcutInfo
 import android.graphics.Rect
@@ -124,7 +125,7 @@ class HomeActivity : BaseActivity() {
     }
 
     private fun placeRail() {
-        val sideways = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val sideways = resources.configuration.sideways
         rail.layoutParams = (rail.layoutParams as FrameLayout.LayoutParams).apply {
             bottomMargin = dp(if (sideways) RAIL_BOTTOM_DP / 2 else RAIL_BOTTOM_DP)
             topMargin = dp(if (sideways) RAIL_TOP_DP / 4 else RAIL_TOP_DP)
@@ -232,6 +233,7 @@ class HomeActivity : BaseActivity() {
             return
         }
         resumed = true
+        hinge.start()
         still.blocks.homeInFront = true
         if (prefs.setupResume) {
             prefs.setupResume = false
@@ -248,6 +250,7 @@ class HomeActivity : BaseActivity() {
 
     override fun onPause() {
         resumed = false
+        hinge.stop()
         still.blocks.homeInFront = false
         handler.removeCallbacks(tick)
         syncBatteryReceiver(wanted = false)
@@ -309,6 +312,11 @@ class HomeActivity : BaseActivity() {
         syncBatteryReceiver(wanted = resumed && (prefs.showBattery || prefs.session(now) != null))
         screen.render()
     }
+
+    private val hinge by lazy { Hinge(this) { render() } }
+
+    /** How a folding phone is being held; always flat on other phones. */
+    val posture: ScreenShape.Posture get() = hinge.posture
 
     /** The phone is on a charger. */
     var plugged = false

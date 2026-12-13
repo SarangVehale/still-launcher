@@ -27,6 +27,9 @@ feature it powers missing.
 | Expand status bar | The "Notifications" gesture |
 | Set wallpaper | Only the "Plain wallpaper" button, when you press it |
 
+On a folding phone Still reads the hinge angle while it is on screen, to lay itself out either side
+of the hinge. This needs no permission and nothing is stored.
+
 ## Which apps are installed
 A launcher has to list your apps. Still also notes which of them declare payment links or an NFC
 payment service, so that banking apps stay open during a block. The list is not stored beyond

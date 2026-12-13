@@ -4,7 +4,8 @@ Still is a home screen for people who use their phone for work and want it to st
 * The time, your calendar for the coming week with buttons to join meetings, and a small dock.
 * A widget from a mail, to-do or other work app can take the calendar's place.
 * Swipe down to search apps; type a sum to get the answer.
-* Two columns on unfolded foldables and tablets.
+* Layouts for Flip and Fold phones, open, half folded and on the outer screen.
+* Two columns on tablets.
 
 <b>Less drifting</b>
 * Distracting apps open after a wait that grows with each open, and Still can ask what for.

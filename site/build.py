@@ -322,6 +322,8 @@ def build_home(ver, size_kb):
             ("settings", "Searching Settings for the widget row", "Settings search"),
             ("widgets", "The widget list, limited to work apps", "Work widgets"),
             ("unfolded", "Home in two columns on an unfolded screen", "Unfolded"),
+            ("tabletop", "A block on a half folded Flip phone", "Half folded"),
+            ("cover", "A block on a small square outer screen", "Outer screen"),
         ]
     )
     perms = [
