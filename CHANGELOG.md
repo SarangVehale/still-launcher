@@ -20,8 +20,8 @@ the time.
 
 ### Removed
 - Double tap to lock the screen, and with it the wait before taps on the clock, date, events and widgets.
-  Anyone who wants it can install 2.4.0 from the Releases page instead; turn its device admin off before
-  moving to a later version.
+  Updating from 2.4.0 removes its device admin. Anyone who wants the lock can install 2.4.0 from the
+  Releases page; going back to it from a later version means uninstalling first.
 
 ## [2.4.0] - 2026-12-13
 

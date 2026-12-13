@@ -2,7 +2,13 @@ Still is a home screen for people who use their phone for work and want it to st
 
 <b>Home</b>
 * The time, your calendar for the coming week with buttons to join meetings, and a small dock.
+* A widget from a mail, to-do or other work app can take the calendar's place.
 * Swipe down to search apps; type a sum to get the answer.
+* Two columns on unfolded foldables and tablets.
+
+<b>Less drifting</b>
+* Distracting apps open after a wait that grows with each open, and Still can ask what for.
+* Apps can be kept out of Android's recent apps.
 
 <b>Focus blocks</b>
 * Pomodoro, fixed lengths, or end at a time of your choosing.
@@ -11,6 +17,7 @@ Still is a home screen for people who use their phone for work and want it to st
 * Turned sideways on a charger, a block becomes a desk clock.
 
 <b>Looking back</b>
+* Screen time and the most used apps.
 * Focus time by day, week, month or year, and a tower that grows with your streak.
 
 <b>Privacy</b>
