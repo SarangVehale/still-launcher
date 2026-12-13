@@ -205,8 +205,8 @@ class SettingsActivity : BaseActivity() {
         toggle("Plain dock icons", prefs.plainIcons) { prefs.plainIcons = it }
         row("Kept out of recent apps", "${personalApps().count { prefs.leftOutOfRecents(it.key) }}") { showOffRecents() }
         note(
-            "Opened from Still, these leave no card behind in recent apps. One opened from a link or a " +
-                "notification does, until you swipe it away.",
+            "Opened from Still, these leave no card behind in recent apps. A card that is already there, or " +
+                "one from a link or a notification, stays until you swipe it away once.",
         )
         choice("Figures", prefs.clockStyle, ClockStyle.entries, {
             if (it == ClockStyle.TYPE) "Typeface" else name(it)
@@ -236,6 +236,17 @@ class SettingsActivity : BaseActivity() {
         note("All apps is always listed A to Z. The keyboard's Go key opens the marked result.")
 
         row("Hidden apps", "${prefs.hidden.size}", enabled = prefs.hidden.isNotEmpty()) { showHidden() }
+
+        section("Stats")
+        toggle("Screen time in Stats", prefs.screenTime) {
+            prefs.screenTime = it
+            if (!it) still.screenTime.clear() else if (!Blocks.usageAllowed(this)) Access.USAGE.request(this)
+        }
+        note(
+            "Time in each app, read from Android's own usage records with usage access. Android keeps " +
+                "them for about a week, so Still adds up each day on this phone and longer views fill in " +
+                "from now on. Switching this off deletes that record.",
+        )
 
         section("Friction")
         toggle("Slow down distracting apps", prefs.frictionOnDistracting) { prefs.frictionOnDistracting = it }
@@ -276,6 +287,7 @@ class SettingsActivity : BaseActivity() {
                 yes = "Reset", no = "Cancel",
             ) {
                 prefs.reset()
+                still.screenTime.clear()
                 apps.reload()
                 recreate()
             }
@@ -285,7 +297,7 @@ class SettingsActivity : BaseActivity() {
                 "About Still",
                 emptyList(),
                 "A launcher for choosing apps on purpose.\n\n" +
-                    "No network access or analytics. The phone lock sees only which app opened. " +
+                    "No network access or analytics. Usage access shows which app opened and how long apps were used. " +
                     "Everything stays on this device.\n\n" +
                     "App icons, when shown, are drawn without colour.\n\n" +
                     "Fonts: Outfit and Space Grotesk, under the SIL Open Font License 1.1.",
@@ -361,7 +373,11 @@ class SettingsActivity : BaseActivity() {
     /** Every app, the chosen ones first; a touch switches one without closing the list. */
     private fun showOffRecents() {
         val sorted = personalApps().sortedBy { !prefs.leftOutOfRecents(it.key) }
-        sheet.custom("Kept out of recent apps", "Touch an app to add or remove it.", close = "Done") { column ->
+        sheet.custom(
+            "Kept out of recent apps",
+            "Touch an app to add or remove it. A card already in recent apps stays until you swipe it away once.",
+            close = "Done",
+        ) { column ->
             val list = style.column().also { style.tile(it, vertical = 8) }
             for (app in sorted) {
                 val button = style.button(app.label, Type.APP, style.colors.text) {}

@@ -17,6 +17,7 @@ import app.still.launcher.StillApp
 abstract class BaseActivity : Activity() {
     protected val still get() = application as StillApp
     val prefs get() = still.prefs
+    val screenTimes get() = still.screenTime
     val apps get() = still.apps
 
     lateinit var style: Style

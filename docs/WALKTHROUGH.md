@@ -30,8 +30,8 @@ an app for its menu; swipe down anywhere to search. Settings → **Dock apps** a
 
 Social and video apps (YouTube, Instagram and the like) are kept out of the phone's recent apps when
 opened from Still. Settings → **Kept out of recent apps** changes the list, as does **Keep out of
-recent apps** in an app's menu. An app opened from a link or a notification still leaves a card until you
-swipe it away.
+recent apps** in an app's menu. A card that is already there, or one from a link or a notification, stays until you
+swipe it away once.
 
 <img src="screenshots/recents.png" width="260" alt="Settings: Kept out of recent apps">
 
@@ -70,6 +70,11 @@ shifts slightly each minute to spare an OLED screen. Upright, the screen turns o
 Switch this off in Settings → Blocks → **Desk clock on a charger**.
 
 ## 8. Look back
+Stats opens on **Screen time**: the total, a bar for each hour, day or month, and the apps used
+most. It comes from the same usage records as Android's own screen-time page, so the figures are
+close to it but not identical. Android keeps those records for about a week, so longer views fill
+in from the day you start. Tap **Focus** for your blocks, and the streak to open the tower.
+
 <img src="screenshots/stats.png" width="260" alt="Statistics for a week"> <img src="screenshots/tower.png" width="260" alt="The tower">
 
 Pick **Day**, **Week**, **Month** or **Year**. The total, bars, figures and turned-away apps all

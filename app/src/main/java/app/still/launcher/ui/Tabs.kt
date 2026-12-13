@@ -1,6 +1,7 @@
 package app.still.launcher.ui
 
 import app.still.launcher.core.Period
+import app.still.launcher.core.ScreenTime
 import android.view.HapticFeedbackConstants
 import android.text.style.RelativeSizeSpan
 import android.text.Spanned
@@ -278,11 +279,16 @@ class StatsTab(private val screen: HomeScreen) {
     private val colors = screen.colors
     private val style = screen.style
 
+    private var screenView = true
     private var span = Period.Span.WEEK
     private var anchor: LocalDate? = null
     private var picked = -1
 
     fun build(content: LinearLayout) {
+        if (screenView) buildScreenTime(content) else buildFocus(content)
+    }
+
+    private fun buildFocus(content: LinearLayout) {
         val hours = screen.prefs.history()
         val days = History.byDay(hours)
         val today = LocalDate.now()
@@ -299,12 +305,14 @@ class StatsTab(private val screen: HomeScreen) {
         // Sideways, the chart has the left to itself and everything else stands beside it.
         if (screen.wide) {
             left.addView(hero, screen.share(1f, top = 0))
-            right.addView(spans, screen.fixed(44, top = 0))
+            right.addView(views(), screen.fixed(40, top = 0))
+            right.addView(spans, screen.fixed(40))
             right.addView(figures, screen.share(1f))
             right.addView(stopped, screen.share(1f))
             why?.let { right.addView(it, screen.share(1f)) }
         } else {
-            content.addView(spans, screen.fixed(if (screen.compact) 40 else 48, top = 0))
+            content.addView(views(), screen.fixed(40, top = 0))
+            content.addView(spans, screen.fixed(if (screen.compact) 40 else 48))
             content.addView(hero, screen.share(1f))
             content.addView(figures, screen.fixed(height))
             content.addView(stopped, screen.fixed(height))
@@ -312,22 +320,115 @@ class StatsTab(private val screen: HomeScreen) {
         }
     }
 
+    private fun buildScreenTime(content: LinearLayout) {
+        val today = LocalDate.now()
+        val period = Period(span, minOf(anchor ?: today, today))
+        val record = activity.screenTimes
+        if (!screen.prefs.screenTime || !record.allowed) {
+            content.addView(views(), screen.fixed(40, top = 0))
+            val off = !screen.prefs.screenTime
+            content.addView(screen.tile(colors.surface) {
+                if (off) activity.openSettings() else Access.USAGE.request(activity)
+            }.apply {
+                addView(screen.text(if (off) "Screen time is off" else "See your screen time", Type.APP, strong = true))
+                addView(screen.text(
+                    if (off) "Switch it on in Settings, under Stats." else "Touch to give Still usage access.",
+                    Type.BODY, colors.muted,
+                ))
+            }, screen.share(1f))
+            return
+        }
+        // Shows what is already recorded at once, and again when the newer reading is in.
+        record.refresh { if (screenView) screen.render() }
+        val days = record.days()
+        val (left, right) = screen.columns(content, 1.1f, 0.9f)
+        val hero = hero(period, ScreenTime.minutesByHour(days), ScreenTime.minutesByDay(days), today, screenTime = true)
+        val used = mostUsed(days, period)
+        if (screen.wide) {
+            left.addView(hero, screen.share(1f, top = 0))
+            right.addView(views(), screen.fixed(40, top = 0))
+            right.addView(spans(), screen.fixed(40))
+            right.addView(used, screen.share(1f))
+        } else {
+            content.addView(views(), screen.fixed(40, top = 0))
+            content.addView(spans(), screen.fixed(if (screen.compact) 40 else 48))
+            content.addView(hero, screen.share(1f))
+            content.addView(used, screen.share(1f))
+        }
+    }
+
+    /** Screen time, or the focus blocks. */
+    private fun views(): View = pill(listOf(true, false), screenView, { if (it) "Screen time" else "Focus" }) {
+        screenView = it
+        picked = -1
+        screen.render()
+    }
+
+    /** The apps used longest in the period, each with a line showing its share of the longest. */
+    private fun mostUsed(days: Map<LocalDate, ScreenTime.Day>, period: Period): View {
+        val top = ScreenTime.top(days, period, if (screen.compact || screen.wide) 3 else 5)
+        return screen.tile(colors.surface).apply {
+            addView(screen.caption("Most used"))
+            if (top.isEmpty()) addView(screen.text("Nothing recorded yet", Type.BODY, colors.muted), MATCH, WRAP)
+            val longest = top.firstOrNull()?.second ?: 1
+            for ((name, minutes) in top) {
+                val label = activity.apps.apps.firstOrNull { it.packageName == name }?.label ?: appName(name)
+                val row = screen.row().apply {
+                    addView(screen.text(label, Type.BODY, strong = true).apply {
+                        gravity = Gravity.START
+                        maxLines = 1
+                        ellipsize = TextUtils.TruncateAt.END
+                    }, LinearLayout.LayoutParams(0, WRAP, 1f))
+                    addView(screen.text(formatMinutes(minutes), Type.BODY, colors.muted))
+                }
+                addView(row, LinearLayout.LayoutParams(MATCH, WRAP).apply {
+                    topMargin = activity.dp(if (screen.compact) 4 else 8)
+                    marginStart = activity.dp(18)
+                    marginEnd = activity.dp(18)
+                })
+                val line = screen.row().apply {
+                    weightSum = longest.toFloat()
+                    addView(View(activity).apply { background = style.card(colors.accent, activity.dp(2).toFloat()) },
+                        LinearLayout.LayoutParams(0, MATCH, minutes.toFloat()))
+                }
+                addView(line, LinearLayout.LayoutParams(MATCH, activity.dp(3)).apply {
+                    topMargin = activity.dp(3)
+                    marginStart = activity.dp(18)
+                    marginEnd = activity.dp(18)
+                })
+            }
+            contentDescription = "Most used: " + top.joinToString { (name, minutes) ->
+                "${activity.apps.apps.firstOrNull { it.packageName == name }?.label ?: appName(name)} ${formatMinutes(minutes)}"
+            }
+        }
+    }
+
+    /** For an app with no launcher entry, or one since removed. */
+    private fun appName(packageName: String): String = runCatching {
+        val manager = activity.packageManager
+        manager.getApplicationLabel(manager.getApplicationInfo(packageName, 0)).toString()
+    }.getOrDefault(packageName.substringAfterLast('.'))
+
     /** Day, Week, Month, Year in one pill. */
-    private fun spans(): View = screen.row().apply {
+    private fun spans(): View = pill(Period.Span.entries, span, { it.title }) {
+        span = it
+        picked = -1
+        screen.render()
+    }
+
+    private fun <T> pill(items: List<T>, current: T, title: (T) -> String, pick: (T) -> Unit): View = screen.row().apply {
         background = style.card(colors.surface, activity.dp(24).toFloat())
         val inset = activity.dp(4)
         setPadding(inset, inset, inset, inset)
-        for (item in Period.Span.entries) {
-            val selected = item == span
-            addView(screen.text(item.title, Type.BODY, if (selected) colors.surface else colors.muted, true).apply {
+        for (item in items) {
+            val selected = item == current
+            addView(screen.text(title(item), Type.BODY, if (selected) colors.surface else colors.muted, true).apply {
                 if (selected) background = style.card(colors.text, activity.dp(20).toFloat())
                 isSelected = selected
                 isFocusable = true
                 setOnClickListener {
                     it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                    span = item
-                    picked = -1
-                    screen.render()
+                    pick(item)
                 }
             }, LinearLayout.LayoutParams(0, MATCH, 1f))
         }
@@ -338,6 +439,7 @@ class StatsTab(private val screen: HomeScreen) {
         hours: Map<LocalDateTime, Int>,
         days: Map<LocalDate, Int>,
         today: LocalDate,
+        screenTime: Boolean = false,
     ): View {
         val values = period.bars(hours, days)
         val total = period.minutes(days)
@@ -375,9 +477,13 @@ class StatsTab(private val screen: HomeScreen) {
         fun describe() {
             detail.text = when {
                 picked in values.indices -> "${barName(period, picked)}  ·  ${formatMinutes(values[picked])}"
-                days.isEmpty() -> "Finish a block and it shows here."
-                total == 0 -> "No focus in this ${period.span.title.lowercase()}"
+                days.isEmpty() -> if (screenTime) "Reading your screen time" else "Finish a block and it shows here."
+                total == 0 -> (if (screenTime) "Nothing recorded for this " else "No focus in this ") +
+                    period.span.title.lowercase()
                 period.span == Period.Span.DAY -> "Touch a bar to see its hour"
+                screenTime && days.keys.min() > period.first ->
+                    "${formatMinutes(period.average(days))} a day, recorded from ${format(days.keys.min(), "d MMM")}"
+                screenTime -> "${formatMinutes(period.average(days))} a day"
                 else -> "${formatMinutes(period.average(days))} on a focus day"
             }
             bars.contentDescription = "${title(period, today)}, ${formatMinutes(total)}. ${detail.text}"

@@ -309,7 +309,7 @@ def build_home(ver, size_kb):
         tile("4", "Friction", "Apps such as YouTube and Instagram open after a wait that increases with each open that day. Optionally, Still asks what you are opening the app for, and applies a longer wait once a daily limit is passed."),
         tile("5", "Recent apps", "Apps opened from Still can be kept out of Android's recent apps list, so returning to one means opening it again from Still."),
         tile("6", "Calendar", "Home lists the next seven days of events from the calendars on the phone, with a Join button for meeting links. Access is read only."),
-        tile("7", "Statistics", "Stats show focused time by day, week, month or year, how many blocks you finished or ended early, and which apps were turned away."),
+        tile("7", "Statistics", "Stats show screen time and the most used apps by day, week, month or year, and your focus blocks, with those you finished or ended early."),
         tile("8", "Desk clock and grayscale", "On a charger, a sideways phone shows a full-screen countdown. On Android 15 and later, the screen can turn grey during a block."),
     ])
     shots = "".join(
@@ -323,7 +323,7 @@ def build_home(ver, size_kb):
     )
     perms = [
         ("Calendar", "Shows your week on Home. Read only."),
-        ("Usage access", "Shows which app opened, for the phone lock, and measures a daily limit if you set one."),
+        ("Usage access", "Shows which app opened, for the phone lock, and how long apps were in front, for screen time and a daily limit."),
         ("Notification access", "Holds back other apps' notifications during a block. The text of a notification is not read."),
         ("Do Not Disturb access", "Mutes other sounds during a block and, if enabled, turns the screen grey. Calls, alarms and messages still come through."),
     ]
