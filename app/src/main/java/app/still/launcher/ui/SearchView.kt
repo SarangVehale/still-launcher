@@ -117,7 +117,7 @@ class SearchView(
                 }
             }
         }
-        val close = style.button("✕", Type.BODY, colors.text) { activity.closeSearch(animate = true) }.apply {
+        val close = style.button("✕", Type.BODY, colors.text) { activity.closeSearch() }.apply {
             gravity = Gravity.CENTER
             if (!flat) background = style.pressable(colors.raised, activity.dp(24).toFloat())
             contentDescription = "Close search and return home"

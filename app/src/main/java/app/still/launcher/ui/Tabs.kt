@@ -34,9 +34,10 @@ class AllowedTab(private val screen: HomeScreen) {
     private val prefs get() = screen.prefs
 
     fun build(content: LinearLayout, editable: Boolean) {
-        val (left, right) = screen.columns(content, 1.5f, 1f)
+        // Upright but wide, the two columns are equal: the list of essentials needs its room.
+        val (left, right) = screen.columns(content, if (screen.sideways) 1.5f else 1f, 1f)
         val chosen = AppKey.resolveAll(prefs.allowed, activity.apps.apps)
-        val across = if (screen.wide) 5 else 4
+        val across = if (screen.sideways) 5 else if (screen.wide) 3 else 4
 
         val grid = screen.column()
         val cells = chosen.size + if (editable && chosen.size < Prefs.ALLOWED) 1 else 0
@@ -64,7 +65,10 @@ class AllowedTab(private val screen: HomeScreen) {
             setPadding(activity.dp(20), 0, activity.dp(12), 0)
         }
         always.addView(
-            screen.caption("Always").apply { gravity = Gravity.START },
+            screen.caption("Always").apply {
+                gravity = Gravity.START
+                maxLines = 1
+            },
             LinearLayout.LayoutParams(0, WRAP, 1f),
         )
         for (app in activity.apps.always) {
@@ -279,14 +283,27 @@ class StatsTab(private val screen: HomeScreen) {
     private val colors = screen.colors
     private val style = screen.style
 
+    private val chartHeight = 240
     private var screenView = true
     private var span = Period.Span.WEEK
     private var anchor: LocalDate? = null
     private var picked = -1
 
     fun build(content: LinearLayout) {
-        if (screenView) buildScreenTime(content) else buildFocus(content)
+        // Too short a screen for it all at once: the tiles keep their size and the page scrolls.
+        val into = if (!screen.tiny) content else screen.column().also { page ->
+            val scroll = ScrollView(activity).apply {
+                isVerticalScrollBarEnabled = false
+                addView(page, MATCH, WRAP)
+            }
+            screen.view.scrollable = scroll
+            content.addView(scroll, MATCH, MATCH)
+        }
+        if (screenView) buildScreenTime(into) else buildFocus(into)
     }
+
+    /** The chart's place: what is left of the screen, or a fixed height on a page that scrolls. */
+    private fun chart() = if (screen.tiny) screen.fixed(chartHeight) else screen.share(1f)
 
     private fun buildFocus(content: LinearLayout) {
         val hours = screen.prefs.history()
@@ -313,7 +330,7 @@ class StatsTab(private val screen: HomeScreen) {
         } else {
             content.addView(views(), screen.fixed(40, top = 0))
             content.addView(spans, screen.fixed(if (screen.compact) 40 else 48))
-            content.addView(hero, screen.share(1f))
+            content.addView(hero, chart())
             content.addView(figures, screen.fixed(height))
             content.addView(stopped, screen.fixed(height))
             why?.let { content.addView(it, screen.fixed(height)) }
@@ -335,7 +352,7 @@ class StatsTab(private val screen: HomeScreen) {
                     if (off) "Switch it on in Settings, under Friction and stats." else "Touch to give Still usage access.",
                     Type.BODY, colors.muted,
                 ))
-            }, screen.share(1f))
+            }, chart())
             return
         }
         // Shows what is already recorded at once, and again when the newer reading is in.
@@ -352,7 +369,7 @@ class StatsTab(private val screen: HomeScreen) {
         } else {
             content.addView(views(), screen.fixed(40, top = 0))
             content.addView(spans(), screen.fixed(if (screen.compact) 40 else 48))
-            content.addView(hero, screen.share(1f))
+            content.addView(hero, chart())
             // As tall as its list; the chart takes the rest.
             content.addView(used, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(HomeScreen.GAP) })
         }

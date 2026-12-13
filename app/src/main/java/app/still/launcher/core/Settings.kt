@@ -43,10 +43,11 @@ object GestureAction {
     const val ALL_APPS = "all_apps"
     const val NOTIFICATIONS = "notifications"
     const val LOCK = "lock"
-    val FIXED = listOf(NONE, LOCK, SEARCH, ALL_APPS, SETTINGS, FOCUS, NOTIFICATIONS)
+    val FIXED = listOf(NONE, SEARCH, ALL_APPS, SETTINGS, FOCUS, NOTIFICATIONS)
     private const val APP_PREFIX = "app:"
 
     fun app(key: String) = APP_PREFIX + key
     fun appKey(action: String) = if (action.startsWith(APP_PREFIX)) action.removePrefix(APP_PREFIX) else null
-    fun isValid(action: String) = action in FIXED || appKey(action) != null
+    // [LOCK] is no longer offered, but an older backup may name it.
+    fun isValid(action: String) = action in FIXED || action == LOCK || appKey(action) != null
 }

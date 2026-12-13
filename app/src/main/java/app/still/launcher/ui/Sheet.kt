@@ -214,8 +214,6 @@ class Sheet(private val style: Style, private val host: FrameLayout, private val
         hidden.forEach { it.visibility = View.INVISIBLE }
         host.addView(layer, MATCH, MATCH)
         view = layer
-        layer.alpha = 0f
-        layer.animate().alpha(1f).setDuration(120).start()
     }
 
     private fun accessibilityPaneTitle(layer: View, title: String) {

@@ -14,12 +14,8 @@ import android.os.Process
 import android.os.UserManager
 import android.util.SizeF
 import android.view.MotionEvent
-import android.view.View
-import android.view.ViewConfiguration
 import android.view.ViewGroup
-import android.widget.AdapterView
 import android.widget.FrameLayout
-import kotlin.math.abs
 
 /**
  * A widget from a work app, standing where the calendar card does: one or the other. Its id is
@@ -202,88 +198,11 @@ class Widgets(private val activity: HomeActivity) {
     }
 }
 
-/**
- * Leaves touches on a widget to the widget, so that its own list can scroll, but keeps a double
- * tap for Still: while that is in use, a tap is passed on only once no second has followed.
- */
+/** Leaves touches on a widget to the widget, so that its own list can scroll. */
 @SuppressLint("ViewConstructor")
-class WidgetFrame(
-    context: Context,
-    private val doubleTapUsed: () -> Boolean,
-    private val onDoubleTap: () -> Unit,
-) : FrameLayout(context) {
-    private val slop = ViewConfiguration.get(context).scaledTouchSlop
-    private var waiting: Runnable? = null
-    private var second = false
-    private var downX = 0f
-    private var downY = 0f
-    private var moved = false
-
+class WidgetFrame(context: Context) : FrameLayout(context) {
     override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
-        when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
-                parent.requestDisallowInterceptTouchEvent(true)
-                downX = event.x
-                downY = event.y
-                moved = false
-                second = waiting != null
-                waiting?.let(::removeCallbacks)
-                waiting = null
-                return second
-            }
-            MotionEvent.ACTION_MOVE ->
-                if (abs(event.x - downX) > slop || abs(event.y - downY) > slop) moved = true
-            // Keeping the lift from the widget cancels its own tap, which is replayed after the wait.
-            MotionEvent.ACTION_UP -> return lifted(event, tapAt(this, event.x, event.y))
-        }
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) parent.requestDisallowInterceptTouchEvent(true)
         return false
-    }
-
-    /** A second tap, or a tap on a part of the widget that does nothing. */
-    @SuppressLint("ClickableViewAccessibility")
-    override fun onTouchEvent(event: MotionEvent): Boolean {
-        when (event.actionMasked) {
-            MotionEvent.ACTION_MOVE ->
-                if (abs(event.x - downX) > slop || abs(event.y - downY) > slop) moved = true
-            MotionEvent.ACTION_UP -> if (second) {
-                second = false
-                onDoubleTap()
-            } else {
-                lifted(event, null)
-            }
-        }
-        return true
-    }
-
-    /** Waits to see whether a second tap follows; true if this one is being held back. */
-    private fun lifted(event: MotionEvent, tap: (() -> Unit)?): Boolean {
-        val quick = event.eventTime - event.downTime < ViewConfiguration.getLongPressTimeout()
-        if (!doubleTapUsed() || moved || !quick) return false
-        val run = Runnable {
-            waiting = null
-            tap?.invoke()
-        }
-        waiting = run
-        postDelayed(run, ViewConfiguration.getDoubleTapTimeout().toLong())
-        return true
-    }
-
-    /** What a tap at this point of [group] would have done: a button, or a row of a list. */
-    private fun tapAt(group: ViewGroup, x: Float, y: Float): (() -> Unit)? {
-        for (i in group.childCount - 1 downTo 0) {
-            val child = group.getChildAt(i)
-            val left = x + group.scrollX - child.left
-            val top = y + group.scrollY - child.top
-            if (child.visibility != View.VISIBLE || left < 0 || top < 0 || left >= child.width || top >= child.height) {
-                continue
-            }
-            if (child is ViewGroup) tapAt(child, left, top)?.let { return it }
-            if (child.hasOnClickListeners()) return { child.performClick() }
-            if (group is AdapterView<*>) {
-                val position = group.getPositionForView(child)
-                return { group.performItemClick(child, position, group.getItemIdAtPosition(position)) }
-            }
-        }
-        return null
     }
 }

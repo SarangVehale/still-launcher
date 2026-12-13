@@ -326,7 +326,6 @@ def build_home(ver, size_kb):
         ("Usage access", "Shows which app opened, for the phone lock, and how long apps were in front, for screen time and a daily limit."),
         ("Notification access", "Holds back other apps' notifications during a block. The text of a notification is not read."),
         ("Do Not Disturb access", "Mutes other sounds during a block and, if enabled, turns the screen grey. Calls, alarms and messages still come through."),
-        ("Device admin", "Optional, for double tap to lock the screen. It can do nothing else."),
     ]
     perm_rows = "".join(f"<li><strong>{esc(a)}</strong><span>{esc(b)}</span></li>" for a, b in perms)
     desc = "Still is an Android launcher for timed focus blocks. It has no network access, no analytics and no accessibility service. Free software under the MIT licence."

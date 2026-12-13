@@ -68,13 +68,10 @@ during blocks, make it **pause five seconds before opening**, **rename** it, **h
 lists (Settings → Hidden apps brings it back) or open app info. App shortcuts are those each
 app publishes, and Android gives them only to the default launcher.
 
-**Gestures.** Swipe down is search; touch and hold empty space opens the menu. A double tap
-anywhere on Home turns the screen off and locks it (change this in Settings → Search and gestures).
-Android asks once to make Still a device admin that can only lock the screen; after such a lock it
-asks for your PIN, not a fingerprint, and Still has to be switched off under device admin apps
-before it can be uninstalled. Double tap and swipe up, left or right can instead open search,
-All apps, Settings, the timer, notifications or any app. During a block, swipe left or up for the
-allowed apps. Home or Back returns to the Home tab.
+**Gestures.** Swipe down is search; touch and hold empty space opens the menu. Double tap and
+swipe up, left or right can open search, All apps, Settings, the timer, notifications or any app.
+During a block, swipe left or up for the allowed apps.
+Home or Back returns to the Home tab.
 
 **Calendar.** Home lists the next seven days from every calendar account synced to the phone,
 in Still's own type and colours. **Join** appears for Zoom, Meet, Teams, Webex, Jitsi and
@@ -85,6 +82,10 @@ exists only inside Outlook shows up once Outlook is allowed to sync it to the ph
 card does: mail, calendars, to-do lists, notes, work chat and meetings, and nothing else. Settings →
 Home screen → **Calendar or widget** (or touch and hold empty space). Android asks before Still
 shows it. A widget is not shown during a block and is not part of a backup.
+
+**Screens.** A wide screen, such as an unfolded foldable or a tablet, gets two columns, and short screens
+get a tighter layout. The app is plain Java bytecode, so one download runs on 32-bit and 64-bit phones with
+Android 8 or later.
 
 **Settings** open as a short list of sections, with a search across all of them on the first page.
 Long lists of apps can be searched too.

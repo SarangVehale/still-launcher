@@ -32,10 +32,9 @@ grep -q 'testOnly' <<<"$manifest" && problem "the APK is test only"
 grep -q 'allowBackup(0x01010280)=false' <<<"$manifest" || problem "backups are not switched off"
 grep -q 'usesCleartextTraffic(0x[0-9a-f]*)=true' <<<"$manifest" && problem "cleartext traffic is allowed"
 
-# Exported entry points: the home screen, the notification service Android itself binds, and the
-# screen-lock admin receiver, which only the system may send to.
+# Exported entry points: the home screen, and the notification service Android itself binds.
 exported=$(awk '/E: (activity|service|receiver|provider) /{name=""} /A: .*:name\(/{n=$0; sub(/.*="/,"",n); sub(/".*/,"",n); name=n} /exported\(0x[0-9a-f]*\)=true/{print name}' <<<"$manifest" | sort | tr '\n' ' ')
-[[ $exported == "app.still.launcher.block.NotificationGuard app.still.launcher.block.ScreenLockAdmin app.still.launcher.ui.HomeActivity " ]] \
+[[ $exported == "app.still.launcher.block.NotificationGuard app.still.launcher.ui.HomeActivity " ]] \
   || problem "exported components changed: $exported"
 
 [[ $fail -eq 0 ]] && echo "APK checks passed: $(wc -w <<<"$found") permissions, no network, not debuggable, no backups."
