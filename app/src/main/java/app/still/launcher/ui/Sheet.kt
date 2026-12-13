@@ -30,9 +30,16 @@ class Sheet(private val style: Style, private val host: FrameLayout, private val
 
     val isShowing get() = view != null
 
-    fun show(title: String, options: List<Option>, message: String? = null) {
+    fun show(title: String, options: List<Option>, message: String? = null, searchable: Boolean = false) {
         dismiss()
         build(title, message) { column ->
+            val buttons = ArrayList<Pair<View, String>>()
+            // A long list of apps can be searched.
+            if (searchable && options.size > SEARCHABLE) {
+                column.addView(searchField("Search") { query ->
+                    for ((button, words) in buttons) button.isVisible(words.contains(query, ignoreCase = true))
+                }, MATCH, WRAP)
+            }
             // An app's own actions and the launcher's smaller ones sit on separate tiles.
             var group: LinearLayout? = null
             for ((index, option) in options.withIndex()) {
@@ -43,10 +50,12 @@ class Sheet(private val style: Style, private val host: FrameLayout, private val
                     }
                 }
                 val text = if (option.selected) style.withPoint(option.title) else option.title
-                group.addView(style.button(text, if (option.small) Type.BODY else Type.APP, option.color ?: colors.text) {
+                val button = style.button(text, if (option.small) Type.BODY else Type.APP, option.color ?: colors.text) {
                     dismiss()
                     option.action()
-                }.apply { isSelected = option.selected }, MATCH, WRAP)
+                }.apply { isSelected = option.selected }
+                buttons.add(button to option.title)
+                group.addView(button, MATCH, WRAP)
             }
             column.addView(style.pill(if (options.isEmpty()) "Close" else "Cancel") { dismiss() }, spaced())
         }
@@ -169,6 +178,9 @@ class Sheet(private val style: Style, private val host: FrameLayout, private val
         }
     }
 
+    /** A field that reports what is typed into it, to narrow a list. */
+    fun searchField(hint: String, onQuery: (String) -> Unit) = searchField(style, hint, onQuery)
+
     private fun spaced() = LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = style.context.dp(10) }
 
     private fun build(title: String, message: String?, fill: (LinearLayout) -> Unit) {
@@ -213,6 +225,10 @@ class Sheet(private val style: Style, private val host: FrameLayout, private val
     fun dismiss(): Boolean {
         val showing = view ?: return false
         handler.removeCallbacksAndMessages(null)
+        showing.findFocus()?.let {
+            style.context.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+                .hideSoftInputFromWindow(it.windowToken, 0)
+        }
         host.removeView(showing)
         hidden.forEach { it.visibility = View.VISIBLE }
         hidden = emptyList()
@@ -221,3 +237,25 @@ class Sheet(private val style: Style, private val host: FrameLayout, private val
         return true
     }
 }
+
+private const val SEARCHABLE = 8
+
+fun View.isVisible(visible: Boolean) {
+    visibility = if (visible) View.VISIBLE else View.GONE
+}
+
+fun searchField(style: Style, hint: String, onQuery: (String) -> Unit): android.widget.EditText =
+    android.widget.EditText(style.context).apply {
+        style.apply(this, Type.APP, style.colors.text)
+        this.hint = hint
+        setHintTextColor(style.colors.muted)
+        isSingleLine = true
+        imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+        background = style.card(style.colors.surface)
+        setPadding(style.inner, style.context.dp(14), style.inner, style.context.dp(14))
+        addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(s: android.text.Editable?) = onQuery(s?.toString().orEmpty().trim())
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+        })
+    }

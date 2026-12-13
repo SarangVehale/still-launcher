@@ -54,6 +54,17 @@ class ScreenTimeTest {
     }
 
     @Test
+    fun aStayThatWasNeverClosedDoesNotRunUntilTheScreenNextComesOn() {
+        // The battery dies five minutes in, and the phone is charged the next morning.
+        val result = days(
+            on(at(9, day = date.minusDays(1))), on(at(9, 5, date.minusDays(1)), screen = "two"),
+            Event(at(8), Kind.ON), on(at(8, 1), screen = "three"), off(at(8, 3), screen = "three"),
+        )
+        assertEquals(300, result.getValue(date.minusDays(1)).seconds)
+        assertEquals(120, result.getValue(date).seconds)
+    }
+
+    @Test
     fun aStayStillGoingCountsUpToNowAndIgnoredAppsDoNotCount() {
         val result = days(on(at(9)), on(at(9), "launcher"), now = at(9, 3), ignore = setOf("launcher"))
         assertEquals(180, result.getValue(date).seconds)

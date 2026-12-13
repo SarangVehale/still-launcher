@@ -332,7 +332,7 @@ class StatsTab(private val screen: HomeScreen) {
             }.apply {
                 addView(screen.text(if (off) "Screen time is off" else "See your screen time", Type.APP, strong = true))
                 addView(screen.text(
-                    if (off) "Switch it on in Settings, under Stats." else "Touch to give Still usage access.",
+                    if (off) "Switch it on in Settings, under Friction and stats." else "Touch to give Still usage access.",
                     Type.BODY, colors.muted,
                 ))
             }, screen.share(1f))
@@ -353,7 +353,8 @@ class StatsTab(private val screen: HomeScreen) {
             content.addView(views(), screen.fixed(40, top = 0))
             content.addView(spans(), screen.fixed(if (screen.compact) 40 else 48))
             content.addView(hero, screen.share(1f))
-            content.addView(used, screen.share(1f))
+            // As tall as its list; the chart takes the rest.
+            content.addView(used, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(HomeScreen.GAP) })
         }
     }
 
@@ -368,6 +369,7 @@ class StatsTab(private val screen: HomeScreen) {
     private fun mostUsed(days: Map<LocalDate, ScreenTime.Day>, period: Period): View {
         val top = ScreenTime.top(days, period, if (screen.compact || screen.wide) 3 else 5)
         return screen.tile(colors.surface).apply {
+            setPadding(0, activity.dp(14), 0, activity.dp(16))
             addView(screen.caption("Most used"))
             if (top.isEmpty()) addView(screen.text("Nothing recorded yet", Type.BODY, colors.muted), MATCH, WRAP)
             val longest = top.firstOrNull()?.second ?: 1

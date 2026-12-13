@@ -26,7 +26,8 @@ If Android says a setting is restricted: App info → ⋮ → **Allow restricted
 <img src="screenshots/home.png" width="260" alt="Home: clock, the week's events and the dock">
 
 The time, your calendar for the week with **Join** on meeting links, and a dock. Touch and hold
-an app for its menu; swipe down anywhere to search. Settings → **Dock apps** arranges the dock.
+an app for its menu; swipe down anywhere to search. Settings → Home screen → **Dock apps** arranges
+the dock, and **Widgets** adds mail, calendar, to-do or any other app's widget.
 
 Social and video apps (YouTube, Instagram and the like) are kept out of the phone's recent apps when
 opened from Still. Settings → **Kept out of recent apps** changes the list, as does **Keep out of
@@ -38,8 +39,8 @@ swipe it away once.
 These apps also wait before they open. The wait is 5 seconds the first time on a given day and
 grows by 5 seconds with each open, up to 45 seconds. Still can ask what you are opening the app for,
 and you type a few letters before **Open** unlocks. The answers appear in Stats. A daily limit
-(Settings → **Friction**) starts the wait at 30 seconds once you pass it. Each part can be switched
-off in Settings → **Friction**.
+(Settings → **Friction and stats**) starts the wait at 30 seconds once you pass it. Each part can be switched
+off in Settings → **Friction and stats**.
 
 <img src="screenshots/friction.png" width="260" alt="The wait before an app opens, with the box that asks what for">
 

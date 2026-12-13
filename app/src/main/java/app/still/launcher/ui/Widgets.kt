@@ -10,7 +10,9 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import android.os.Parcelable
+import android.os.Process
+import android.os.UserManager
+import android.util.SizeF
 import android.view.MotionEvent
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -18,6 +20,7 @@ import android.widget.FrameLayout
 /** Android widgets on the home tab. Each is stored as its id, with a "+" when it is the larger one. */
 class Widgets(private val activity: HomeActivity) {
     class Placed(val id: Int, val large: Boolean, val info: AppWidgetProviderInfo)
+    class App(val packageName: String, val label: String, val widgets: List<Pair<AppWidgetProviderInfo, String>>)
 
     private val manager = AppWidgetManager.getInstance(activity)
     private val host = AppWidgetHost(activity.applicationContext, HOST)
@@ -61,8 +64,14 @@ class Widgets(private val activity: HomeActivity) {
                     val height = ((bottom - top) / density).toInt()
                     if (width > 0 && height > 0 && told != width to height) {
                         told = width to height
-                        @Suppress("DEPRECATION")
-                        v.post { updateAppWidgetSize(Bundle(), width, height, width, height) }
+                        v.post {
+                            if (Build.VERSION.SDK_INT >= 31) {
+                                updateAppWidgetSize(Bundle(), listOf(SizeF(width.toFloat(), height.toFloat())))
+                            } else {
+                                @Suppress("DEPRECATION")
+                                updateAppWidgetSize(Bundle(), width, height, width, height)
+                            }
+                        }
                     }
                 }
             }
@@ -71,32 +80,66 @@ class Widgets(private val activity: HomeActivity) {
         return view
     }
 
-    fun add() {
+    /** Every home-screen widget the phone's apps offer, the everyday work apps first. */
+    fun choices(): List<App> {
+        val distracting = activity.apps.apps
+            .filter { activity.prefs.leftOutOfRecents(it.key) }.mapTo(mutableSetOf()) { it.packageName }
+        val users = activity.getSystemService(UserManager::class.java)
+        return users.userProfiles.flatMap { user ->
+            runCatching { manager.getInstalledProvidersForProfile(user) }.getOrDefault(emptyList())
+        }
+            .filter { it.widgetCategory and AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN != 0 }
+            // A widget would put an app you are slowing down straight back on the home screen.
+            .filter { it.provider.packageName !in distracting && it.provider.packageName != activity.packageName }
+            .groupBy { it.provider.packageName to it.profile }
+            .map { (key, providers) ->
+                val name = activity.packageManager.run {
+                    runCatching { getApplicationLabel(getApplicationInfo(key.first, 0)).toString() }
+                        .getOrDefault(key.first)
+                }
+                val label = if (key.second == Process.myUserHandle()) name else "$name (work)"
+                App(key.first, label, providers.map { it to it.loadLabel(activity.packageManager) })
+            }
+            .sortedWith(compareBy<App> { rank(it.packageName) }.thenBy { it.label.lowercase() })
+    }
+
+    private fun rank(packageName: String) = FIRST.indexOf(packageName).let { if (it < 0) FIRST.size else it }
+
+    /** Android asks once whether Still may show widgets; after that they are added directly. */
+    fun add(info: AppWidgetProviderInfo) {
         pending = host.allocateAppWidgetId()
-        val pick = Intent(AppWidgetManager.ACTION_APPWIDGET_PICK)
+        if (runCatching { manager.bindAppWidgetIdIfAllowed(pending, info.profile, info.provider, null) }.getOrDefault(false)) {
+            configure(pending)
+            return
+        }
+        val ask = Intent(AppWidgetManager.ACTION_APPWIDGET_BIND)
             .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, pending)
-            // Android's picker expects both lists, even when empty.
-            .putParcelableArrayListExtra(AppWidgetManager.EXTRA_CUSTOM_INFO, ArrayList<Parcelable>())
-            .putParcelableArrayListExtra(AppWidgetManager.EXTRA_CUSTOM_EXTRAS, ArrayList<Parcelable>())
+            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, info.provider)
+            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER_PROFILE, info.profile)
         @Suppress("DEPRECATION")
-        runCatching { activity.startActivityForResult(pick, PICK) }.onFailure {
+        runCatching { activity.startActivityForResult(ask, BIND) }.onFailure {
             host.deleteAppWidgetId(pending)
-            activity.toast("This phone has no widget picker")
+            activity.toast("This phone does not let launchers add widgets")
         }
     }
 
     fun result(request: Int, result: Int, data: Intent?) {
-        if (request != PICK && request != CONFIGURE) return
+        if (request != BIND && request != CONFIGURE) return
         val id = data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, pending) ?: pending
         if (id == AppWidgetManager.INVALID_APPWIDGET_ID) return
-        val info = manager.getAppWidgetInfo(id)
-        if (result != Activity.RESULT_OK || info == null) {
+        if (result != Activity.RESULT_OK || manager.getAppWidgetInfo(id) == null) {
             host.deleteAppWidgetId(id)
             return
         }
+        if (request == BIND) configure(id) else keep(id)
+    }
+
+    /** Opens the widget's own settings first, if it cannot do without them. */
+    private fun configure(id: Int) {
+        val info = manager.getAppWidgetInfo(id) ?: return
         val optional = Build.VERSION.SDK_INT >= 28 &&
             info.widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_CONFIGURATION_OPTIONAL != 0
-        if (request == PICK && info.configure != null && !optional) {
+        if (info.configure != null && !optional) {
             pending = id
             runCatching { host.startAppWidgetConfigureActivityForResult(activity, id, 0, CONFIGURE, null) }
                 .onFailure { keep(id) }
@@ -141,9 +184,19 @@ class Widgets(private val activity: HomeActivity) {
     companion object {
         const val MAX = 3
         private const val HOST = 1
-        private const val PICK = 41
+        private const val BIND = 43
         private const val CONFIGURE = 42
         private const val PENDING = "pending_widget"
+
+        /** Listed first: mail, calendars, tasks, notes and work chat. */
+        private val FIRST = listOf(
+            "com.google.android.gm", "com.microsoft.office.outlook", "ch.protonmail.android",
+            "com.yahoo.mobile.client.android.mail",
+            "com.google.android.calendar", "com.cron.calendar", "com.samsung.android.calendar",
+            "me.proton.android.calendar",
+            "com.todoist", "com.google.android.apps.tasks", "com.microsoft.todos", "com.ticktick.task", "com.anydo",
+            "com.google.android.keep", "notion.id", "com.Slack", "com.microsoft.teams",
+        )
     }
 }
 

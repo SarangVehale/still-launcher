@@ -308,7 +308,7 @@ def build_home(ver, size_kb):
         tile("3", "Apps that always open", "Phone, messages and camera always open. Music apps and banking apps stay open by default, and you can turn either off."),
         tile("4", "Friction", "Apps such as YouTube and Instagram open after a wait that increases with each open that day. Optionally, Still asks what you are opening the app for, and applies a longer wait once a daily limit is passed."),
         tile("5", "Recent apps", "Apps opened from Still can be kept out of Android's recent apps list, so returning to one means opening it again from Still."),
-        tile("6", "Calendar", "Home lists the next seven days of events from the calendars on the phone, with a Join button for meeting links. Access is read only."),
+        tile("6", "Calendar", "Home lists the next seven days of events from the calendars on the phone, with a Join button for meeting links. Access is read only. Widgets from mail, to-do and other apps sit alongside."),
         tile("7", "Statistics", "Stats show screen time and the most used apps by day, week, month or year, and your focus blocks, with those you finished or ended early."),
         tile("8", "Desk clock and grayscale", "On a charger, a sideways phone shows a full-screen countdown. On Android 15 and later, the screen can turn grey during a block."),
     ])

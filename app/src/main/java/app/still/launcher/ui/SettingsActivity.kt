@@ -8,8 +8,10 @@ import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.TextView
 import android.widget.Toast
 import app.still.launcher.BuildConfig
 import app.still.launcher.block.Blocks
@@ -31,21 +33,39 @@ import app.still.launcher.core.Typeface
 import java.io.ByteArrayOutputStream
 import java.util.Locale
 
-/** One scrolling list of text rows. */
+/** Rows of settings in sections, one section on screen at a time, with a search across all of them. */
 class SettingsActivity : BaseActivity() {
     private lateinit var column: LinearLayout
     private lateinit var scroll: ScrollView
     /** The tile that the next rows join, or null to start a new one. */
     private var group: LinearLayout? = null
+    /** The section being shown, or null for the list of them. */
+    private var page: String? = null
+    private var query = ""
+    private lateinit var title: TextView
+    private lateinit var field: EditText
+    private val sections = mutableListOf<String>()
 
     private val onAppsChanged: () -> Unit = { rebuild() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        column = style.column().apply { setPadding(style.edge, dp(24), style.edge, dp(48)) }
+        page = savedInstanceState?.getString(STATE_PAGE)
+        column = style.column()
+        // The header and search field stay put while the rows below them are rebuilt.
+        val outer = style.column().apply {
+            setPadding(style.edge, dp(24), style.edge, dp(48))
+            header()
+            field = searchField(style, "Search settings") {
+                query = it
+                filter()
+            }
+            addView(field, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(16) })
+            addView(column, MATCH, WRAP)
+        }
         scroll = ScrollView(this).apply {
             isVerticalScrollBarEnabled = false
-            addView(column, MATCH, WRAP)
+            addView(outer, MATCH, WRAP)
         }
         root.addView(scroll, MATCH, MATCH)
         // A change of theme or font recreates the screen; stay where the user was.
@@ -56,6 +76,7 @@ class SettingsActivity : BaseActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(STATE_SCROLL, scroll.scrollY)
+        outState.putString(STATE_PAGE, page)
     }
 
     override fun onStart() {
@@ -75,20 +96,33 @@ class SettingsActivity : BaseActivity() {
         super.onStop()
     }
 
-    override fun onBack() = finish()
+    override fun onBack() {
+        when {
+            query.isNotEmpty() -> field.setText("")
+            page != null -> open(null)
+            else -> finish()
+        }
+    }
+
+    private fun open(name: String?) {
+        page = name
+        filter()
+        scroll.scrollTo(0, 0)
+    }
 
     private fun rebuild() {
         column.removeAllViews()
         group = null
+        sections.clear()
         buildRoot()
+        buildIndex()
+        filter()
     }
 
     // --- Main page ---
 
     private fun buildRoot() {
         val session = prefs.session()
-        header("Settings") { finish() }
-
         section("Blocks")
         val locked = session != null
         // Loosening the exit rule during a block would defeat it.
@@ -126,7 +160,7 @@ class SettingsActivity : BaseActivity() {
         }
         parachuteRow(enabled = !locked)
         toggle("Desk clock on a charger", prefs.deskCharging) { prefs.deskCharging = it }
-        note("During a block on a charger, the screen turns with the phone, and sideways it stays on as a desk clock.")
+        note("During a block on a charger, sideways, the screen stays on as a clock.")
         if (Build.VERSION.SDK_INT >= 35) {
             toggle("Grayscale during blocks", prefs.grayBlocks) {
                 if (it && !still.blocks.canSilence) {
@@ -136,18 +170,30 @@ class SettingsActivity : BaseActivity() {
                     still.blocks.sync()
                 }
             }
-            note("Turns the whole screen grey while a block runs, and back to colour in a break. Uses Do Not Disturb access.")
+            note("Grey while a block runs. Uses Do Not Disturb access.")
         }
         toggle("Allowed apps tab", prefs.allowedShown) { prefs.allowedShown = it }
         toggle("Routines tab", prefs.routinesShown, enabled = !locked) {
             prefs.routinesShown = it
             still.blocks.changed()
         }
-        note(
-            "Allowed apps are what still opens during a block; with the tab off, touch and hold any app to allow it. " +
-                "Routines are blocks that start by themselves at set times; with the tab off, none start.",
-        )
+        note("With a tab off, touch and hold an app to allow it, and routines do not start.")
         note(DISCLAIMER)
+
+        section("Friction and stats")
+        toggle("Screen time in Stats", prefs.screenTime) {
+            prefs.screenTime = it
+            if (!it) still.screenTime.clear() else if (!Blocks.usageAllowed(this)) Access.USAGE.request(this)
+        }
+        note("Kept on this phone. Android holds only about a week, so longer views fill in over time.")
+        toggle("Slow down distracting apps", prefs.frictionOnDistracting) { prefs.frictionOnDistracting = it }
+        toggle("Longer wait with each open", prefs.risingPause) { prefs.risingPause = it }
+        toggle("Ask what for", prefs.askWhy) { prefs.askWhy = it }
+        choice("Daily limit", prefs.dailyLimit, Friction.LIMIT_CHOICES, { if (it == 0) "Off" else "$it min" }) {
+            prefs.dailyLimit = it
+            if (it > 0 && !Blocks.usageAllowed(this)) Access.USAGE.request(this)
+        }
+        note("For apps kept out of recent apps or set to pause. A daily limit needs usage access.")
 
         section("Look")
         choice("Theme", prefs.theme, Theme.entries, {
@@ -201,13 +247,14 @@ class SettingsActivity : BaseActivity() {
         }
 
         section("Home screen")
+        row("Widgets", "Add or remove") {
+            startActivity(Intent(this, HomeActivity::class.java).putExtra(HomeActivity.EXTRA_WIDGETS, true))
+        }
+        toggle("Calendar card", prefs.agendaShown) { prefs.agendaShown = it }
         row("Dock apps", "${dockApps().size}") { showDock() }
         toggle("Plain dock icons", prefs.plainIcons) { prefs.plainIcons = it }
         row("Kept out of recent apps", "${personalApps().count { prefs.leftOutOfRecents(it.key) }}") { showOffRecents() }
-        note(
-            "Opened from Still, these leave no card behind in recent apps. A card that is already there, or " +
-                "one from a link or a notification, stays until you swipe it away once.",
-        )
+        note("A card already in recent apps stays until you swipe it away once.")
         choice("Figures", prefs.clockStyle, ClockStyle.entries, {
             if (it == ClockStyle.TYPE) "Typeface" else name(it)
         }) { prefs.clockStyle = it }
@@ -219,7 +266,7 @@ class SettingsActivity : BaseActivity() {
             showStatusBar(!it)
         }
 
-        section("Search")
+        section("Search and gestures")
         toggle("Recently used apps", prefs.recentsEnabled) {
             prefs.recentsEnabled = it
             if (!it) prefs.recents = emptyList()
@@ -233,46 +280,14 @@ class SettingsActivity : BaseActivity() {
         }) { prefs.matchMode = it }
         toggle("Open keyboard automatically", prefs.autoKeyboard) { prefs.autoKeyboard = it }
         toggle("Open a single match at once", prefs.autoOpenSingle) { prefs.autoOpenSingle = it }
-        note("All apps is always listed A to Z. The keyboard's Go key opens the marked result.")
-
         row("Hidden apps", "${prefs.hidden.size}", enabled = prefs.hidden.isNotEmpty()) { showHidden() }
 
-        section("Stats")
-        toggle("Screen time in Stats", prefs.screenTime) {
-            prefs.screenTime = it
-            if (!it) still.screenTime.clear() else if (!Blocks.usageAllowed(this)) Access.USAGE.request(this)
-        }
-        note(
-            "Time in each app, read from Android's own usage records with usage access. Android keeps " +
-                "them for about a week, so Still adds up each day on this phone and longer views fill in " +
-                "from now on. Switching this off deletes that record.",
-        )
-
-        section("Friction")
-        toggle("Slow down distracting apps", prefs.frictionOnDistracting) { prefs.frictionOnDistracting = it }
-        toggle("Longer wait with each open", prefs.risingPause) { prefs.risingPause = it }
-        toggle("Ask what for", prefs.askWhy) { prefs.askWhy = it }
-        choice("Daily limit", prefs.dailyLimit, Friction.LIMIT_CHOICES, { if (it == 0) "Off" else "$it min" }) {
-            prefs.dailyLimit = it
-            if (it > 0 && !Blocks.usageAllowed(this)) Access.USAGE.request(this)
-        }
-        note(
-            "Applies to the apps kept out of recent apps, and any you set to pause before opening, when " +
-                "opened from Still. Past the daily limit the wait starts at 30 seconds. The limit needs " +
-                "usage access, which then reads those apps' time in front, only when you open one. Your " +
-                "answers stay on this phone, in Stats.",
-        )
-
-        section("Gestures")
         row("Swipe down", "Search", enabled = false)
         row("Touch and hold", "Menu", enabled = false)
         gesture("Double tap", prefs.doubleTap) { prefs.doubleTap = it }
         gesture("Swipe up", prefs.swipeUp) { prefs.swipeUp = it }
         gesture("Swipe left", prefs.swipeLeft) { prefs.swipeLeft = it }
         gesture("Swipe right", prefs.swipeRight) { prefs.swipeRight = it }
-        note(
-            "Swipe down and touch-and-hold are fixed so that search and settings can never be lost.",
-        )
 
         section("System")
         val isDefault = DefaultHome.isDefault(this)
@@ -308,23 +323,86 @@ class SettingsActivity : BaseActivity() {
 
     private fun name(value: Enum<*>) = value.name.lowercase().replaceFirstChar { it.uppercase() }
 
-    private fun header(title: String, onBack: () -> Unit) {
+    private fun LinearLayout.header() {
         // The same round back button as the tower's.
-        column.addView(IconView(this, Icon.BACK, style.colors.text).apply {
+        addView(IconView(context, Icon.BACK, style.colors.text).apply {
             background = style.pressable(style.colors.surface, dp(22).toFloat())
             isFocusable = true
             contentDescription = "Back"
             setOnClickListener { onBack() }
         }, dp(44), dp(44))
-        column.addView(style.text(title, Type.TITLE).apply {
+        title = style.text("Settings", Type.TITLE).apply {
             typeface = style.strong
             setPadding(style.inner, dp(20), style.inner, 0)
+        }
+        addView(title)
+    }
+
+    /** What the filter needs to know about each view in the list. */
+    private class Mark(val section: String?, val words: String = "")
+
+    private fun section(name: String) {
+        group = null
+        sections.add(name)
+        column.addView(style.label(name).apply {
+            setPadding(style.inner, dp(28), style.inner, dp(10))
+            tag = Mark(name)
         })
     }
 
-    private fun section(title: String) {
+    /** The first page: the sections, to be opened one at a time. */
+    private fun buildIndex() {
         group = null
-        column.addView(style.label(title).apply { setPadding(style.inner, dp(28), style.inner, dp(10)) })
+        val tile = style.column().apply {
+            style.tile(this, vertical = 6)
+            tag = INDEX
+        }
+        for (name in sections) {
+            tile.addView(style.button(name, Type.APP, style.colors.text) { open(name) }, MATCH, WRAP)
+        }
+        column.addView(tile, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(16) })
+    }
+
+    /**
+     * Shows the section that is open, or the list of sections, or, while searching, every row
+     * whose name, value or section has the words.
+     */
+    private fun filter() {
+        val searching = query.isNotEmpty()
+        title.text = page.takeUnless { searching } ?: "Settings"
+        var section = ""
+        var heading: View? = null
+        for (i in 0 until column.childCount) {
+            val view = column.getChildAt(i)
+            val mark = view.tag as? Mark
+            when {
+                view.tag == INDEX -> view.isVisible(!searching && page == null)
+                mark?.section != null -> {
+                    section = mark.section
+                    heading = view
+                    view.isVisible(false)
+                }
+                view is LinearLayout -> {
+                    var any = false
+                    for (j in 0 until view.childCount) {
+                        val row = view.getChildAt(j)
+                        val show = if (searching) {
+                            (row.tag as? Mark)?.words.orEmpty().contains(query, ignoreCase = true) ||
+                                section.contains(query, ignoreCase = true)
+                        } else {
+                            section == page
+                        }
+                        row.isVisible(show)
+                        any = any || show
+                    }
+                    view.isVisible(any)
+                    // Only search results need telling which section they are from.
+                    if (any && searching) heading?.isVisible(true)
+                }
+                // Notes.
+                else -> view.isVisible(!searching && section == page)
+            }
+        }
     }
 
     private fun newGroup() = style.column().also {
@@ -349,7 +427,8 @@ class SettingsActivity : BaseActivity() {
             options.add(Sheet.Option("Add an app", small = true) {
                 val phone = apps.always.firstOrNull()?.key
                 val others = apps.apps.filter { app -> app.key != phone && chosen.none { it.key == app.key } }
-                sheet.show("Add to the dock", others.map { app -> Sheet.Option(app.label) { saveDock(chosen + app) } })
+                val adds = others.map { app -> Sheet.Option(app.label) { saveDock(chosen + app) } }
+                sheet.show("Add to the dock", adds, searchable = true)
             })
         }
         val full = "The dock is full: remove one to add another.".takeIf { chosen.size >= Prefs.DOCK }
@@ -379,6 +458,10 @@ class SettingsActivity : BaseActivity() {
             close = "Done",
         ) { column ->
             val list = style.column().also { style.tile(it, vertical = 8) }
+            val buttons = ArrayList<Pair<View, String>>()
+            column.addView(sheet.searchField("Search apps") { typed ->
+                for ((button, name) in buttons) button.isVisible(name.contains(typed, ignoreCase = true))
+            }, MATCH, WRAP)
             for (app in sorted) {
                 val button = style.button(app.label, Type.APP, style.colors.text) {}
                 fun show() {
@@ -392,6 +475,7 @@ class SettingsActivity : BaseActivity() {
                     rebuild()
                 }
                 show()
+                buttons.add(button to app.label)
                 list.addView(button, MATCH, WRAP)
             }
             column.addView(list, MATCH, WRAP)
@@ -437,6 +521,7 @@ class SettingsActivity : BaseActivity() {
             addView(name, LinearLayout.LayoutParams(0, WRAP, 1f).apply { marginEnd = dp(16) })
             addView(detail, WRAP, WRAP)
             contentDescription = if (value.isEmpty()) title else "$title, $value"
+            tag = Mark(null, "$title $value")
         }
         if (enabled) {
             line.isFocusable = true
@@ -499,12 +584,13 @@ class SettingsActivity : BaseActivity() {
 
     private fun showHidden() {
         val hidden = AppKey.resolveAll(prefs.hidden, apps.apps)
-        sheet.show("Tap to show again", hidden.map { app ->
+        val options = hidden.map { app ->
             Sheet.Option(app.label) {
                 prefs.hidden = prefs.hidden - app.key
                 rebuild()
             }
-        })
+        }
+        sheet.show("Tap to show again", options, searchable = true)
     }
 
     private fun gesture(title: String, current: String, onChange: (String) -> Unit) {
@@ -538,7 +624,8 @@ class SettingsActivity : BaseActivity() {
     }
 
     private fun chooseApp(title: String, onChosen: (AppEntry) -> Unit) {
-        sheet.show("$title opens", apps.apps.map { app -> Sheet.Option(app.label) { onChosen(app) } })
+        val options = apps.apps.map { app -> Sheet.Option(app.label) { onChosen(app) } }
+        sheet.show("$title opens", options, searchable = true)
     }
 
     // --- System ---
@@ -621,13 +708,12 @@ class SettingsActivity : BaseActivity() {
 
     companion object {
         private const val STATE_SCROLL = "scroll"
+        private const val STATE_PAGE = "page"
+        private const val INDEX = "index"
         private const val REQUEST_BACKUP = 1
         private const val REQUEST_RESTORE = 2
         private const val MAX_BACKUP_BYTES = 256 * 1024
-        private const val DISCLAIMER = "With the phone lock allowed, a block returns you to Still when you " +
-            "open anything not allowed; Still has to be your home app for that. Calls, alarms and keyboards " +
-            "always work. Notifications from other " +
-            "apps are put away until the block ends. It does not use accessibility, which some payment " +
-            "apps refuse to run beside."
+        private const val DISCLAIMER = "With the phone lock, a block returns you to Still from anything not " +
+            "allowed. Calls, alarms and keyboards always work."
     }
 }

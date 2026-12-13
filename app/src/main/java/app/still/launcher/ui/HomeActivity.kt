@@ -195,8 +195,37 @@ class HomeActivity : BaseActivity() {
                 if (index > 0) options.add(Sheet.Option("Move up: $name") { widgets.moveUp(widget.id) })
             }
         }
-        if (placed.size < Widgets.MAX) options.add(Sheet.Option("Add a widget") { widgets.add() })
-        sheet.show("Widgets", options)
+        if (placed.size < Widgets.MAX) options.add(Sheet.Option("Add a widget") { chooseWidget() })
+        sheet.show(
+            "Widgets",
+            options,
+            "Up to ${Widgets.MAX}. With more than one, the calendar card can be switched off in Settings."
+                .takeIf { placed.isNotEmpty() },
+        )
+    }
+
+    /** Still's own widget list: by app, with a search field. */
+    private fun chooseWidget() {
+        val choices = widgets.choices()
+        sheet.custom("Add a widget", "Apps kept out of recent apps are left out.") { column ->
+            val groups = choices.map { app ->
+                val group = style.column()
+                group.addView(style.label(app.label).apply { setPadding(style.inner, dp(14), style.inner, dp(6)) })
+                val tile = style.column().also { style.tile(it, vertical = 8) }
+                for ((info, name) in app.widgets) {
+                    tile.addView(style.button(name, Type.APP, style.colors.text) {
+                        sheet.dismiss()
+                        widgets.add(info)
+                    }, MATCH, WRAP)
+                }
+                group.addView(tile, MATCH, WRAP)
+                group to (app.label + " " + app.widgets.joinToString(" ") { it.second })
+            }
+            column.addView(sheet.searchField("Search widgets") { query ->
+                for ((group, words) in groups) group.isVisible(words.contains(query, ignoreCase = true))
+            }, MATCH, WRAP)
+            for ((group, _) in groups) column.addView(group, MATCH, WRAP)
+        }
     }
 
     override fun onResume() {
@@ -248,6 +277,7 @@ class HomeActivity : BaseActivity() {
         closeSearch(animate = resumed)
         closeTower()
         screen.show(Tab.HOME)
+        if (intent.getBooleanExtra(EXTRA_WIDGETS, false)) editWidgets()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -846,7 +876,9 @@ class HomeActivity : BaseActivity() {
 
     fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
 
-    private companion object {
+    companion object {
+        const val EXTRA_WIDGETS = "widgets"
+
         const val SIX_HOURS = 6 * 60 * 60 * 1000L
         const val STATE_TAB = "tab"
         const val TRANSITION_MS = 140L

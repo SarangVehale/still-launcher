@@ -72,6 +72,7 @@ class ScreenTimeStore(private val context: Context) {
                 UsageEvents.Event.ACTIVITY_RESUMED -> ScreenTime.Kind.RESUME
                 UsageEvents.Event.ACTIVITY_PAUSED, STOPPED -> ScreenTime.Kind.PAUSE
                 UsageEvents.Event.SCREEN_NON_INTERACTIVE, SHUTDOWN -> ScreenTime.Kind.OFF
+                UsageEvents.Event.SCREEN_INTERACTIVE, STARTUP -> ScreenTime.Kind.ON
                 else -> continue
             }
             seen += ScreenTime.Event(event.timeStamp, kind, event.packageName.orEmpty(), event.className.orEmpty())
@@ -95,8 +96,9 @@ class ScreenTimeStore(private val context: Context) {
         const val MINUTE = 60_000L
         const val LOOK_BACK = 10L
 
-        // ACTIVITY_STOPPED and DEVICE_SHUTDOWN, named only from Android 10.
+        // ACTIVITY_STOPPED, DEVICE_SHUTDOWN and DEVICE_STARTUP, named only from Android 10.
         const val STOPPED = 23
         const val SHUTDOWN = 26
+        const val STARTUP = 27
     }
 }
