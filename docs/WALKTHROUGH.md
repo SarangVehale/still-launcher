@@ -28,7 +28,7 @@ If Android says a setting is restricted: App info → ⋮ → **Allow restricted
 The time, your calendar for the week with **Join** on meeting links, and a dock. Touch and hold
 an app for its menu; swipe down anywhere to search. Settings → Home screen → **Dock apps** arranges
 the dock, and **Calendar or widget** puts a mail, calendar, to-do or other work app's widget where the calendar
-is. Double tap anywhere on Home to lock the screen.
+is.
 
 Social and video apps (YouTube, Instagram and the like) are kept out of the phone's recent apps when
 opened from Still. Settings → **Kept out of recent apps** changes the list, as does **Keep out of

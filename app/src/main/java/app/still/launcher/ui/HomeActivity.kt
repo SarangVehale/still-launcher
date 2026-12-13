@@ -1,7 +1,6 @@
 package app.still.launcher.ui
 
 import app.still.launcher.block.Blocks
-import app.still.launcher.block.ScreenLock
 import android.view.WindowManager
 import android.content.pm.ActivityInfo
 import android.annotation.SuppressLint
@@ -258,7 +257,7 @@ class HomeActivity : BaseActivity() {
     override fun onStop() {
         // Come back to a clean home screen, and keep no search views while hidden.
         sheet.dismiss()
-        closeSearch(animate = false)
+        closeSearch()
         closeTower()
         // "Block complete" has been on screen once; do not show it again.
         prefs.completedNotice = false
@@ -272,7 +271,7 @@ class HomeActivity : BaseActivity() {
         super.onNewIntent(intent)
         // The home button or gesture while already here returns to the session tab.
         sheet.dismiss()
-        closeSearch(animate = resumed)
+        closeSearch()
         closeTower()
         screen.show(Tab.HOME)
         if (intent.getBooleanExtra(EXTRA_WIDGETS, false)) editWidgets()
@@ -290,7 +289,7 @@ class HomeActivity : BaseActivity() {
         // Home never finishes.
         val open = search
         when {
-            open != null -> if (!open.back()) closeSearch(animate = true)
+            open != null -> if (!open.back()) closeSearch()
             tower != null -> closeTower()
             else -> screen.show(Tab.HOME)
         }
@@ -349,7 +348,7 @@ class HomeActivity : BaseActivity() {
             val now = System.currentTimeMillis()
             if (stateOf(now) != state) {
                 sheet.dismiss()
-                if (state == "idle") closeSearch(animate = false)
+                if (state == "idle") closeSearch()
                 render()
                 search?.refresh()
             }
@@ -417,28 +416,17 @@ class HomeActivity : BaseActivity() {
         search = view
         root.addView(view, root.indexOfChild(rail), FrameLayout.LayoutParams(MATCH, MATCH))
         syncRail()
-        view.alpha = 0f
-        view.translationY = dp(24).toFloat()
-        view.animate().alpha(1f).translationY(0f).setDuration(TRANSITION_MS)
-            .withEndAction { if (search === view) screen.view.visibility = View.INVISIBLE }
-            .start()
+        screen.view.visibility = View.INVISIBLE
         view.onOpened()
     }
 
-    fun closeSearch(animate: Boolean) {
+    fun closeSearch() {
         val view = search ?: return
         search = null
         view.onClosing()
         screen.view.visibility = View.VISIBLE
         syncRail()
-        if (animate) {
-            view.animate().alpha(0f).translationY(dp(24).toFloat()).setDuration(TRANSITION_MS)
-                .withEndAction { root.removeView(view) }
-                .start()
-        } else {
-            view.animate().cancel()
-            root.removeView(view)
-        }
+        root.removeView(view)
     }
 
     fun openTower() {
@@ -586,7 +574,7 @@ class HomeActivity : BaseActivity() {
             apps.always.any { it.key == app.key } -> toast("${app.label} is always allowed")
             else -> {
                 prefs.allowed = keys + app.key
-                closeSearch(animate = true)
+                closeSearch()
                 render()
             }
         }
@@ -609,7 +597,7 @@ class HomeActivity : BaseActivity() {
             toast("${app.label} is already in the dock")
         } else {
             prefs.favorites = (keys + app.key).take(Prefs.DOCK)
-            closeSearch(animate = true)
+            closeSearch()
             render()
         }
     }
@@ -774,12 +762,6 @@ class HomeActivity : BaseActivity() {
 
     fun onDoubleTap() = perform(prefs.doubleTap)
 
-    /** Whether a single tap should wait to see if a second follows. */
-    val doubleTapUsed get() = prefs.doubleTap != GestureAction.NONE
-
-    private fun lockScreen() {
-        if (ScreenLock.allowed(this)) ScreenLock.lock(this) else Access.SCREEN_LOCK.request(this)
-    }
 
     /** Android offers launchers no public way to pull down notifications. */
     @SuppressLint("WrongConstant", "PrivateApi")
@@ -792,7 +774,6 @@ class HomeActivity : BaseActivity() {
 
     private fun perform(action: String) {
         when (action) {
-            GestureAction.LOCK -> lockScreen()
             GestureAction.SEARCH -> openSearch()
             GestureAction.ALL_APPS -> openSearch(allApps = true)
             GestureAction.NOTIFICATIONS -> openNotifications()
@@ -887,7 +868,6 @@ class HomeActivity : BaseActivity() {
 
         const val SIX_HOURS = 6 * 60 * 60 * 1000L
         const val STATE_TAB = "tab"
-        const val TRANSITION_MS = 140L
         const val MENU_SHORTCUTS = 4
 
         // Clear of search's bottom bar; below the status area.

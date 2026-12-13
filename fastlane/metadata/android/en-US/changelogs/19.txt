@@ -1,0 +1,3 @@
+Two columns on unfolded foldables and tablets.
+Search and menus open at once.
+Double tap to lock removed; 2.4.0 still has it.

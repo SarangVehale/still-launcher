@@ -93,17 +93,6 @@
             android:name=".ui.SetupActivity"
             android:exported="false" />
 
-        <!-- Optional. Lets a double tap turn the screen off; it can do nothing else. -->
-        <receiver
-            android:name=".block.ScreenLockAdmin"
-            android:exported="true"
-            android:permission="android.permission.BIND_DEVICE_ADMIN">
-            <meta-data android:name="android.app.device_admin" android:resource="@xml/device_admin" />
-            <intent-filter>
-                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
-            </intent-filter>
-        </receiver>
-
         <!-- The phone lock. Runs only during a block. -->
         <service
             android:name=".block.LockService"

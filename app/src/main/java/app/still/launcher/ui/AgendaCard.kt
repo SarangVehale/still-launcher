@@ -56,7 +56,6 @@ class AgendaCard(private val screen: HomeScreen) {
             overScrollMode = View.OVER_SCROLL_NEVER
             addView(list, MATCH, WRAP)
         }
-        screen.watchDoubleTap(scroll)
         // A swipe scrolls the list while it can, and is a gesture when it cannot.
         screen.view.scrollable = scroll
 
@@ -78,7 +77,6 @@ class AgendaCard(private val screen: HomeScreen) {
     }
 
     private fun invitation() = screen.tile(colors.surface) { activity.allowCalendar() }.apply {
-        screen.orLock(this)
         addView(screen.text("Show your calendar", Type.BODY, strong = true))
         addView(screen.text("Every account synced to this phone. Nothing leaves it.", Type.LABEL, colors.muted).apply {
             setPadding(style.inner, activity.dp(6), style.inner, 0)
@@ -100,7 +98,6 @@ class AgendaCard(private val screen: HomeScreen) {
         isFocusable = true
         setPadding(0, activity.dp(7), 0, activity.dp(7))
         setOnClickListener { activity.openEvent(event) }
-        screen.orLock(this)
 
         // The next thing with a time is the one picked out.
         addView(View(activity).apply {

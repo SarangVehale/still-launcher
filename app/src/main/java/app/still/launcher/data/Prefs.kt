@@ -70,7 +70,7 @@ class Prefs(context: Context) {
     var swipeUp by Action("gesture_swipe_up", GestureAction.ALL_APPS)
     var swipeLeft by Action("gesture_swipe_left")
     var swipeRight by Action("gesture_swipe_right")
-    var doubleTap by Action("gesture_double_tap", GestureAction.LOCK)
+    var doubleTap by Action("gesture_double_tap")
 
     // Home and the app list
     var favorites by Keys("favorites")
@@ -499,7 +499,7 @@ class Prefs(context: Context) {
     private inner class Action(val name: String, val default: String = GestureAction.NONE) :
         ReadWriteProperty<Any, String> {
         override fun getValue(thisRef: Any, property: KProperty<*>) =
-            store.getString(name, default)!!
+            store.getString(name, default)!!.let { if (it == GestureAction.LOCK) GestureAction.NONE else it }
 
         override fun setValue(thisRef: Any, property: KProperty<*>, value: String) =
             store.edit().putString(name, value).apply()

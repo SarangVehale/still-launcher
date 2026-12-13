@@ -10,7 +10,6 @@ import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
-import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
@@ -62,8 +61,14 @@ class HomeScreen(val activity: HomeActivity) {
     /** Short screens get smaller fixed rows so that the tiles keep their shape. */
     val compact get() = activity.resources.configuration.screenHeightDp < 700
 
+    /** Too short upright for a second line in the small tiles. */
+    val tiny get() = !sideways && activity.resources.configuration.screenHeightDp < 600
+
     /** The phone is on its side. */
-    val wide get() = activity.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val sideways get() = activity.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    /** Room for two columns: a phone on its side, or a screen as wide as an unfolded one or a tablet. */
+    val wide get() = sideways || activity.resources.configuration.screenWidthDp >= WIDE_DP
 
     /**
      * Two columns side by side when the phone is on its side, and [content] twice when it is
@@ -120,7 +125,7 @@ class HomeScreen(val activity: HomeActivity) {
         val session = prefs.session(now)
         // Sideways, a block is a desk clock. A break is one too on a charger; otherwise
         // it gives the tabs back.
-        desk = wide && session != null && (!session.isBreak(now) || activity.plugged)
+        desk = sideways && session != null && (!session.isBreak(now) || activity.plugged)
         val content = when {
             session != null && desk -> deskScreen(session, now)
             session != null && !session.isBreak(now) -> locked(session)
@@ -312,9 +317,11 @@ class HomeScreen(val activity: HomeActivity) {
 
     /** The time, your calendar and any widgets, and your apps in a dock under the thumb. */
     private fun homeTab(content: LinearLayout) {
-        val (left, right) = columns(content, 0.85f, 1.15f)
+        // Unfolded and upright, the columns sit above a dock that needs the whole width.
+        val unfolded = wide && !sideways
+        val body = if (unfolded) row().also { content.addView(it, share(1f, top = 0)) } else content
+        val (left, right) = columns(body, 0.85f, 1.15f)
         val hero = tile(colors.surface) { activity.openClock() }
-        orLock(hero)
         val time = figures(tall = 76)
         clock = time
         hero.addView(time, share(1f, top = 12).apply {
@@ -330,14 +337,14 @@ class HomeScreen(val activity: HomeActivity) {
         val panel = if (widget == null) {
             agenda.build()
         } else {
-            WidgetFrame(activity, { activity.doubleTapUsed }, activity::onDoubleTap).apply {
+            WidgetFrame(activity).apply {
                 background = style.card(colors.surface)
                 clipToOutline = true
                 addView(activity.widgets.view(widget), MATCH, MATCH)
             }
         }
         right.addView(panel, share(2f, top = gap(right)))
-        left.addView(dock(locked = false, home = true), fixed(if (compact) 48 else 60))
+        (if (unfolded) content else left).addView(dock(locked = false, home = true), fixed(if (compact) 48 else 60))
     }
 
     private val agenda = AgendaCard(this)
@@ -377,7 +384,7 @@ class HomeScreen(val activity: HomeActivity) {
         val (left, right) = columns(content, 0.9f, 1.1f)
         endsLabel = caption("")
         hero.addView(endsLabel, LinearLayout.LayoutParams(WRAP, WRAP).apply { bottomMargin = activity.dp(14) })
-        left.addView(hero, share(if (wide) 1f else 0.36f, top = 0))
+        left.addView(hero, share(if (wide) 1f else if (tiny) 0.26f else 0.36f, top = 0))
 
         val choose = row()
         choose.addView(chooser(), across(1f, choose))
@@ -455,7 +462,6 @@ class HomeScreen(val activity: HomeActivity) {
                 if (home) {
                     isFocusable = true
                     setOnClickListener { activity.openCalendar() }
-                    if (home) orLock(this)
                 }
             })
         }
@@ -509,7 +515,9 @@ class HomeScreen(val activity: HomeActivity) {
                     setPadding(activity.dp(8), 0, 0, 0)
                 })
             })
-            addView(text("Pomodoro", Type.BODY, ink, strong = true).apply { setPadding(0, activity.dp(6), 0, 0) })
+            if (!tiny) {
+                addView(text("Pomodoro", Type.BODY, ink, strong = true).apply { setPadding(0, activity.dp(6), 0, 0) })
+            }
             if (!compact) {
                 addView(text("${prefs.pomodoroCycles} rounds  ·  ${prefs.pomodoroRest} min breaks", Type.LABEL, ink).apply {
                     alpha = 0.7f
@@ -521,17 +529,20 @@ class HomeScreen(val activity: HomeActivity) {
             val tile = tile(if (selected) colors.text else colors.surface, action).apply {
                 val ink = if (selected) colors.surface else colors.text
                 addView(text(figure, if (compact) Type.APP else Type.TITLE, ink, strong = true))
-                addView(text(unit, Type.LABEL, ink).apply { setPadding(0, activity.dp(if (compact) 1 else 4), 0, 0) })
+                // On a tiny screen the figure stands alone; the description still says its unit.
+                if (!tiny) {
+                    addView(text(unit, Type.LABEL, ink).apply { setPadding(0, activity.dp(if (compact) 1 else 4), 0, 0) })
+                }
                 isSelected = selected
                 contentDescription = "$figure $unit"
             }
             row.addView(tile, across(1f, row))
         }
         val first = row()
-        preset(first, "15", "Minutes", chosen == 15) { setMinutes(15) }
-        preset(first, "45", "Minutes", chosen == 45) { setMinutes(45) }
+        preset(first, if (tiny) "15 m" else "15", "Minutes", chosen == 15) { setMinutes(15) }
+        preset(first, if (tiny) "45 m" else "45", "Minutes", chosen == 45) { setMinutes(45) }
         val second = row()
-        preset(second, "3", "Hours", chosen == 180) { setMinutes(180) }
+        preset(second, if (tiny) "3 h" else "3", "Hours", chosen == 180) { setMinutes(180) }
         preset(second, time(prefs.customEnd), "End at", !pomodoro && prefs.until) { activity.chooseEndTime() }
         return column().apply {
             addView(tomato, share(1.5f, top = 0))
@@ -828,57 +839,6 @@ class HomeScreen(val activity: HomeActivity) {
         }
     }
 
-    /**
-     * Lets a double tap on [view] do what it does on empty space: its own tap then waits to see
-     * whether a second follows. With double tap off, taps act at once.
-     */
-    @SuppressLint("ClickableViewAccessibility")
-    fun orLock(view: View) {
-        if (!activity.doubleTapUsed) return
-        val detector = GestureDetector(activity, object : GestureDetector.SimpleOnGestureListener() {
-            override fun onDown(e: MotionEvent) = true
-            override fun onShowPress(e: MotionEvent) {
-                view.isPressed = true
-            }
-
-            override fun onSingleTapUp(e: MotionEvent): Boolean {
-                view.isPressed = true
-                view.postDelayed({ view.isPressed = false }, ViewConfiguration.getPressedStateDuration().toLong())
-                return true
-            }
-
-            override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
-                view.performClick()
-                return true
-            }
-
-            override fun onDoubleTap(e: MotionEvent): Boolean {
-                view.isPressed = false
-                activity.onDoubleTap()
-                return true
-            }
-        })
-        view.setOnTouchListener { _, event ->
-            if (event.actionMasked == MotionEvent.ACTION_CANCEL) view.isPressed = false
-            detector.onTouchEvent(event)
-        }
-    }
-
-    /** For a list that takes its own touches: watches for a double tap and leaves scrolling to it. */
-    @SuppressLint("ClickableViewAccessibility")
-    fun watchDoubleTap(view: View) {
-        val detector = GestureDetector(activity, object : GestureDetector.SimpleOnGestureListener() {
-            override fun onDoubleTap(e: MotionEvent): Boolean {
-                activity.onDoubleTap()
-                return true
-            }
-        })
-        view.setOnTouchListener { _, event ->
-            detector.onTouchEvent(event)
-            false
-        }
-    }
-
     /** Touch and hold on empty space opens the menu; a double tap does the chosen action. */
     @SuppressLint("ClickableViewAccessibility")
     private fun holdForMenu(target: View) {
@@ -911,6 +871,7 @@ class HomeScreen(val activity: HomeActivity) {
 
     companion object {
         const val GAP = 6
+        private const val WIDE_DP = 600
         private const val EXTEND_MINUTES = 15
         private const val MAX_EXTENSIONS = 4
         private const val PROGRESS = 24

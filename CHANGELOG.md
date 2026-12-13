@@ -9,6 +9,20 @@ the time.
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-13
+
+### Added
+- A two-column layout on wide screens: unfolded foldables and tablets.
+- Very small screens (under 600 dp tall): the Focus tiles show figures only, and Stats scrolls.
+
+### Changed
+- Search and menus open and close at once, without fading or sliding.
+
+### Removed
+- Double tap to lock the screen, and with it the wait before taps on the clock, date, events and widgets.
+  Anyone who wants it can install 2.4.0 from the Releases page instead; turn its device admin off before
+  moving to a later version.
+
 ## [2.4.0] - 2026-12-13
 
 ### Added
