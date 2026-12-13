@@ -7,7 +7,6 @@ import android.text.style.RelativeSizeSpan
 import android.text.Spanned
 import android.text.SpannableString
 import android.annotation.SuppressLint
-import android.content.res.Configuration
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
@@ -33,7 +32,16 @@ class AllowedTab(private val screen: HomeScreen) {
     private val style = screen.style
     private val prefs get() = screen.prefs
 
-    fun build(content: LinearLayout, editable: Boolean) {
+    fun build(into: LinearLayout, editable: Boolean) {
+        // A cover screen has no height to share out: the whole tab scrolls, not just the apps.
+        val content = if (!screen.cover) into else screen.column().also { page ->
+            val scroll = ScrollView(activity).apply {
+                isVerticalScrollBarEnabled = false
+                addView(page, MATCH, WRAP)
+            }
+            screen.view.scrollable = scroll
+            into.addView(scroll, MATCH, MATCH)
+        }
         // Upright but wide, the two columns are equal: the list of essentials needs its room.
         val (left, right) = screen.columns(content, if (screen.sideways) 1.5f else 1f, 1f)
         val chosen = AppKey.resolveAll(prefs.allowed, activity.apps.apps)
@@ -49,15 +57,18 @@ class AllowedTab(private val screen: HomeScreen) {
             }
             grid.addView(row, screen.fixed(if (screen.compact) 76 else 96, top = if (line == 0) 0 else GAP))
         }
-        val scroll = ScrollView(activity).apply {
-            isVerticalScrollBarEnabled = false
-            addView(grid, MATCH, WRAP)
-        }
-        screen.view.scrollable = scroll
-
         left.addView(screen.caption(if (editable) "Open during a block" else "Locked until the block ends"),
             screen.fixed(26, top = 0))
-        left.addView(scroll, screen.share(1f))
+        if (screen.cover) {
+            left.addView(grid, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(GAP) })
+        } else {
+            val scroll = ScrollView(activity).apply {
+                isVerticalScrollBarEnabled = false
+                addView(grid, MATCH, WRAP)
+            }
+            screen.view.scrollable = scroll
+            left.addView(scroll, screen.share(1f))
+        }
 
         val always = screen.row().apply {
             gravity = Gravity.CENTER_VERTICAL
@@ -634,7 +645,7 @@ fun towerView(activity: BaseActivity, onBack: () -> Unit): View {
     val total = days.values.sum()
     val active = days.values.count { it > 0 }
 
-    val sideways = activity.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val sideways = activity.resources.configuration.sideways
     val column = style.column().apply {
         setBackgroundColor(colors.background)
         isClickable = true

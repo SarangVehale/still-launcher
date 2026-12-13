@@ -1,7 +1,7 @@
 package app.still.launcher.ui
 
 import android.annotation.SuppressLint
-import android.content.res.Configuration
+import app.still.launcher.core.ScreenShape
 import android.graphics.Rect
 import android.text.TextUtils
 import android.text.format.DateFormat
@@ -64,8 +64,14 @@ class HomeScreen(val activity: HomeActivity) {
     /** Too short upright for a second line in the small tiles. */
     val tiny get() = !sideways && activity.resources.configuration.screenHeightDp < 600
 
+    /** As little room as a flip phone's outer screen: only the essentials fit. */
+    val cover get() = !wide && activity.resources.configuration.screenHeightDp < COVER_DP
+
     /** The phone is on its side. */
-    val sideways get() = activity.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val sideways get() = activity.resources.configuration.sideways
+
+    /** Half folded with the hinge side to side: the top half stands up, the bottom lies flat. */
+    private val tabletop get() = activity.posture == ScreenShape.Posture.TABLETOP
 
     /** Room for two columns: a phone on its side, or a screen as wide as an unfolded one or a tablet. */
     val wide get() = sideways || activity.resources.configuration.screenWidthDp >= WIDE_DP
@@ -79,13 +85,26 @@ class HomeScreen(val activity: HomeActivity) {
         content.orientation = LinearLayout.HORIZONTAL
         val first = column()
         val second = column()
-        content.addView(first, across(left, content))
-        content.addView(second, across(right, content))
+        var shares = left to right
+        if (activity.posture == ScreenShape.Posture.BOOK) {
+            // The gap goes on the hinge; the bar down the left takes its width from the first.
+            val half = activity.resources.configuration.screenWidthDp / 2f - GAP / 2f
+            val edge = style.edge / activity.resources.displayMetrics.density
+            shares = (half - edge - RAIL_DP - GAP) to (half - edge)
+        }
+        content.addView(first, across(shares.first, content))
+        content.addView(second, across(shares.second, content))
         return first to second
     }
 
     /** The space above the next thing in [column]: none for the first. */
     fun gap(column: LinearLayout) = if (column.childCount == 0) 0 else GAP
+
+    /** Weights that end the upper part on the hinge, given what stands above and below it. */
+    private fun halves(above: Int, below: Int): Pair<Float, Float> {
+        val half = activity.resources.configuration.screenHeightDp / 2f
+        return (half - above).coerceAtLeast(1f) to (half - below).coerceAtLeast(1f)
+    }
 
     private var battery: TextView? = null
     private var percent = -1
@@ -218,7 +237,7 @@ class HomeScreen(val activity: HomeActivity) {
         // On its side there is no height to spare: the bar stands along the left.
         frame.setPadding(0, activity.dp(6), style.edge, activity.dp(6))
         return row().apply {
-            addView(navigation(), LinearLayout.LayoutParams(activity.dp(68), MATCH).apply {
+            addView(navigation(), LinearLayout.LayoutParams(activity.dp(RAIL_DP), MATCH).apply {
                 setMargins(style.edge, activity.dp(6), activity.dp(GAP), activity.dp(6))
             })
             addView(frame, LinearLayout.LayoutParams(0, MATCH, 1f))
@@ -330,8 +349,18 @@ class HomeScreen(val activity: HomeActivity) {
         })
         hero.addView(statusLine(home = true),
             LinearLayout.LayoutParams(WRAP, WRAP).apply { bottomMargin = activity.dp(12) })
-        left.addView(hero, if (wide) share(1f, top = 0) else fixed(if (compact) 108 else 160, top = 0))
+        // Half folded, the clock has the upright half to itself.
+        val (upper, lower) = halves(above = TOP_DP, below = if (compact) 64 else 76)
+        left.addView(hero, when {
+            wide || cover -> share(1f, top = 0)
+            tabletop -> share(upper, top = 0)
+            else -> fixed(if (compact) 108 else 160, top = 0)
+        })
         updateClock()
+        if (cover) {
+            content.addView(dock(locked = false, home = true), fixed(48))
+            return
+        }
 
         val widget = activity.widgets.current()
         val panel = if (widget == null) {
@@ -343,7 +372,8 @@ class HomeScreen(val activity: HomeActivity) {
                 addView(activity.widgets.view(widget), MATCH, MATCH)
             }
         }
-        right.addView(panel, share(2f, top = gap(right)))
+        val dockRoom = if (compact) 54 else 66
+        right.addView(panel, share(if (tabletop && !wide) lower - dockRoom else 2f, top = gap(right)))
         (if (unfolded) content else left).addView(dock(locked = false, home = true), fixed(if (compact) 48 else 60))
     }
 
@@ -381,21 +411,64 @@ class HomeScreen(val activity: HomeActivity) {
             content.addView(style.pill("End the Pomodoro") { activity.requestLeave() }, fixed(56))
             return
         }
+        if (cover) {
+            endsLabel = caption("")
+            hero.addView(endsLabel, LinearLayout.LayoutParams(WRAP, WRAP).apply { bottomMargin = activity.dp(8) })
+            content.addView(hero, share(1f, top = 0))
+            content.addView(lengths(), fixed(52))
+            content.addView(SlideControl(activity, style, "Slide to start", Icon.PLAY) { activity.startSession() },
+                fixed(54))
+            showMinutes()
+            return
+        }
         val (left, right) = columns(content, 0.9f, 1.1f)
         endsLabel = caption("")
         hero.addView(endsLabel, LinearLayout.LayoutParams(WRAP, WRAP).apply { bottomMargin = activity.dp(14) })
-        left.addView(hero, share(if (wide) 1f else if (tiny) 0.26f else 0.36f, top = 0))
+        val slide = if (compact) 54 else 68
+        val (upper, lower) = halves(above = TOP_DP, below = (if (compact) 64 else 76) + slide)
+        left.addView(hero, share(when {
+            wide -> 1f
+            tabletop -> upper
+            tiny -> 0.26f
+            else -> 0.36f
+        }, top = 0))
 
         val choose = row()
         choose.addView(chooser(), across(1f, choose))
         choose.addView(lengthStrip(), LinearLayout.LayoutParams(activity.dp(if (compact) 60 else 74), MATCH).apply {
             marginStart = activity.dp(GAP)
         })
-        right.addView(choose, share(if (wide) 1f else 0.64f, top = gap(right)))
+        right.addView(choose, share(when {
+            wide -> 1f
+            tabletop -> lower
+            else -> 0.64f
+        }, top = gap(right)))
 
         left.addView(SlideControl(activity, style, "Slide to start", Icon.PLAY) { activity.startSession() },
-            fixed(if (compact) 54 else 68))
+            fixed(slide))
         showMinutes()
+    }
+
+    /** The cover screen's choice of lengths: one row, without the wheel. */
+    private fun lengths(): View = row().apply {
+        val pomodoro = prefs.pomodoro
+        fun add(figure: String, description: String, selected: Boolean, action: () -> Unit) {
+            val choice = tile(if (selected) colors.text else colors.surface, action).apply {
+                addView(text(figure, Type.APP, if (selected) colors.surface else colors.text, strong = true))
+                isSelected = selected
+                contentDescription = description
+            }
+            addView(choice, across(1f, this))
+        }
+        add("P${prefs.pomodoroWork}", "Pomodoro, ${prefs.pomodoroWork} minutes", pomodoro) {
+            prefs.pomodoro = true
+            prefs.until = false
+            render()
+        }
+        for ((minutes, figure) in listOf(15 to "15", 45 to "45", 180 to "3 h")) {
+            val chosen = !pomodoro && !prefs.until && prefs.minutes == minutes
+            add(figure, "$minutes minutes", chosen) { setMinutes(minutes) }
+        }
     }
 
     /** A new length chosen on the strip, starting from the one on show. */
@@ -628,6 +701,8 @@ class HomeScreen(val activity: HomeActivity) {
     // --- Locked ---
 
     private fun locked(session: FocusSession): View {
+        if (cover) return coverScreen(session)
+        if (activity.posture != ScreenShape.Posture.FLAT) return halfScreen(session)
         val frame = frame()
         frame.addView(FrameLayout(activity).apply {
             addView(Wordmark(activity, colors), FrameLayout.LayoutParams(WRAP, WRAP, Gravity.CENTER))
@@ -696,6 +771,67 @@ class HomeScreen(val activity: HomeActivity) {
         body.addView(SlideControl(activity, style, "Slide to exit", Icon.PARACHUTE) { activity.requestLeave() },
             fixed(if (compact) 54 else 72))
         body.addView(dock(locked = true), fixed(if (compact) 48 else 56, top = GAP * 2))
+        return frame
+    }
+
+    /** A block on a cover screen: the countdown, more time, your apps and the way out. */
+    private fun coverScreen(session: FocusSession): View {
+        val frame = frame()
+        val hero = tile(colors.surface)
+        val hours = figures()
+        timeFigures = hours
+        hero.addView(hours, share(1f, top = 8).apply {
+            marginStart = activity.dp(20)
+            marginEnd = activity.dp(20)
+        })
+        hero.addView(statusLine(), LinearLayout.LayoutParams(WRAP, WRAP).apply { bottomMargin = activity.dp(10) })
+        frame.addView(hero, share(1f, top = 0))
+        val row = row()
+        val more = !session.pomodoro && prefs.extensions < MAX_EXTENSIONS
+        row.addView(tile(colors.surface, if (more) ({ activity.extend(EXTEND_MINUTES) }) else null).apply {
+            addView(text("+$EXTEND_MINUTES min", Type.APP, if (more) colors.text else colors.muted, strong = true))
+        }, across(1f, row))
+        row.addView(tile(colors.text) { activity.openAllowed() }.apply {
+            addView(text("Apps", Type.APP, colors.surface, strong = true))
+        }, across(1f, row))
+        frame.addView(row, fixed(60))
+        frame.addView(SlideControl(activity, style, "Slide to exit", Icon.PARACHUTE) { activity.requestLeave() },
+            fixed(54))
+        return frame
+    }
+
+    /**
+     * A block on a half folded phone, the two parts on either side of the hinge: the countdown
+     * on the top or left, everything you touch on the bottom or right.
+     */
+    private fun halfScreen(session: FocusSession): View {
+        val book = !tabletop
+        val frame = frame()
+        if (book) frame.orientation = LinearLayout.HORIZONTAL
+        fun half() = if (book) across(1f, frame) else share(1f, top = if (frame.childCount == 0) 0 else GAP)
+        val hero = tile(colors.surface)
+        val hours = figures()
+        timeFigures = hours
+        hero.addView(hours, share(1f, top = 8).apply {
+            marginStart = activity.dp(20)
+            marginEnd = activity.dp(20)
+        })
+        hero.addView(statusLine(), LinearLayout.LayoutParams(WRAP, WRAP).apply { bottomMargin = activity.dp(14) })
+        frame.addView(hero, half())
+
+        val flat = column()
+        val row = row()
+        val seconds = tile(colors.surface)
+        secondFigures = figures(tall = 64).also { seconds.addView(it, share(1f, top = 8)) }
+        seconds.addView(caption("Sec"), LinearLayout.LayoutParams(WRAP, WRAP).apply { bottomMargin = activity.dp(8) })
+        row.addView(seconds, across(1f, row))
+        row.addView(extendTile(session), across(1f, row))
+        row.addView(appsTile(), across(1f, row))
+        flat.addView(row, share(1f, top = 0))
+        flat.addView(SlideControl(activity, style, "Slide to exit", Icon.PARACHUTE) { activity.requestLeave() },
+            fixed(if (compact) 54 else 68))
+        flat.addView(dock(locked = true), fixed(if (compact) 48 else 56))
+        frame.addView(flat, half())
         return frame
     }
 
@@ -872,6 +1008,10 @@ class HomeScreen(val activity: HomeActivity) {
     companion object {
         const val GAP = 6
         private const val WIDE_DP = 600
+        private const val COVER_DP = 480
+        private const val RAIL_DP = 68
+        /** The frame's padding, the top bar and the space under it. */
+        private const val TOP_DP = 54
         private const val EXTEND_MINUTES = 15
         private const val MAX_EXTENSIONS = 4
         private const val PROGRESS = 24
