@@ -83,9 +83,11 @@ card does: mail, calendars, to-do lists, notes, work chat and meetings, and noth
 Home screen → **Calendar or widget** (or touch and hold empty space). Android asks before Still
 shows it. A widget is not shown during a block and is not part of a backup.
 
-**Screens.** A wide screen, such as an unfolded foldable or a tablet, gets two columns, and short screens
-get a tighter layout. The app is plain Java bytecode, so one download runs on 32-bit and 64-bit phones with
-Android 8 or later.
+**Screens.** A wide screen, such as an unfolded Fold or a tablet, gets two columns. Half folded, a Flip on a
+table and a Fold held like a book put their two halves either side of the hinge. A Flip's outer screen gets a short
+layout, if its maker lets the app open there, and very short phones get figure-only Focus tiles. The
+[walkthrough](docs/WALKTHROUGH.md#11-flip-and-fold-phones) shows each. The app has no
+processor-specific code, so one download runs on 32-bit and 64-bit phones with Android 8 or later.
 
 **Settings** open as a short list of sections, with a search across all of them on the first page.
 Long lists of apps can be searched too.

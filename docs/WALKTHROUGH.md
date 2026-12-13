@@ -100,10 +100,46 @@ Type a few letters, or a sum such as `1200*15%`.
 Settings has six sections: Blocks, Friction and stats, Look, Home screen, Search and gestures, and
 System. Type in the box at the top to find a setting without opening them.
 
-## 11. Foldables, tablets and small phones
+## 11. Flip and Fold phones
+
+<img src="screenshots/flip.gif" width="260" alt="A Flip phone open, half folded in a block, and on its outer screen"> <img src="screenshots/fold.gif" width="260" alt="A Fold phone on its outer screen, open, and half folded in a block">
+
+Still lays itself out again as you open, half fold or shut the phone, and a running block carries
+on. These screens come from an emulator with a hinge sensor, not from real Flip or Fold phones.
+
+### Open
 
 <img src="screenshots/unfolded.png" width="420" alt="Home in two columns on an unfolded screen">
 
-A screen at least 600 dp wide, such as an unfolded foldable or a tablet, gets two columns, and the
-layout changes as you fold or unfold. On a very short screen the Focus tiles show figures only and
-Stats scrolls.
+A screen at least 600 dp wide, such as an unfolded Fold or a tablet, gets two columns.
+
+### Half folded
+
+<img src="screenshots/tabletop.png" width="260" alt="A block on a half folded Flip phone"> <img src="screenshots/book.png" width="420" alt="A block on a half folded Fold phone">
+
+Stand a half folded Flip on a table and the countdown keeps to the upright half, with the buttons
+on the flat one. Hold a Fold like a book and the two halves sit either side of the hinge. Phones
+on Android 11 or later that report a hinge angle do this; no permission is needed.
+
+### Outer screen
+
+<img src="screenshots/cover.png" width="260" alt="A block on a small square outer screen">
+
+On a small outer screen Still shows the clock and dock, four block lengths, and during a block the
+countdown, **+15 min**, **Apps** and **Slide to exit**.
+
+Samsung and Motorola decide which apps may run there, so you have to allow Still first:
+
+* Galaxy Z Flip7: Settings, Advanced features, Labs, **Apps allowed on cover screen**
+  ([Samsung's guide](https://www.samsung.com/us/support/answer/ANS10006881/)).
+* motorola razr 2026: Settings, External display, **App settings**
+  ([Motorola's guide](https://help.motorola.com/hc/5532/16/na/en-us/CG1005867902.html)).
+
+Menus differ between models. These settings open apps on the outer screen; they do not make Still
+its home screen. We have not checked on a real phone that Still appears in either list, or that the
+phone lock catches apps opened on the outer screen.
+
+## 12. Tablets and small phones
+
+A tablet gets two columns too. On a very short screen the Focus tiles show figures only and Stats
+scrolls.

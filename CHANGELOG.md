@@ -9,6 +9,17 @@ the time.
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-14
+
+### Added
+- Half folded layouts for a Flip on a table and a Fold held like a book: the two halves sit either
+  side of the hinge. Needs Android 11 or later and a hinge angle sensor.
+- A layout for a Flip's small outer screen.
+
+### Fixed
+- On an unfolded screen wider than it is tall, or a square outer screen, a block no longer turns into
+  the sideways desk clock.
+
 ## [2.5.0] - 2026-12-13
 
 ### Added

@@ -100,10 +100,22 @@ class HomeScreen(val activity: HomeActivity) {
     /** The space above the next thing in [column]: none for the first. */
     fun gap(column: LinearLayout) = if (column.childCount == 0) 0 else GAP
 
-    /** Weights that end the upper part on the hinge, given what stands above and below it. */
+    /**
+     * Weights that put the space between two parts on the hinge, which is across the middle of
+     * the window, given the height in dp of what stands above the first and below the second.
+     */
     private fun halves(above: Int, below: Int): Pair<Float, Float> {
-        val half = activity.resources.configuration.screenHeightDp / 2f
-        return (half - above).coerceAtLeast(1f) to (half - below).coerceAtLeast(1f)
+        val density = activity.resources.displayMetrics.density
+        var height = activity.resources.configuration.screenHeightDp.toFloat()
+        var hinge = height / 2
+        val window = activity.window.decorView.height
+        if (view.height > 0 && window > 0) {
+            val at = IntArray(2).also(view::getLocationInWindow)
+            height = view.height / density
+            hinge = (window / 2f - at[1]) / density
+        }
+        val gap = GAP / 2f
+        return (hinge - above - gap).coerceAtLeast(1f) to (height - hinge - below - gap).coerceAtLeast(1f)
     }
 
     private var battery: TextView? = null
@@ -350,7 +362,10 @@ class HomeScreen(val activity: HomeActivity) {
         hero.addView(statusLine(home = true),
             LinearLayout.LayoutParams(WRAP, WRAP).apply { bottomMargin = activity.dp(12) })
         // Half folded, the clock has the upright half to itself.
-        val (upper, lower) = halves(above = TOP_DP, below = if (compact) 64 else 76)
+        val (upper, lower) = halves(
+            above = TOP_DP + if (notice() != null) NOTICE_DP else 0,
+            below = if (compact) 66 else 76,
+        )
         left.addView(hero, when {
             wide || cover -> share(1f, top = 0)
             tabletop -> share(upper, top = 0)
@@ -425,7 +440,7 @@ class HomeScreen(val activity: HomeActivity) {
         endsLabel = caption("")
         hero.addView(endsLabel, LinearLayout.LayoutParams(WRAP, WRAP).apply { bottomMargin = activity.dp(14) })
         val slide = if (compact) 54 else 68
-        val (upper, lower) = halves(above = TOP_DP, below = (if (compact) 64 else 76) + slide)
+        val (upper, lower) = halves(above = TOP_DP, below = slide + if (compact) 72 else 82)
         left.addView(hero, share(when {
             wide -> 1f
             tabletop -> upper
@@ -808,7 +823,9 @@ class HomeScreen(val activity: HomeActivity) {
         val book = !tabletop
         val frame = frame()
         if (book) frame.orientation = LinearLayout.HORIZONTAL
-        fun half() = if (book) across(1f, frame) else share(1f, top = if (frame.childCount == 0) 0 else GAP)
+        val (upper, lower) = halves(above = EDGE_DP, below = EDGE_DP)
+        fun half(weight: Float) =
+            if (book) across(1f, frame) else share(weight, top = if (frame.childCount == 0) 0 else GAP)
         val hero = tile(colors.surface)
         val hours = figures()
         timeFigures = hours
@@ -817,7 +834,7 @@ class HomeScreen(val activity: HomeActivity) {
             marginEnd = activity.dp(20)
         })
         hero.addView(statusLine(), LinearLayout.LayoutParams(WRAP, WRAP).apply { bottomMargin = activity.dp(14) })
-        frame.addView(hero, half())
+        frame.addView(hero, half(upper))
 
         val flat = column()
         val row = row()
@@ -831,7 +848,7 @@ class HomeScreen(val activity: HomeActivity) {
         flat.addView(SlideControl(activity, style, "Slide to exit", Icon.PARACHUTE) { activity.requestLeave() },
             fixed(if (compact) 54 else 68))
         flat.addView(dock(locked = true), fixed(if (compact) 48 else 56))
-        frame.addView(flat, half())
+        frame.addView(flat, half(lower))
         return frame
     }
 
@@ -1012,6 +1029,10 @@ class HomeScreen(val activity: HomeActivity) {
         private const val RAIL_DP = 68
         /** The frame's padding, the top bar and the space under it. */
         private const val TOP_DP = 54
+        /** The notice on Home and the space under it. */
+        private const val NOTICE_DP = 42
+        /** The frame's padding above and below. */
+        private const val EDGE_DP = 8
         private const val EXTEND_MINUTES = 15
         private const val MAX_EXTENSIONS = 4
         private const val PROGRESS = 24

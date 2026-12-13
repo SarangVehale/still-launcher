@@ -1,0 +1,2 @@
+Half folded layouts for Flip and Fold phones, and a layout for a small outer screen.
+A block no longer turns into the desk clock on a wide or square screen.
