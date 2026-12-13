@@ -2,9 +2,9 @@
 
 The screenshots use sample data on an emulator.
 
-<a href="media/still-walkthrough.mp4"><img src="media/still-walkthrough.gif" width="260" alt="A short walkthrough: setup, friction and a block"></a>
+<a href="media/still-walkthrough.mp4"><img src="media/still-walkthrough.gif" width="260" alt="A short walkthrough: Home, search, Settings, Stats, the wait and a block"></a>
 
-A one-minute video of the setup screen, the friction settings, the wait before an app opens, and a block. Select it for the full-quality version.
+A video of just over a minute: Home, search, searching Settings, the widget list, Stats and the tower, the wait before an app opens, and the start of a block. Recorded with version 2.5.0. Select it for the full-quality version.
 
 ## 1. First run
 Install the APK, open **Still**, tap **Set as default launcher** and confirm.
@@ -29,6 +29,11 @@ The time, your calendar for the week with **Join** on meeting links, and a dock.
 an app for its menu; swipe down anywhere to search. Settings → Home screen → **Dock apps** arranges
 the dock, and **Calendar or widget** puts a mail, calendar, to-do or other work app's widget where the calendar
 is.
+
+<img src="screenshots/widgets.png" width="260" alt="The widget list, limited to work apps">
+
+The list holds only work apps: mail, calendar, to-do, notes and work chat. One widget shows at a
+time, and **Still's calendar** brings the calendar back.
 
 Social and video apps (YouTube, Instagram and the like) are kept out of the phone's recent apps when
 opened from Still. Settings → **Kept out of recent apps** changes the list, as does **Keep out of
@@ -87,3 +92,18 @@ lifetime records.
 <img src="screenshots/search.png" width="260" alt="Search">
 
 Type a few letters, or a sum such as `1200*15%`.
+
+## 10. Change a setting
+
+<img src="screenshots/settings.png" width="260" alt="Settings search showing the calendar or widget row">
+
+Settings has six sections: Blocks, Friction and stats, Look, Home screen, Search and gestures, and
+System. Type in the box at the top to find a setting without opening them.
+
+## 11. Foldables, tablets and small phones
+
+<img src="screenshots/unfolded.png" width="420" alt="Home in two columns on an unfolded screen">
+
+A screen at least 600 dp wide, such as an unfolded foldable or a tablet, gets two columns, and the
+layout changes as you fold or unfold. On a very short screen the Focus tiles show figures only and
+Stats scrolls.

@@ -318,7 +318,10 @@ def build_home(ver, size_kb):
             ("home", "Still's Home tab: a block clock, the week's events and the dock", "Home"),
             ("focus", "The Focus tab with Pomodoro selected", "Focus"),
             ("block", "A running block with a countdown and the Apps tile", "A block"),
-            ("stats", "Statistics for a week", "Stats"),
+            ("stats", "Screen time for a week", "Stats"),
+            ("settings", "Searching Settings for the widget row", "Settings search"),
+            ("widgets", "The widget list, limited to work apps", "Work widgets"),
+            ("unfolded", "Home in two columns on an unfolded screen", "Unfolded"),
         ]
     )
     perms = [
