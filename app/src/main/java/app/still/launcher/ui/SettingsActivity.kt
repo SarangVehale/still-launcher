@@ -427,7 +427,8 @@ class SettingsActivity : BaseActivity() {
             options.add(Sheet.Option("Add an app", small = true) {
                 val phone = apps.always.firstOrNull()?.key
                 val others = apps.apps.filter { app -> app.key != phone && chosen.none { it.key == app.key } }
-                sheet.show("Add to the dock", others.map { app -> Sheet.Option(app.label) { saveDock(chosen + app) } })
+                val adds = others.map { app -> Sheet.Option(app.label) { saveDock(chosen + app) } }
+                sheet.show("Add to the dock", adds, searchable = true)
             })
         }
         val full = "The dock is full: remove one to add another.".takeIf { chosen.size >= Prefs.DOCK }
@@ -583,12 +584,13 @@ class SettingsActivity : BaseActivity() {
 
     private fun showHidden() {
         val hidden = AppKey.resolveAll(prefs.hidden, apps.apps)
-        sheet.show("Tap to show again", hidden.map { app ->
+        val options = hidden.map { app ->
             Sheet.Option(app.label) {
                 prefs.hidden = prefs.hidden - app.key
                 rebuild()
             }
-        })
+        }
+        sheet.show("Tap to show again", options, searchable = true)
     }
 
     private fun gesture(title: String, current: String, onChange: (String) -> Unit) {
@@ -622,7 +624,8 @@ class SettingsActivity : BaseActivity() {
     }
 
     private fun chooseApp(title: String, onChosen: (AppEntry) -> Unit) {
-        sheet.show("$title opens", apps.apps.map { app -> Sheet.Option(app.label) { onChosen(app) } })
+        val options = apps.apps.map { app -> Sheet.Option(app.label) { onChosen(app) } }
+        sheet.show("$title opens", options, searchable = true)
     }
 
     // --- System ---

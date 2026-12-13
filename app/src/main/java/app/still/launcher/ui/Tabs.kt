@@ -332,7 +332,7 @@ class StatsTab(private val screen: HomeScreen) {
             }.apply {
                 addView(screen.text(if (off) "Screen time is off" else "See your screen time", Type.APP, strong = true))
                 addView(screen.text(
-                    if (off) "Switch it on in Settings, under Stats." else "Touch to give Still usage access.",
+                    if (off) "Switch it on in Settings, under Friction and stats." else "Touch to give Still usage access.",
                     Type.BODY, colors.muted,
                 ))
             }, screen.share(1f))

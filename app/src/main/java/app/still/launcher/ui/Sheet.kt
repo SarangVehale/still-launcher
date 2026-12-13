@@ -30,12 +30,12 @@ class Sheet(private val style: Style, private val host: FrameLayout, private val
 
     val isShowing get() = view != null
 
-    fun show(title: String, options: List<Option>, message: String? = null) {
+    fun show(title: String, options: List<Option>, message: String? = null, searchable: Boolean = false) {
         dismiss()
         build(title, message) { column ->
             val buttons = ArrayList<Pair<View, String>>()
-            // A long list, such as every app, can be searched.
-            if (options.size > SEARCHABLE) {
+            // A long list of apps can be searched.
+            if (searchable && options.size > SEARCHABLE) {
                 column.addView(searchField("Search") { query ->
                     for ((button, words) in buttons) button.isVisible(words.contains(query, ignoreCase = true))
                 }, MATCH, WRAP)

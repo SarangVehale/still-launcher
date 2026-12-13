@@ -39,8 +39,8 @@ swipe it away once.
 These apps also wait before they open. The wait is 5 seconds the first time on a given day and
 grows by 5 seconds with each open, up to 45 seconds. Still can ask what you are opening the app for,
 and you type a few letters before **Open** unlocks. The answers appear in Stats. A daily limit
-(Settings → **Friction**) starts the wait at 30 seconds once you pass it. Each part can be switched
-off in Settings → **Friction**.
+(Settings → **Friction and stats**) starts the wait at 30 seconds once you pass it. Each part can be switched
+off in Settings → **Friction and stats**.
 
 <img src="screenshots/friction.png" width="260" alt="The wait before an app opens, with the box that asks what for">
 
