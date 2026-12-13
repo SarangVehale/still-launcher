@@ -68,24 +68,26 @@ during blocks, make it **pause five seconds before opening**, **rename** it, **h
 lists (Settings → Hidden apps brings it back) or open app info. App shortcuts are those each
 app publishes, and Android gives them only to the default launcher.
 
-**Gestures.** Swipe down is search; touch and hold empty space opens the menu. Double tap and
-swipe up, left or right can open search, All apps, Settings, the timer, notifications or any app.
-During a block, swipe left or up for the allowed apps.
-Home or Back returns to the Home tab.
+**Gestures.** Swipe down is search; touch and hold empty space opens the menu. A double tap
+anywhere on Home turns the screen off and locks it (change this in Settings → Search and gestures).
+Android asks once to make Still a device admin that can only lock the screen; after such a lock it
+asks for your PIN, not a fingerprint, and Still has to be switched off under device admin apps
+before it can be uninstalled. Double tap and swipe up, left or right can instead open search,
+All apps, Settings, the timer, notifications or any app. During a block, swipe left or up for the
+allowed apps. Home or Back returns to the Home tab.
 
 **Calendar.** Home lists the next seven days from every calendar account synced to the phone,
 in Still's own type and colours. **Join** appears for Zoom, Meet, Teams, Webex, Jitsi and
 Whereby links; tap an event to open it, or **+** for a new one. A Microsoft 365 calendar that
 exists only inside Outlook shows up once Outlook is allowed to sync it to the phone.
 
-**Widgets.** Up to three widgets from any app sit on Home: mail, calendars, to-do lists, notes and
-so on. Touch and hold empty space, then **Widgets** (or Settings → Home screen → **Widgets**).
-The list is grouped by app, can be searched and puts the work apps first; apps kept out of recent
-apps are left out. Android asks once whether Still may show widgets. The calendar card can be
-switched off to make room. Widgets are not shown during a block and are not part of a backup.
+**A widget instead of the calendar.** One widget from a work app can stand where the calendar
+card does: mail, calendars, to-do lists, notes, work chat and meetings, and nothing else. Settings →
+Home screen → **Calendar or widget** (or touch and hold empty space). Android asks before Still
+shows it. A widget is not shown during a block and is not part of a backup.
 
-**Settings** open as a short list of sections, with a search across all of them. Long lists of
-apps can be searched too.
+**Settings** open as a short list of sections, with a search across all of them on the first page.
+Long lists of apps can be searched too.
 
 **Looks** (Settings → Look): themes Paper (light, the default), Graphite (warm dark),
 Classic (black), **Auto by time** (Paper by day, Graphite between two times you set) and

@@ -11,6 +11,7 @@ import android.provider.Settings
 import android.widget.Toast
 import app.still.launcher.block.Blocks
 import app.still.launcher.block.NotificationGuard
+import app.still.launcher.block.ScreenLock
 
 /**
  * What Android can let Still use, and how each is asked for. The home app and the calendar have
@@ -22,7 +23,8 @@ enum class Access(val title: String, val why: String) {
     USAGE("Usage access", "For the phone lock: which app was opened. Also screen time in Stats and a daily limit. It stays on this phone."),
     CALENDAR("Calendar", "Your coming week on the home screen. Read only."),
     NOTIFICATIONS("Notification access", "Puts other apps' notifications away during a block. Their text is not read."),
-    DO_NOT_DISTURB("Do Not Disturb access", "Keeps other sounds down during a block. Calls and alarms still ring.");
+    DO_NOT_DISTURB("Do Not Disturb access", "Keeps other sounds down during a block. Calls and alarms still ring."),
+    SCREEN_LOCK("Screen lock", "Double tap turns the screen off. The next unlock then needs your PIN, not a fingerprint.");
 
     fun granted(activity: BaseActivity): Boolean = when (this) {
         HOME -> DefaultHome.isDefault(activity)
@@ -31,6 +33,7 @@ enum class Access(val title: String, val why: String) {
         NOTIFICATIONS -> Blocks.notificationAccess(activity)
         DO_NOT_DISTURB ->
             activity.getSystemService(NotificationManager::class.java).isNotificationPolicyAccessGranted
+        SCREEN_LOCK -> ScreenLock.allowed(activity)
     }
 
     fun request(activity: BaseActivity) {
@@ -38,12 +41,28 @@ enum class Access(val title: String, val why: String) {
         when (this) {
             HOME -> DefaultHome.request(activity)
             CALENDAR -> requestCalendar(activity)
+            SCREEN_LOCK -> requestScreenLock(activity)
             else -> if (granted(activity)) openSwitch(activity) else activity.sheet.confirm(
                 "Allow $title?",
                 "$why\n\nAndroid has no pop-up for this one. The next screen is Still's own switch: turn it on, " +
                     "then press back.",
                 yes = "Open the switch", no = "Not now",
             ) { openSwitch(activity) }
+        }
+    }
+
+    private fun requestScreenLock(activity: BaseActivity) {
+        if (granted(activity)) {
+            activity.sheet.confirm(
+                "Turn screen lock off?",
+                "Double tap stops locking the screen. Needed before Still can be uninstalled.",
+                yes = "Turn it off", no = "Keep it",
+            ) {
+                ScreenLock.remove(activity)
+                activity.recreate()
+            }
+        } else if (!ScreenLock.request(activity, why)) {
+            Toast.makeText(activity, "This phone does not offer it", Toast.LENGTH_LONG).show()
         }
     }
 

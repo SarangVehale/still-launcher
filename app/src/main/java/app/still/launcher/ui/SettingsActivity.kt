@@ -15,6 +15,7 @@ import android.widget.TextView
 import android.widget.Toast
 import app.still.launcher.BuildConfig
 import app.still.launcher.block.Blocks
+import app.still.launcher.block.ScreenLock
 import app.still.launcher.data.Prefs
 import app.still.launcher.core.Sound
 import app.still.launcher.core.Accent
@@ -61,7 +62,7 @@ class SettingsActivity : BaseActivity() {
                 filter()
             }
             addView(field, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(16) })
-            addView(column, MATCH, WRAP)
+            addView(column, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(16) })
         }
         scroll = ScrollView(this).apply {
             isVerticalScrollBarEnabled = false
@@ -247,10 +248,9 @@ class SettingsActivity : BaseActivity() {
         }
 
         section("Home screen")
-        row("Widgets", "Add or remove") {
+        row("Calendar or widget", "") {
             startActivity(Intent(this, HomeActivity::class.java).putExtra(HomeActivity.EXTRA_WIDGETS, true))
         }
-        toggle("Calendar card", prefs.agendaShown) { prefs.agendaShown = it }
         row("Dock apps", "${dockApps().size}") { showDock() }
         toggle("Plain dock icons", prefs.plainIcons) { prefs.plainIcons = it }
         row("Kept out of recent apps", "${personalApps().count { prefs.leftOutOfRecents(it.key) }}") { showOffRecents() }
@@ -285,6 +285,10 @@ class SettingsActivity : BaseActivity() {
         row("Swipe down", "Search", enabled = false)
         row("Touch and hold", "Menu", enabled = false)
         gesture("Double tap", prefs.doubleTap) { prefs.doubleTap = it }
+        if (prefs.doubleTap == GestureAction.LOCK) {
+            permission("Screen lock: device admin", ScreenLock.allowed(this), true) { Access.SCREEN_LOCK.request(this) }
+            note("After a double-tap lock, Android asks for your PIN instead of a fingerprint.")
+        }
         gesture("Swipe up", prefs.swipeUp) { prefs.swipeUp = it }
         gesture("Swipe left", prefs.swipeLeft) { prefs.swipeLeft = it }
         gesture("Swipe right", prefs.swipeRight) { prefs.swipeRight = it }
@@ -360,7 +364,7 @@ class SettingsActivity : BaseActivity() {
         for (name in sections) {
             tile.addView(style.button(name, Type.APP, style.colors.text) { open(name) }, MATCH, WRAP)
         }
-        column.addView(tile, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(16) })
+        column.addView(tile, LinearLayout.LayoutParams(MATCH, WRAP))
     }
 
     /**
@@ -369,6 +373,7 @@ class SettingsActivity : BaseActivity() {
      */
     private fun filter() {
         val searching = query.isNotEmpty()
+        field.isVisible(searching || page == null)
         title.text = page.takeUnless { searching } ?: "Settings"
         var section = ""
         var heading: View? = null
@@ -461,7 +466,7 @@ class SettingsActivity : BaseActivity() {
             val buttons = ArrayList<Pair<View, String>>()
             column.addView(sheet.searchField("Search apps") { typed ->
                 for ((button, name) in buttons) button.isVisible(name.contains(typed, ignoreCase = true))
-            }, MATCH, WRAP)
+            }, LinearLayout.LayoutParams(MATCH, WRAP).apply { bottomMargin = dp(10) })
             for (app in sorted) {
                 val button = style.button(app.label, Type.APP, style.colors.text) {}
                 fun show() {
@@ -611,15 +616,27 @@ class SettingsActivity : BaseActivity() {
             val options = GestureAction.FIXED.map { action ->
                 Sheet.Option(describe(action), selected = action == current) {
                     onChange(action)
+                    afterGesture(action)
                     rebuild()
                 }
             } + Sheet.Option("Open an app…", selected = GestureAction.appKey(current) != null) {
                 chooseApp(title) {
                     onChange(GestureAction.app(it.key))
+                    afterGesture(GestureAction.app(it.key))
                     rebuild()
                 }
             }
             sheet.show(title, options)
+        }
+    }
+
+    /** Asks for the screen lock when a gesture takes it up, and gives it back when none uses it. */
+    private fun afterGesture(chosen: String) {
+        val used = listOf(prefs.doubleTap, prefs.swipeUp, prefs.swipeLeft, prefs.swipeRight)
+        if (chosen == GestureAction.LOCK) {
+            if (!ScreenLock.allowed(this)) Access.SCREEN_LOCK.request(this)
+        } else if (GestureAction.LOCK !in used) {
+            ScreenLock.remove(this)
         }
     }
 

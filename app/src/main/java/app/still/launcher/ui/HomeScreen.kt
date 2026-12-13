@@ -10,6 +10,7 @@ import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
@@ -313,6 +314,7 @@ class HomeScreen(val activity: HomeActivity) {
     private fun homeTab(content: LinearLayout) {
         val (left, right) = columns(content, 0.85f, 1.15f)
         val hero = tile(colors.surface) { activity.openClock() }
+        orLock(hero)
         val time = figures(tall = 76)
         clock = time
         hero.addView(time, share(1f, top = 12).apply {
@@ -324,26 +326,23 @@ class HomeScreen(val activity: HomeActivity) {
         left.addView(hero, if (wide) share(1f, top = 0) else fixed(if (compact) 108 else 160, top = 0))
         updateClock()
 
-        val placed = activity.widgets.placed()
-        if (prefs.agendaShown) {
-            right.addView(agenda.build(), share(2f, top = gap(right)))
-        } else if (placed.isEmpty()) {
-            right.addView(View(activity), share(2f))
-        }
-        for (widget in placed) {
-            val frame = WidgetFrame(activity).apply {
+        val widget = activity.widgets.current()
+        val panel = if (widget == null) {
+            agenda.build()
+        } else {
+            WidgetFrame(activity, { activity.doubleTapUsed }, activity::onDoubleTap).apply {
                 background = style.card(colors.surface)
                 clipToOutline = true
                 addView(activity.widgets.view(widget), MATCH, MATCH)
             }
-            right.addView(frame, share(if (widget.large) 2f else 1f))
         }
+        right.addView(panel, share(2f, top = gap(right)))
         left.addView(dock(locked = false, home = true), fixed(if (compact) 48 else 60))
     }
 
     private val agenda = AgendaCard(this)
 
-    val agendaExpires get() = if (prefs.agendaShown) agenda.expires else Long.MAX_VALUE
+    val agendaExpires get() = if (activity.widgets.current() == null) agenda.expires else Long.MAX_VALUE
 
     fun updateClock() {
         val pattern = if (DateFormat.is24HourFormat(activity)) "HH:mm" else "h:mm"
@@ -456,6 +455,7 @@ class HomeScreen(val activity: HomeActivity) {
                 if (home) {
                     isFocusable = true
                     setOnClickListener { activity.openCalendar() }
+                    if (home) orLock(this)
                 }
             })
         }
@@ -825,6 +825,57 @@ class HomeScreen(val activity: HomeActivity) {
             val (x, y) = DRIFT[((now / FocusSession.MINUTE) % DRIFT.size).toInt()]
             it.translationX = activity.dp(x).toFloat()
             it.translationY = activity.dp(y).toFloat()
+        }
+    }
+
+    /**
+     * Lets a double tap on [view] do what it does on empty space: its own tap then waits to see
+     * whether a second follows. With double tap off, taps act at once.
+     */
+    @SuppressLint("ClickableViewAccessibility")
+    fun orLock(view: View) {
+        if (!activity.doubleTapUsed) return
+        val detector = GestureDetector(activity, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onDown(e: MotionEvent) = true
+            override fun onShowPress(e: MotionEvent) {
+                view.isPressed = true
+            }
+
+            override fun onSingleTapUp(e: MotionEvent): Boolean {
+                view.isPressed = true
+                view.postDelayed({ view.isPressed = false }, ViewConfiguration.getPressedStateDuration().toLong())
+                return true
+            }
+
+            override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+                view.performClick()
+                return true
+            }
+
+            override fun onDoubleTap(e: MotionEvent): Boolean {
+                view.isPressed = false
+                activity.onDoubleTap()
+                return true
+            }
+        })
+        view.setOnTouchListener { _, event ->
+            if (event.actionMasked == MotionEvent.ACTION_CANCEL) view.isPressed = false
+            detector.onTouchEvent(event)
+        }
+    }
+
+    /** For a list that takes its own touches: watches for a double tap and leaves scrolling to it. */
+    @SuppressLint("ClickableViewAccessibility")
+    fun watchDoubleTap(view: View) {
+        val detector = GestureDetector(activity, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onDoubleTap(e: MotionEvent): Boolean {
+                activity.onDoubleTap()
+                return true
+            }
+        })
+        view.setOnTouchListener { _, event ->
+            detector.onTouchEvent(event)
+            false
         }
     }
 

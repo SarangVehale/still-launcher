@@ -308,7 +308,7 @@ def build_home(ver, size_kb):
         tile("3", "Apps that always open", "Phone, messages and camera always open. Music apps and banking apps stay open by default, and you can turn either off."),
         tile("4", "Friction", "Apps such as YouTube and Instagram open after a wait that increases with each open that day. Optionally, Still asks what you are opening the app for, and applies a longer wait once a daily limit is passed."),
         tile("5", "Recent apps", "Apps opened from Still can be kept out of Android's recent apps list, so returning to one means opening it again from Still."),
-        tile("6", "Calendar", "Home lists the next seven days of events from the calendars on the phone, with a Join button for meeting links. Access is read only. Widgets from mail, to-do and other apps sit alongside."),
+        tile("6", "Calendar", "Home lists the next seven days of events from the calendars on the phone, with a Join button for meeting links. Access is read only. A widget from a mail, to-do or other work app can stand in its place."),
         tile("7", "Statistics", "Stats show screen time and the most used apps by day, week, month or year, and your focus blocks, with those you finished or ended early."),
         tile("8", "Desk clock and grayscale", "On a charger, a sideways phone shows a full-screen countdown. On Android 15 and later, the screen can turn grey during a block."),
     ])
@@ -326,6 +326,7 @@ def build_home(ver, size_kb):
         ("Usage access", "Shows which app opened, for the phone lock, and how long apps were in front, for screen time and a daily limit."),
         ("Notification access", "Holds back other apps' notifications during a block. The text of a notification is not read."),
         ("Do Not Disturb access", "Mutes other sounds during a block and, if enabled, turns the screen grey. Calls, alarms and messages still come through."),
+        ("Device admin", "Optional, for double tap to lock the screen. It can do nothing else."),
     ]
     perm_rows = "".join(f"<li><strong>{esc(a)}</strong><span>{esc(b)}</span></li>" for a, b in perms)
     desc = "Still is an Android launcher for timed focus blocks. It has no network access, no analytics and no accessibility service. Free software under the MIT licence."

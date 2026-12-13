@@ -38,7 +38,7 @@ class Sheet(private val style: Style, private val host: FrameLayout, private val
             if (searchable && options.size > SEARCHABLE) {
                 column.addView(searchField("Search") { query ->
                     for ((button, words) in buttons) button.isVisible(words.contains(query, ignoreCase = true))
-                }, MATCH, WRAP)
+                }, spaced())
             }
             // An app's own actions and the launcher's smaller ones sit on separate tiles.
             var group: LinearLayout? = null

@@ -9,6 +9,24 @@ the time.
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-13
+
+### Added
+- Double tap anywhere on Home locks the screen, and is the default. It uses a device admin that can only
+  lock; after such a lock Android asks for the PIN rather than a fingerprint. Offered in setup too.
+
+### Changed
+- A widget now takes the calendar card's place instead of sitting under it, one at a time, and only work
+  apps are offered: mail, calendars, to-do lists, notes, work chat and meetings.
+- With a double-tap action set, a tap on the clock, the date, an event or a widget waits a moment to see
+  whether a second follows.
+
+### Fixed
+- In Settings, a section's rows no longer run into the search field, which now shows on the first page only.
+
+### Removed
+- The "Calendar card" switch, and resizing and reordering of widgets.
+
 ## [2.3.0] - 2026-12-13
 
 ### Added

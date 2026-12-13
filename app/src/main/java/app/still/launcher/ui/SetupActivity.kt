@@ -47,7 +47,7 @@ class SetupActivity : BaseActivity() {
             setPadding(style.inner, dp(8), style.inner, dp(8))
         })
         group("To begin", Access.HOME, Access.USAGE)
-        group("If you like", Access.CALENDAR, Access.NOTIFICATIONS, Access.DO_NOT_DISTURB)
+        group("If you like", Access.CALENDAR, Access.NOTIFICATIONS, Access.DO_NOT_DISTURB, Access.SCREEN_LOCK)
 
         column.addView(style.text(
             "If Android calls a setting restricted: tap here for App info, then the three dots, " +
