@@ -8,8 +8,6 @@ on:
     paths: ['site/**', 'docs/**', 'README.md', 'CHANGELOG.md', 'SECURITY.md', 'CONTRIBUTING.md', '.github/workflows/pages.yml']
   pull_request:
     paths: ['site/**', 'docs/**', 'README.md', 'CHANGELOG.md', 'SECURITY.md', 'CONTRIBUTING.md', '.github/workflows/pages.yml']
-  release:
-    types: [published]
   workflow_dispatch:
 
 permissions:

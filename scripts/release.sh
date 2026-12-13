@@ -27,3 +27,5 @@ cp app/build/outputs/apk/release/app-release.apk "$apk"
 git tag -a "$tag" -m "Still $version"
 git push origin "$tag"
 gh release create "$tag" "$apk" "$apk.sha256" --title "Still $version" --notes "$notes"
+# A release's tag may not deploy the site, so ask main to, now that there is a new download.
+gh workflow run pages.yml --ref main
