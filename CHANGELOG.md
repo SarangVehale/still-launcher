@@ -9,6 +9,14 @@ the time.
 
 ## [Unreleased]
 
+### Added
+- Screen time in Stats: the total for a day, week, month or year, with the most used apps. It needs usage
+  access, is kept only on the phone and can be switched off. Focus figures are on a second view.
+
+### Changed
+- Switching on "Keep out of recent apps" now says to swipe away a card that is already listed, which
+  Android keeps until you do.
+
 ## [2.2.0] - 2026-12-09
 
 ### Added

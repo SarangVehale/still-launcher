@@ -35,7 +35,7 @@ New here? Follow the [walkthrough](docs/WALKTHROUGH.md).
 | **Focus** | Pomodoro first and largest, then 15 min, 45 min, 3 h and **End at**; an upright wheel with 5-minute buttons for any length; **Slide to start** |
 | **Allowed** | Can be hidden in Settings. The apps that stay open during a block, switches for music and for banking apps, and the three always allowed (phone, messages, camera) |
 | **Routines** | Off unless switched on in Settings. Three blocks that start by themselves: days, start and end |
-| **Stats** | A day, week, month or year at a time: total, bars, blocks finished and left early, streak, and which apps were turned away |
+| **Stats** | A day, week, month or year at a time. **Screen time**: total, bars and the most used apps (needs usage access). **Focus**: focused time, blocks finished and left early, streak, and which apps were turned away |
 
 Turned sideways, each tab splits into two columns and the tab bar moves to the left. During a
 block, sideways is a full-screen desk clock, which stays on while the phone charges.
@@ -53,7 +53,8 @@ on, up to 45 s). Settings → **Friction** can also ask **what for** first (you 
 letters; Stats lists the answers for the period) and set a **daily limit**: past it, the wait
 starts at 30 s and the box says how long you have used the app. The limit needs usage access.
 **Grayscale during blocks** (Android 15 and later) turns the screen grey while a block runs.
-None of this applies to an app opened from a link or a notification.
+None of this applies to an app opened from a link or a notification. An app already listed in
+recent apps stays listed until you swipe its card away once.
 
 **The dock.** Settings → Home screen → **Dock apps** adds, removes and reorders. Its icons are
 drawn as plain shapes of one size, without their round backgrounds (**Plain dock icons**).

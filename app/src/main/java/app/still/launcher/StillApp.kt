@@ -12,9 +12,12 @@ import app.still.launcher.block.Blocks
 import app.still.launcher.data.AppRepository
 import app.still.launcher.data.IconCache
 import app.still.launcher.data.Prefs
+import app.still.launcher.data.ScreenTimeStore
 
 /** Owns the process-wide objects. The one service is the optional phone lock. */
 class StillApp : Application() {
+    val screenTime by lazy { ScreenTimeStore(this) }
+
     lateinit var prefs: Prefs
         private set
     lateinit var icons: IconCache

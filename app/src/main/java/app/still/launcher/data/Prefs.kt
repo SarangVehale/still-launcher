@@ -97,6 +97,8 @@ class Prefs(context: Context) {
     /** Whether Still has switched the grey on, and the Do Not Disturb rule that does it. */
     var grayOn by Flag("gray_on", false)
     var grayRule by Action("gray_rule", "")
+    /** Keep a record of screen time for Stats. Needs usage access. */
+    var screenTime by Flag("screen_time", true)
     /** Today's opens and the reasons given stay on this phone and are not part of a backup. */
     private var openLines by Keys("opens")
     private var reasonLines by Keys("reasons")
@@ -402,6 +404,7 @@ class Prefs(context: Context) {
             put("rising_pause", risingPause)
             put("ask_why", askWhy)
             put("gray_blocks", grayBlocks)
+            put("screen_time", screenTime)
             put("daily_limit", dailyLimit)
             put("minutes", minutes)
             put("until", until)
@@ -554,7 +557,7 @@ class Prefs(context: Context) {
             Field.Keys("paused", MAX_KEYS), Field.Keys("names", MAX_KEYS),
             Field.Keys("off_recents", MAX_KEYS), Field.Keys("kept_recents", MAX_KEYS),
             Field.Flag("friction_distracting"), Field.Flag("rising_pause"), Field.Flag("ask_why"),
-            Field.Flag("gray_blocks"), Field.Number("daily_limit", Friction.LIMIT_CHOICES),
+            Field.Flag("gray_blocks"), Field.Flag("screen_time"), Field.Number("daily_limit", Friction.LIMIT_CHOICES),
             Field.Number("parachutes", (0..Parachutes.MAX).toList()),
             Field.Number("parachute_weeks", (0..10_000).toList()),
         )

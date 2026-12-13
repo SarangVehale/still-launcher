@@ -213,6 +213,8 @@ class HomeActivity : BaseActivity() {
         }
         still.blocks.changed()
         isDefaultHome = DefaultHome.isDefault(this)
+        // Android forgets after a few days, so the record is topped up without Stats being opened.
+        if (prefs.screenTime) still.screenTime.refresh(age = SIX_HOURS)
         render()
         search?.refresh()
         tick.run()
@@ -822,7 +824,10 @@ class HomeActivity : BaseActivity() {
             }
             if (apps.isPersonal(app)) {
                 val leftOut = prefs.leftOutOfRecents(app.key)
-                option("Keep out of recent apps", leftOut) { prefs.setLeftOutOfRecents(app.key, !leftOut) }
+                option("Keep out of recent apps", leftOut) {
+                    prefs.setLeftOutOfRecents(app.key, !leftOut)
+                    if (!leftOut) Toast.makeText(this, swipeAway(app.label), Toast.LENGTH_LONG).show()
+                }
             }
             option("Rename") { rename(app) }
             val hidden = app.key in prefs.hidden
@@ -842,6 +847,7 @@ class HomeActivity : BaseActivity() {
     fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
 
     private companion object {
+        const val SIX_HOURS = 6 * 60 * 60 * 1000L
         const val STATE_TAB = "tab"
         const val TRANSITION_MS = 140L
         const val MENU_SHORTCUTS = 4
@@ -879,3 +885,6 @@ object DefaultHome {
             }
     }
 }
+
+/** Android keeps a card it already lists, and no launcher can take it away. */
+private fun swipeAway(label: String) = "If $label is already in recent apps, swipe its card away once."
