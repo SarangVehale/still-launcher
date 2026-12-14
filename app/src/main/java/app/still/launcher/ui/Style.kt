@@ -100,6 +100,11 @@ class Style(val context: Context, private val prefs: Prefs) {
     val inner get() = context.dp(18)
     val radius get() = context.dp(24).toFloat()
 
+    /** For the timer: Outfit at its thinnest, so that it looks the same whatever the phone's font. */
+    val thin: AndroidTypeface by lazy {
+        AndroidTypeface.Builder(context.assets, "fonts/outfit.ttf").setFontVariationSettings("'wght' 100").build()
+    }
+
     val typeface: AndroidTypeface = font(prefs.typeface, strong = false)
     val strong: AndroidTypeface = font(prefs.typeface, strong = true)
 
