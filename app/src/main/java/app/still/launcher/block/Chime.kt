@@ -1,6 +1,5 @@
 package app.still.launcher.block
 
-import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioManager
@@ -16,9 +15,12 @@ object Chime {
     private const val RATE = 22_050
     private const val NOTE = RATE * 35 / 100
 
-    /** Says nothing on a phone set to silent or vibrate. */
-    fun play(context: Context) {
-        if (context.getSystemService(AudioManager::class.java).ringerMode != AudioManager.RINGER_MODE_NORMAL) return
+    /**
+     * Plays as media, which Do Not Disturb lets through, and so at the media volume. The caller
+     * says whether the phone is on silent: under Do Not Disturb its ringer mode cannot be trusted.
+     */
+    fun play(quiet: Boolean) {
+        if (quiet) return
         val samples = ShortArray(NOTE * 2) { i ->
             val pitch = if (i < NOTE) 659.26 else 880.0
             val time = (i % NOTE).toDouble() / RATE
@@ -28,7 +30,7 @@ object Chime {
         runCatching {
             val track = AudioTrack.Builder()
                 .setAudioAttributes(
-                    AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
+                    AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),
                 )
                 .setAudioFormat(

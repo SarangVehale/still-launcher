@@ -123,8 +123,8 @@ reset are locked.
   page may open in your browser, so allow the browser if you pay by card during blocks.
 * **Pomodoro**: rounds, focus and break are changed by tapping the time on the Focus tab, or in
   Settings. Everything is open in a break. **Wait for play after a break** holds each new focus time
-  until you tap play. A chime marks the end of each focus time and break, unless the phone is on
-  silent or vibrate.
+  until you tap play. A chime at the media volume marks the end of each focus time and break,
+  unless the phone was on silent or vibrate.
 * **Sound**: rain, waves, white noise or city, generated as it plays; fades over the last minute.
 
 ### Notifications

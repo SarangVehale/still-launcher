@@ -543,7 +543,10 @@ class HomeScreen(val activity: HomeActivity) {
             add(Icon.SKIP, if (resting) "Skip the break" else "Skip to the break") { activity.changeBlock { skip() } }
         }
         add(Icon.PLAY, "Resume") { activity.changeBlock { resume() } }
-        add(Icon.RESTART, "Start this round again") { activity.changeBlock { restartPeriod() } }
+        // A routine ends at its set time; starting it again would push that back.
+        if (session.pomodoro) {
+            add(Icon.RESTART, "Start this round again") { activity.changeBlock { restartPeriod() } }
+        }
         add(Icon.CLOSE, "End the block") { activity.requestLeave() }
         return line
     }

@@ -90,7 +90,7 @@ class Blocks(private val app: StillApp) {
         val ran = due != 0L && now >= due - 1000
         val session = prefs.session(now)
         due = if (session == null || session.paused) 0L else now + session.periodRemaining(now)
-        if (ran && prefs.chime) Chime.play(app)
+        if (ran && prefs.chime) Chime.play(if (prefs.silencing) prefs.quietPhone else quietRinger())
         val shut = session != null && !session.isOpen(now)
         if (shut) allowed = allowedPackages()
         silence(shut)
@@ -236,6 +236,7 @@ class Blocks(private val app: StillApp) {
             if (Build.VERSION.SDK_INT < 35) prefs.savedPolicy = manager.notificationPolicy.let {
                 listOf(it.priorityCategories, it.priorityCallSenders, it.priorityMessageSenders, it.suppressedVisualEffects)
             }
+            prefs.quietPhone = quietRinger()
             manager.notificationPolicy = openPolicy()
             manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
             prefs.silencing = true
@@ -248,6 +249,9 @@ class Blocks(private val app: StillApp) {
             prefs.silencing = false
         }
     }
+
+    private fun quietRinger() =
+        app.getSystemService(AudioManager::class.java).ringerMode != AudioManager.RINGER_MODE_NORMAL
 
     private fun openPolicy(): Policy {
         var categories = Policy.PRIORITY_CATEGORY_CALLS or Policy.PRIORITY_CATEGORY_REPEAT_CALLERS or
