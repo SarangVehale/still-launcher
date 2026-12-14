@@ -33,10 +33,10 @@ class ChoicesTest {
     }
 
     @Test fun youTubeIsNeverMusic() {
-        assertFalse(MusicApps.matches("com.google.android.youtube", declaredAudio = true))
-        assertTrue(MusicApps.matches("com.google.android.apps.youtube.music", declaredAudio = false))
-        assertTrue(MusicApps.matches("org.example.player", declaredAudio = true))
-        assertFalse(MusicApps.matches("com.reddit.frontpage", declaredAudio = false))
+        assertFalse(MusicApps.offered("com.google.android.youtube", declaredAudio = true))
+        assertTrue(MusicApps.offered("com.google.android.apps.youtube.music", declaredAudio = false))
+        assertTrue(MusicApps.offered("org.example.player", declaredAudio = true))
+        assertFalse(MusicApps.offered("com.reddit.frontpage", declaredAudio = false))
     }
 
     @Test fun theTallyCountsByDayAndApp() {

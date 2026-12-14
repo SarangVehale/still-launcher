@@ -40,7 +40,6 @@ class Prefs(context: Context) {
     // Appearance
     var showDate by Flag("show_date", true)
     var showBattery by Flag("show_battery", true)
-    var hideStatusBar by Flag("hide_status_bar", false)
     var textSize by Choice("text_size", TextSize.NORMAL, TextSize.entries)
     var typeface by Choice("typeface", Typeface.OUTFIT, Typeface.entries)
     var clockStyle by Choice("clock_style", ClockStyle.BLOCKS, ClockStyle.entries)
@@ -154,6 +153,21 @@ class Prefs(context: Context) {
 
     /** Pausing a block opens the whole phone; otherwise only the clock stops. */
     var pauseOpens by Flag("pause_opens", false)
+
+    /** After a break the next focus time waits, paused, until play is tapped. */
+    var waitAfterBreak by Flag("wait_after_break", false)
+
+    var chime by Flag("chime", true)
+
+    /** The apps the music switch keeps open; until some are picked, the known music players. */
+    var musicApps: List<String>
+        get() = musicLines
+        set(value) {
+            musicLines = value.distinct()
+            onBlockChange()
+        }
+    private var musicLines by Keys("music_apps")
+    val hasMusicApps get() = store.contains("music_apps")
     var banking by Flag("banking", true)
     /** The first-run screen has been seen. It belongs to this phone, so backups leave it out. */
     var setupDone by Flag("setup_done", false)
@@ -272,9 +286,6 @@ class Prefs(context: Context) {
     /** Set when a timed session ran out, until the home screen has said so. */
     var completedNotice by Flag("completed_notice", false)
 
-    /** How many times the running session has been lengthened. */
-    val extensions get() = store.getInt("extensions", 0)
-
     /** The running session, or null. Reading it ends a session whose time is up and starts a due routine. */
     fun session(now: Long = System.currentTimeMillis()): FocusSession? {
         if (store.getBoolean("focus_active", false)) {
@@ -288,6 +299,13 @@ class Prefs(context: Context) {
             if (session.paused && now - session.pausedAt > FocusSession.MAX_PAUSE) {
                 finish(session, session.pausedAt)
                 return dueRoutine(now)
+            }
+            val due = if (waitAfterBreak) session.focusDue(now) else null
+            if (due != null) {
+                record(session.focused(due))
+                val waiting = session.pause(due)
+                keep(waiting)
+                return waiting
             }
             if (!session.isExpired(now)) return session
             finish(session, session.endAt)
@@ -332,15 +350,6 @@ class Prefs(context: Context) {
         onBlockChange()
     }
 
-    fun extend(minutes: Int) {
-        val session = session() ?: return
-        store.edit()
-            .putLong("focus_end", session.extended(minutes).endAt)
-            .putInt("extensions", extensions + 1)
-            .apply()
-        onBlockChange()
-    }
-
     /** Stops the clock. The focus so far goes on record at once. */
     fun pause(now: Long = System.currentTimeMillis()) {
         val session = session(now)?.takeIf { !it.paused } ?: return
@@ -353,10 +362,10 @@ class Prefs(context: Context) {
         keep(session.resume(now))
     }
 
-    fun skipBreak(now: Long = System.currentTimeMillis()) {
-        val session = session(now)?.takeIf { it.isBreak(now) } ?: return
+    fun skip(now: Long = System.currentTimeMillis()) {
+        val session = session(now) ?: return
         record(session.focused(now))
-        keep(session.skipBreak(now))
+        keep(session.skip(now))
     }
 
     fun restartPeriod(now: Long = System.currentTimeMillis()) {
@@ -418,7 +427,6 @@ class Prefs(context: Context) {
         buildMap {
             put("show_date", showDate)
             put("show_battery", showBattery)
-            put("hide_status_bar", hideStatusBar)
             put("text_size", textSize.name)
             put("typeface", typeface.name)
             put("theme", theme.name)
@@ -427,6 +435,9 @@ class Prefs(context: Context) {
             put("schema", SCHEMA_VERSION)
             put("music", music)
             put("pause_opens", pauseOpens)
+            put("wait_after_break", waitAfterBreak)
+            put("chime", chime)
+            if (hasMusicApps) put("music_apps", musicApps)
             put("banking", banking)
             put("plain_icons", plainIcons)
             put("routines_shown", routinesShown)
@@ -578,7 +589,7 @@ class Prefs(context: Context) {
         val CYCLE_CHOICES = (1..FocusSession.MAX_CYCLES).toList()
 
         val SCHEMA: List<Field> = listOf(
-            Field.Flag("show_date"), Field.Flag("show_battery"), Field.Flag("hide_status_bar"),
+            Field.Flag("show_date"), Field.Flag("show_battery"),
             Field.choice<TextSize>("text_size"), Field.choice<Typeface>("typeface"),
             Field.choice<Theme>("theme"), Field.choice<Accent>("accent"),
             Field.choice<ClockStyle>("clock_style"), Field.Flag("letter_rail"),
@@ -595,7 +606,7 @@ class Prefs(context: Context) {
             Field.Keys("bag_0", ALLOWED), Field.Keys("bag_1", ALLOWED), Field.Keys("bag_2", ALLOWED),
             Field.Number("schema", (1..SCHEMA_VERSION).toList()),
             Field.Number("dark_from", HALF_HOURS), Field.Number("light_from", HALF_HOURS),
-            Field.Flag("music"), Field.Flag("pause_opens"), Field.Flag("banking"), Field.Flag("plain_icons"), Field.Flag("routines_shown"), Field.Flag("allowed_shown"), Field.Flag("desk_charging"), Field.Keys("tally", Tally.MAX_ENTRIES),
+            Field.Flag("music"), Field.Flag("pause_opens"), Field.Flag("wait_after_break"), Field.Flag("chime"), Field.Keys("music_apps", 100), Field.Flag("banking"), Field.Flag("plain_icons"), Field.Flag("routines_shown"), Field.Flag("allowed_shown"), Field.Flag("desk_charging"), Field.Keys("tally", Tally.MAX_ENTRIES),
             Field.Number("minutes", (1..FocusSession.MAX_MINUTES).toList()),
             Field.Number("custom_end", (0..1439).toList()),
             Field.Flag("pomodoro"), Field.Flag("until"), Field.choice<ExitRule>("exit_rule"),

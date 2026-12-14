@@ -111,7 +111,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs, priv
                 names[app.key]?.let { AppEntry(app.packageName, app.className, app.userSerial, it) } ?: app
             }.sortedWith { a, b -> collator.compare(a.label, b.label) }
             loaded = true
-            music = apps.filter { it.packageName in players }
+            audio = apps.filter { it.packageName in players }
             banking = apps.filter { it.packageName in payers }
             if (sorted.isNotEmpty()) {
                 always = alwaysAllowed(sorted)
@@ -122,15 +122,23 @@ class AppRepository(private val context: Context, private val prefs: Prefs, priv
         }
     }
 
-    /** Music and audiobook apps, which the "Music" setting keeps open. */
-    var music: List<AppEntry> = emptyList()
+    /** The audio apps on this phone, to choose from. */
+    var audio: List<AppEntry> = emptyList()
         private set
+
+    /** The apps the music switch keeps open. */
+    val music: List<AppEntry>
+        get() {
+            if (!prefs.hasMusicApps) return audio.filter { MusicApps.player(it.packageName) }
+            val picked = prefs.musicApps.toHashSet()
+            return audio.filter { it.packageName in picked }
+        }
 
     private fun isMusic(packageName: String): Boolean {
         val audio = runCatching {
             context.packageManager.getApplicationInfo(packageName, 0).category == ApplicationInfo.CATEGORY_AUDIO
         }.getOrDefault(false)
-        return MusicApps.matches(packageName, audio)
+        return MusicApps.offered(packageName, audio)
     }
 
     /** Banking and payment apps, which the "Banking" setting keeps open. */

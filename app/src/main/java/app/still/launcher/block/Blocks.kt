@@ -81,10 +81,16 @@ class Blocks(private val app: StillApp) {
         calling.remove(key)
     }
 
+    private var due = 0L
+
     fun sync() {
         main.removeCallbacks(run)
         val now = System.currentTimeMillis()
+        // Due is when the period on show runs out by itself; a button pressed before then is silent.
+        val ran = due != 0L && now >= due - 1000
         val session = prefs.session(now)
+        due = if (session == null || session.paused) 0L else now + session.periodRemaining(now)
+        if (ran && prefs.chime) Chime.play(app)
         val shut = session != null && !session.isOpen(now)
         if (shut) allowed = allowedPackages()
         silence(shut)
