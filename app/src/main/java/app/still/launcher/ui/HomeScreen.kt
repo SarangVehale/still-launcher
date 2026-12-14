@@ -778,8 +778,10 @@ class HomeScreen(val activity: HomeActivity) {
 
         // Say plainly whether the phone is locked or only this launcher.
         val shut = Blocks.lockReady(activity)
-        body.addView(timerButtons(session), fixed(if (compact) 48 else 60))
-        if (session.pomodoro || session.paused) {
+        // On a short screen the timer's buttons sit beside the slide, so that they cost no height.
+        if (!compact) body.addView(timerButtons(session), fixed(60))
+        // A short screen has no room to repeat what the end time's tile says.
+        if (session.pomodoro || (session.paused && !compact)) {
             periodLabel = caption(periodName(session, System.currentTimeMillis())).also {
                 body.addView(it, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(GAP * 2) })
             }
@@ -788,8 +790,16 @@ class HomeScreen(val activity: HomeActivity) {
         else "Phone lock is off: only Still is locked."
         body.addView(text(promise, Type.LABEL, colors.muted),
             LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(GAP * 2) })
-        body.addView(SlideControl(activity, style, "Slide to exit", Icon.PARACHUTE) { activity.requestLeave() },
-            fixed(if (compact) 54 else 72))
+        val slide = SlideControl(activity, style, "Slide to exit", Icon.PARACHUTE) { activity.requestLeave() }
+        if (compact) {
+            val bottom = row()
+            bottom.addView(slide, across(1f, bottom))
+            bottom.addView(timerButtons(session), LinearLayout.LayoutParams(activity.dp(if (session.paused) 120 else 64), MATCH)
+                .apply { marginStart = activity.dp(GAP) })
+            body.addView(bottom, fixed(54))
+        } else {
+            body.addView(slide, fixed(72))
+        }
         body.addView(dock(locked = true), fixed(if (compact) 48 else 56, top = GAP * 2))
         return frame
     }

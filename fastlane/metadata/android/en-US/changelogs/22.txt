@@ -1,0 +1,1 @@
+On short screens the pause button no longer squeezes the lock screen.
