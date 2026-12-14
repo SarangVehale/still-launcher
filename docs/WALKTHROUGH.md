@@ -4,7 +4,7 @@ The screenshots use sample data on an emulator.
 
 <a href="media/still-walkthrough.mp4"><img src="media/still-walkthrough.gif" width="260" alt="A short walkthrough: Home, search, Settings, Stats, the wait and a block"></a>
 
-A video of just over a minute: Home, search, searching Settings, the widget list, Stats and the tower, the wait before an app opens, and the start of a block. Recorded with version 2.5.0. Select it for the full-quality version.
+A video of about a minute and a half: Home, search, searching Settings, the widget list, Stats and the tower, the wait before an app opens, and a block with a pause. Select it for the full-quality version.
 
 ## 1. First run
 Install the APK, open **Still**, tap **Set as default launcher** and confirm.
@@ -57,28 +57,21 @@ Add the apps you need while working. Phone, messages and camera always open; mus
 banking apps stay open unless you switch that off.
 
 ## 5. Start a block
-<img src="screenshots/focus.png" width="260" alt="The Focus tab with Pomodoro selected">
+<img src="screenshots/focus.png" width="260" alt="The Focus tab with the Pomodoro">
 
-Pomodoro is selected to begin with. Or take 15, 45 minutes, 3 hours, **End at** a time, or turn
-the upright wheel for any length. Then **Slide to start**.
+There is one timer, a Pomodoro. Tap the time to change the number of rounds, the focus time and the
+break. Then **Slide to start**.
 
 ## 6. During a block
-<img src="screenshots/block.png" width="260" alt="A running block">
+<img src="screenshots/block.png" width="260" alt="A running block"> <img src="screenshots/paused.png" width="260" alt="A paused block">
 
-Tap **Apps** or swipe left for the allowed apps. **+15 min** extends, up to four times.
-**Slide to exit** ends early and costs a parachute.
+The screen holds the timer and nothing else to tap but **pause** and the phone, messages, camera and
+search. Swipe left for your other allowed apps.
 
-### Pause
-
-<img src="screenshots/paused.png" width="260" alt="A paused block">
-
-Need to step away? Tap pause instead of ending the block. The clock stops, and resume carries on
-where you left off; paused time is not counted as focus. The round arrow starts the current round
-again. During a Pomodoro break, the Focus tab has buttons to skip to the next round, pause, or end.
-
-The phone stays locked while paused, with calls and your allowed apps at hand. To have a pause open
-everything, turn on Settings → Blocks → **Pausing opens the phone** before the block starts. A
-pause left for 12 hours ends the block.
+Paused, the clock stops and the buttons become **play**, **start this round again** and **end**.
+Ending costs a parachute. The phone stays locked while paused; to have a pause open everything, turn
+on Settings → Blocks → **Pausing opens the phone** before the block starts. During a break, open the
+Focus tab, pause, and **skip** to go straight to the next round.
 
 ## 7. On a stand
 <img src="screenshots/desk.png" width="640" alt="The desk view, sideways">
@@ -109,7 +102,7 @@ Type a few letters, or a sum such as `1200*15%`.
 
 <img src="screenshots/settings.png" width="260" alt="Settings search showing the calendar or widget row">
 
-Settings has six sections: Blocks, Friction and stats, Look, Home screen, Search and gestures, and
+Settings has six sections: Blocks, Friction and stats, Appearance, Home screen, Search and gestures, and
 System. Type in the box at the top to find a setting without opening them.
 
 ## 11. Flip and Fold phones
@@ -138,7 +131,7 @@ on Android 11 or later that report a hinge angle do this; no permission is neede
 <img src="screenshots/cover.png" width="260" alt="A block on a small square outer screen">
 
 On a small outer screen Still shows the clock and dock, four block lengths, and during a block the
-countdown, **+15 min**, **Apps** and **Slide to exit**.
+timer, its button and the dock.
 
 Samsung and Motorola decide which apps may run there, so you have to allow Still first:
 

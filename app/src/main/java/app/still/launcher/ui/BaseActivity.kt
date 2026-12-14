@@ -103,7 +103,6 @@ abstract class BaseActivity : Activity() {
     /** Back with no sheet open. */
     protected abstract fun onBack()
 
-    protected fun showStatusBar(visible: Boolean) = showBars(status = visible, navigation = true)
 
     /** A hidden bar comes back for a moment with a swipe from its edge. */
     @Suppress("DEPRECATION")

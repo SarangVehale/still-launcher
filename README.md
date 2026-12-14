@@ -23,7 +23,7 @@ icons and code are Still's own.
 </p>
 <p><img src="docs/screenshots/desk.png" width="97%" alt="A block on a stand"></p>
 
-<p><a href="docs/media/still-walkthrough.mp4"><img src="docs/media/still-walkthrough.gif" width="26%" alt="A short walkthrough: Home, search, Settings, Stats, the wait and a block"></a><br><sub>A walkthrough of just over a minute, recorded with version 2.5.0. Select it for the full-quality version.</sub></p>
+<p><a href="docs/media/still-walkthrough.mp4"><img src="docs/media/still-walkthrough.gif" width="26%" alt="A short walkthrough: Home, search, Settings, Stats, the wait and a block"></a><br><sub>A walkthrough of about a minute and a half. Select it for the full-quality version.</sub></p>
 
 New here? Follow the [walkthrough](docs/WALKTHROUGH.md).
 
@@ -32,8 +32,8 @@ New here? Follow the [walkthrough](docs/WALKTHROUGH.md).
 | Tab | What is there |
 |---|---|
 | **Home** | The time (tap for alarms), date (tap for calendar), battery and next alarm; your calendar for the coming week; a dock with search, up to seven apps and the phone |
-| **Focus** | Pomodoro first and largest, then 15 min, 45 min, 3 h and **End at**; an upright wheel with 5-minute buttons for any length; **Slide to start** |
-| **Allowed** | Can be hidden in Settings. The apps that stay open during a block, switches for music and for banking apps, and the three always allowed (phone, messages, camera) |
+| **Focus** | One Pomodoro: large figures, a dot for each round and **Slide to start**. Tap the time to change rounds, focus and break |
+| **Allowed** | Can be hidden in Settings. The apps that stay open during a block, switches for music (tap its name to choose which apps) and for banking apps, and the three always allowed (phone, messages, camera) |
 | **Routines** | Off unless switched on in Settings. Three blocks that start by themselves: days, start and end |
 | **Stats** | A day, week, month or year at a time. **Screen time**: total, bars and the most used apps (needs usage access). **Focus**: focused time, blocks finished and left early, streak, and which apps were turned away |
 
@@ -60,7 +60,7 @@ recent apps stays listed until you swipe its card away once.
 drawn as plain shapes of one size, without their round backgrounds (**Plain dock icons**).
 
 **Swiping home.** The gesture animation belongs to your phone's own recents screen, which shows
-your wallpaper behind the app. Settings → Look → **Plain wallpaper in the theme colour** makes
+your wallpaper behind the app. Settings → Appearance → **Plain wallpaper in the theme colour** makes
 that blend in with Still, if you want your wallpaper replaced.
 
 **Touch and hold an app** for its own shortcuts, and to add it to the dock or move it left, **allow** it
@@ -92,35 +92,39 @@ processor-specific code, so one download runs on 32-bit and 64-bit phones with A
 **Settings** open as a short list of sections, with a search across all of them on the first page.
 Long lists of apps can be searched too.
 
-**Looks** (Settings → Look): themes Paper (light, the default), Graphite (warm dark),
+**Looks** (Settings → Appearance): themes Paper (light, the default), Graphite (warm dark),
 Classic (black), **Auto by time** (Paper by day, Graphite between two times you set) and
 **Follow phone** (Android's dark theme, which it can switch at sunset and sunrise); accents Ember, Red, Lime, Sky, Violet and Mono; typefaces Outfit, Space
 Grotesk and four system faces. Large figures can be blocks, dots or the typeface.
 
 ## Blocks
 
-While a block runs, home shows only the countdown, **+15 min** (up to four times), the end
-time, your parachutes, an **Apps** tile, **Slide to exit** and the dock. Search, All apps and
-gestures offer only the allowed apps. The allowed list, the exit rule, restore and reset are
-locked.
+While a block runs, home shows only the timer: **focus** or **break**, the time, a dot for each
+round, a potted plant that gains a leaf with each finished round, a **pause** button and a dock with
+the phone, messages, camera and search. Swipe left, or search, for your other allowed apps. Search,
+All apps and gestures offer only the allowed apps. The allowed list, the exit rule, restore and
+reset are locked.
 
-* **Pause** stops the clock, for a short errand or a toilet break; **resume** carries on where you
-  left off, and the paused time is not counted as focus. The phone stays locked unless
-  **Pausing opens the phone** is on (Settings → Blocks, off by default, fixed during a block).
-  While paused you can start the round again. A pause left for 12 hours ends the block.
+* **Pause** stops the clock; paused time is not counted as focus. Paused, the buttons are **play**,
+  **start this round again** and **end**. A break also has **skip**; so does a focus time when
+  ending early is free. The phone stays locked while paused unless **Pausing opens the phone** is on
+  (Settings → Blocks, off by default, fixed during a block). A pause left for 12 hours ends the block.
 * **Parachutes** end a block early. You start with 3, each full week of your tower adds one,
   and Settings adds or removes them. With none left, a block ends only when its time is up; a
   block over 3 hours, or a routine, will not start without one. **Ending early: Free** removes
   the cost.
-* **Music apps stay open** (on by default): apps that declare themselves audio apps, and common
-  players. YouTube is never counted as one.
+* **Music apps stay open** (on by default): music players such as YouTube Music, Spotify, Apple
+  Music, TIDAL and Qobuz. Tap **Music stays open** on the Allowed tab to tick or untick any audio app
+  on the phone; audiobook apps start unticked. YouTube is never offered.
 * **Banking and payment apps stay open** (on by default): apps that act as a payment card over
   NFC, common banks and UPI apps, apps with "bank" in their name, and apps that open payment
   links and are named like one. Shops and chat apps that can also take payments do not count.
   The Allowed tab names what was found; add any other app by hand. A bank's one-time-password
   page may open in your browser, so allow the browser if you pay by card during blocks.
-* **Pomodoro**: focus, break and up to 8 cycles are set in Settings; everything is open in a break,
-  which you can pause or skip.
+* **Pomodoro**: rounds, focus and break are changed by tapping the time on the Focus tab, or in
+  Settings. Everything is open in a break. **Wait for play after a break** holds each new focus time
+  until you tap play. A chime marks the end of each focus time and break, unless the phone is on
+  silent or vibrate.
 * **Sound**: rain, waves, white noise or city, generated as it plays; fades over the last minute.
 
 ### Notifications

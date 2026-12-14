@@ -12,7 +12,7 @@ Still is a home screen for people who use their phone for work and want it to st
 * Apps can be kept out of Android's recent apps.
 
 <b>Focus blocks</b>
-* Pomodoro, fixed lengths, or end at a time of your choosing.
+* One Pomodoro timer with pause, resume and a dot for each round.
 * During a block only the apps you allow will open. Phone, messages and camera always work, and music and banking apps stay open by default.
 * Optionally, only allowed apps may notify. Calls still come through.
 * Turned sideways on a charger, a block becomes a desk clock.

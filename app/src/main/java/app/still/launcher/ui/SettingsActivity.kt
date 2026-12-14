@@ -87,7 +87,6 @@ class SettingsActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         still.blocks.changed()
-        showStatusBar(!prefs.hideStatusBar)
         rebuild()
     }
 
@@ -159,6 +158,8 @@ class SettingsActivity : BaseActivity() {
         choice("Pomodoro cycles", prefs.pomodoroCycles, Prefs.CYCLE_CHOICES, { "$it" }, enabled = !locked) {
             prefs.pomodoroCycles = it
         }
+        toggle("Wait for play after a break", prefs.waitAfterBreak, enabled = !locked) { prefs.waitAfterBreak = it }
+        toggle("Chime when a round ends", prefs.chime) { prefs.chime = it }
         parachuteRow(enabled = !locked)
         toggle("Desk clock on a charger", prefs.deskCharging) { prefs.deskCharging = it }
         note("During a block on a charger, sideways, the screen stays on as a clock.")
@@ -196,7 +197,7 @@ class SettingsActivity : BaseActivity() {
         }
         note("For apps kept out of recent apps or set to pause. A daily limit needs usage access.")
 
-        section("Look")
+        section("Appearance")
         choice("Theme", prefs.theme, Theme.entries, {
             when (it) {
                 Theme.AUTO -> "Auto by time"
@@ -261,10 +262,6 @@ class SettingsActivity : BaseActivity() {
         toggle("Date and time line", prefs.showDate) { prefs.showDate = it }
         toggle("Battery percentage", prefs.showBattery) { prefs.showBattery = it }
         toggle("Letter rail in All apps", prefs.letterRail) { prefs.letterRail = it }
-        toggle("Hide status bar", prefs.hideStatusBar) {
-            prefs.hideStatusBar = it
-            showStatusBar(!it)
-        }
 
         section("Search and gestures")
         toggle("Recently used apps", prefs.recentsEnabled) {

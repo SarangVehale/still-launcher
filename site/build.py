@@ -303,10 +303,10 @@ def tile(icon, title, text):
 def build_home(ver, size_kb):
     root = ""
     features = "".join([
-        tile("1", "Focus blocks", "Start a Pomodoro, a block of 15 minutes, 45 minutes or 3 hours, or one that ends at a set time. During a block, Home shows the countdown, the end time and the apps you allowed."),
-        tile("2", "Pause and resume", "Stop the clock to step away and carry on where you left off. Skip a break or start a round again. The phone stays locked during a pause unless you set it to open."),
+        tile("1", "Focus blocks", "One timer, a Pomodoro: set the rounds, the focus time and the break, then slide to start. During a block, Home shows the timer and a dock with the phone, messages and camera."),
+        tile("2", "Pause and resume", "Stop the clock to step away and carry on where you left off. Skip a break, start a round again or end. The phone stays locked during a pause unless you set it to open."),
         tile("3", "Phone lock", "While a block runs, opening an app that is not allowed returns you to Still within about a second. The lock uses usage access, not an accessibility service, so payment apps continue to work."),
-        tile("4", "Apps that always open", "Phone, messages and camera always open. Music apps and banking apps stay open by default, and you can turn either off."),
+        tile("4", "Apps that always open", "Phone, messages and camera always open. Music players and banking apps stay open by default. You can choose which music apps, or turn either off."),
         tile("5", "Friction", "Apps such as YouTube and Instagram open after a wait that increases with each open that day. Optionally, Still asks what you are opening the app for, and applies a longer wait once a daily limit is passed."),
         tile("6", "Recent apps", "Apps opened from Still can be kept out of Android's recent apps list, so returning to one means opening it again from Still."),
         tile("7", "Calendar", "Home lists the next seven days of events from the calendars on the phone, with a Join button for meeting links. Access is read only. A widget from a mail, to-do or other work app can stand in its place."),
@@ -320,8 +320,8 @@ def build_home(ver, size_kb):
         f'<figure><img src="screenshots/{n}.png" alt="{alt}" loading="lazy"><figcaption>{cap}</figcaption></figure>'
         for n, alt, cap in [
             ("home", "Still's Home tab: a block clock, the week's events and the dock", "Home"),
-            ("focus", "The Focus tab with Pomodoro selected", "Focus"),
-            ("block", "A running block with a countdown and the Apps tile", "A block"),
+            ("focus", "The Focus tab with the Pomodoro timer", "Focus"),
+            ("block", "A running block: the timer and a dock of essentials", "A block"),
             ("paused", "A paused block with resume and start-again buttons", "Paused"),
             ("stats", "Screen time for a week", "Stats"),
             ("settings", "Searching Settings for the widget row", "Settings search"),
@@ -376,10 +376,10 @@ def build_home(ver, size_kb):
 </video>
 <div class="steps">
 <h3>A typical block</h3>
-<p class="muted">A one-minute recording of the setup screen, the wait before an app opens and a block, using sample data.</p>
+<p class="muted">A recording of about a minute and a half: search, Settings, Stats, the wait before an app opens and a block, using sample data.</p>
 <ol>
 <li>On the Allowed tab, choose the apps that stay open.</li>
-<li>On the Focus tab, choose a length and slide to start. Pomodoro is selected by default.</li>
+<li>On the Focus tab, tap the time to set your Pomodoro, then slide to start.</li>
 <li>Other apps return you to Still until the block ends. Their notifications are held back.</li>
 <li>Afterwards, Stats shows your focused time and the apps that were turned away.</li>
 </ol>

@@ -14,6 +14,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.TextView
 import app.still.launcher.core.AppEntry
 import app.still.launcher.core.Tally
 import app.still.launcher.core.AppKey
@@ -88,7 +89,9 @@ class AllowedTab(private val screen: HomeScreen) {
         }
         right.addView(always, screen.fixed(if (screen.compact) 56 else 72, top = screen.gap(right)))
 
-        right.addView(keepOpen("Music stays open", activity.apps.music, prefs.music, editable) { prefs.music = it },
+        right.addView(keepOpen("Music stays open", activity.apps.music, prefs.music, editable, ::chooseMusic) {
+            prefs.music = it
+        },
             LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(GAP) })
         right.addView(keepOpen("Banking stays open", activity.apps.banking, prefs.banking, editable) { prefs.banking = it },
             LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(GAP) })
@@ -101,13 +104,15 @@ class AllowedTab(private val screen: HomeScreen) {
         found: List<AppEntry>,
         on: Boolean,
         editable: Boolean,
+        /** Opens the list behind the row; without it the whole row is the switch. */
+        pick: (() -> Unit)? = null,
         save: (Boolean) -> Unit,
     ): View = screen.row().apply {
         val padding = activity.dp(if (screen.compact) 8 else 12)
         gravity = Gravity.CENTER_VERTICAL
         background = style.card(colors.surface)
         setPadding(activity.dp(20), padding, activity.dp(20), padding)
-        addView(screen.column().apply {
+        val names = screen.column().apply {
             addView(style.text(title, Type.BODY).apply { typeface = style.strong })
             addView(style.text(found.joinToString(", ") { it.label }.ifEmpty { "None found" }, Type.LABEL, colors.muted)
                 .apply {
@@ -115,15 +120,53 @@ class AllowedTab(private val screen: HomeScreen) {
                     ellipsize = TextUtils.TruncateAt.END
                     setPadding(0, activity.dp(4), 0, 0)
                 })
-        }, LinearLayout.LayoutParams(0, WRAP, 1f).apply { marginEnd = activity.dp(12) })
-        addView(Switch(activity, colors, on))
-        contentDescription = "$title, ${if (on) "on" else "off"}"
-        if (editable) {
-            isFocusable = true
-            setOnClickListener {
-                save(!on)
-                activity.allowedChanged()
+        }
+        addView(names, LinearLayout.LayoutParams(0, WRAP, 1f).apply { marginEnd = activity.dp(12) })
+        val switch = Switch(activity, colors, on)
+        addView(switch)
+        val state = "$title, ${if (on) "on" else "off"}"
+        fun tap(view: View, action: () -> Unit) {
+            view.isFocusable = true
+            view.setOnClickListener { action() }
+        }
+        val toggle = {
+            save(!on)
+            activity.allowedChanged()
+        }
+        if (pick == null) {
+            contentDescription = state
+            if (editable) tap(this, toggle)
+        } else {
+            names.contentDescription = "Choose music apps"
+            switch.contentDescription = state
+            if (editable) {
+                tap(names, pick)
+                tap(switch, toggle)
             }
+        }
+    }
+
+    /** Ticks which audio apps the music switch keeps open. */
+    private fun chooseMusic() {
+        val apps = activity.apps.audio.distinctBy { it.packageName }
+        val message = if (apps.isEmpty()) "No audio apps found on this phone." else "Ticked apps open during a block."
+        activity.sheet.custom("Music", message, close = "Done") { column ->
+            val picked = activity.apps.music.mapTo(LinkedHashSet()) { it.packageName }
+            val list = screen.column().also { style.tile(it, vertical = 8) }
+            for (app in apps) {
+                fun label() = if (app.packageName in picked) style.withPoint(app.label) else app.label
+                lateinit var button: TextView
+                button = style.button(label(), Type.APP, colors.text) {
+                    if (!picked.remove(app.packageName)) picked.add(app.packageName)
+                    prefs.musicApps = picked.toList()
+                    button.text = label()
+                    button.isSelected = app.packageName in picked
+                    activity.allowedChanged()
+                }
+                button.isSelected = app.packageName in picked
+                list.addView(button, MATCH, WRAP)
+            }
+            if (apps.isNotEmpty()) column.addView(list, MATCH, WRAP)
         }
     }
 

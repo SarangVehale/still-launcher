@@ -43,11 +43,22 @@ data class FocusSession(
         moved(now - pausedAt).copy(pausedAt = 0, countedFrom = now)
     }
 
-    /** Ends a break now and starts the next round; anything else is left as it is. */
-    fun skipBreak(now: Long): FocusSession {
-        if (!isBreak(now)) return this
+    /** Ends the focus time or break on show and starts what comes after it. Only a Pomodoro has one. */
+    fun skip(now: Long): FocusSession {
+        if (!pomodoro || isExpired(now)) return this
         val skipped = moved(-periodRemaining(now))
         return if (paused) skipped else skipped.copy(countedFrom = now)
+    }
+
+    /**
+     * The moment a break ran out and the next focus time should have started, if nobody has
+     * resumed or skipped since. Used when focus times wait for play.
+     */
+    fun focusDue(now: Long): Long? {
+        if (!pomodoro || paused) return null
+        val cycle = (work + rest) * MINUTE
+        val next = startAt + ((countedFrom - startAt).coerceAtLeast(0) / cycle + 1) * cycle
+        return next.takeIf { it <= now && it < endAt }
     }
 
     /** Puts the current round, break or block back to its full length. */

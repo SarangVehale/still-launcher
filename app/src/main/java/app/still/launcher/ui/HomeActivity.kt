@@ -283,7 +283,7 @@ class HomeActivity : BaseActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
-            if (prefs.hideStatusBar || screen.desk) fitSystemBars()
+            if (screen.desk) fitSystemBars()
             search?.onWindowFocused()
         }
     }
@@ -325,7 +325,7 @@ class HomeActivity : BaseActivity() {
 
     /** Called after every layout: the desk view takes the whole screen. */
     fun fitSystemBars() {
-        showBars(status = !prefs.hideStatusBar && !screen.desk, navigation = !screen.desk)
+        showBars(status = !screen.desk, navigation = !screen.desk)
         fitDesk()
     }
 
@@ -636,12 +636,7 @@ class HomeActivity : BaseActivity() {
 
     fun startSession() {
         val now = System.currentTimeMillis()
-        val session = if (prefs.pomodoro) {
-            FocusSession.pomodoro(now, prefs.pomodoroWork, prefs.pomodoroRest, prefs.pomodoroCycles)
-        } else {
-            followEndTime()
-            FocusSession.start(now, prefs.minutes)
-        }
+        val session = FocusSession.pomodoro(now, prefs.pomodoroWork, prefs.pomodoroRest, prefs.pomodoroCycles)
         if (prefs.exitRule == ExitRule.PARACHUTE && prefs.parachutes().count == 0 &&
             session.remaining(now) > FocusSession.LONG_MINUTES * FocusSession.MINUTE
         ) {
@@ -664,12 +659,6 @@ class HomeActivity : BaseActivity() {
         if (!isLocked()) screen.show(Tab.SESSION)
         render()
         search?.refresh()
-        tick.run()
-    }
-
-    fun extend(minutes: Int) {
-        prefs.extend(minutes)
-        render()
         tick.run()
     }
 
@@ -728,39 +717,29 @@ class HomeActivity : BaseActivity() {
             "To leave blocks freely instead, change Ending early in Settings.",
     )
 
-    /** Keeps an "Until" block ending at its time; once that is out of reach it becomes a plain length. */
-    fun followEndTime() {
-        if (!prefs.until) return
-        val time = LocalTime.now()
-        val length = Math.floorMod(prefs.customEnd - (time.hour * 60 + time.minute), 24 * 60)
-        if (length in 1..FocusSession.MAX_MINUTES) prefs.minutes = length else prefs.until = false
-    }
-
-    /** The custom length: pick the time the block should end. */
-    fun chooseEndTime() {
-        var end = prefs.customEnd
-        sheet.custom("Block until", "Turn the wheel to the time you want to be done. Up to 12 hours.") { column ->
-            val figures = screen.figures(tall = 72).apply { text = screen.time(end) }
-            column.addView(figures, MATCH, dp(110))
-            val wheel = Wheel(this, style.colors, vertical = false, "End time") { delta ->
-                end = Math.floorMod(end + delta * 5, 24 * 60)
-                figures.text = screen.time(end)
-            }.apply { background = style.card(style.colors.surface) }
-            column.addView(wheel, MATCH, dp(84))
-            column.addView(style.pill("Set", filled = true) {
-                val time = LocalTime.now()
-                val length = Math.floorMod(end - (time.hour * 60 + time.minute), 24 * 60)
-                if (length !in 1..FocusSession.MAX_MINUTES) {
-                    toast("Choose a time within the next 12 hours")
-                } else {
-                    sheet.dismiss()
-                    prefs.customEnd = end
-                    prefs.minutes = length
-                    prefs.until = true
-                    prefs.pomodoro = false
+    /** Rounds, focus and break, changed where the timer is shown. */
+    fun choosePomodoro() {
+        sheet.custom("Pomodoro", null, close = "Done") { column ->
+            fun row(name: String, choices: List<Int>, unit: String, read: () -> Int, save: (Int) -> Unit) {
+                val value = style.text("${read()}$unit", Type.APP, style.colors.text).apply { gravity = Gravity.CENTER }
+                fun step(by: Int) {
+                    val at = choices.indexOf(read()).coerceAtLeast(0)
+                    save(choices[(at + by).coerceIn(0, choices.lastIndex)])
+                    value.text = "${read()}$unit"
                     render()
                 }
-            }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(10) })
+                val line = screen.row().apply { gravity = Gravity.CENTER_VERTICAL }
+                line.addView(style.text(name, Type.BODY), LinearLayout.LayoutParams(0, WRAP, 1f))
+                line.addView(style.button("‹", Type.TITLE) { step(-1) }.apply { contentDescription = "$name less" },
+                    dp(52), dp(52))
+                line.addView(value, LinearLayout.LayoutParams(dp(92), WRAP))
+                line.addView(style.button("›", Type.TITLE) { step(1) }.apply { contentDescription = "$name more" },
+                    dp(52), dp(52))
+                column.addView(line, MATCH, WRAP)
+            }
+            row("Rounds", Prefs.CYCLE_CHOICES, "", { prefs.pomodoroCycles }) { prefs.pomodoroCycles = it }
+            row("Focus", Prefs.WORK_CHOICES, " min", { prefs.pomodoroWork }) { prefs.pomodoroWork = it }
+            row("Break", Prefs.REST_CHOICES, " min", { prefs.pomodoroRest }) { prefs.pomodoroRest = it }
         }
     }
 

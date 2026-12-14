@@ -9,6 +9,26 @@ the time.
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-15
+
+### Changed
+- One timer: a Pomodoro. The Focus tab and the block screen show large thin figures, a dot for each
+  round and a plant that grows. Tap the time to change rounds, focus and break.
+- During a block the screen has no tiles. **Pause** is the only button; paused, there are play, start
+  again and end. The dock holds only the phone, messages, camera and search. Swipe left for your
+  other allowed apps.
+- Only music players stay open with music. Audiobook and other audio apps do not, unless ticked.
+- **Look** in Settings is now **Appearance**.
+
+### Added
+- Choose the music apps from the Allowed tab.
+- A chime at the end of each focus time and break, and **Wait for play after a break**.
+
+### Removed
+- The 15 minute, 45 minute, 3 hour, End at and any-length blocks, +15 minutes, and the Apps tile.
+  Routines still run from their start time to their end time.
+- **Hide status bar**, which left the space empty.
+
 ## [2.7.1] - 2026-12-14
 
 ### Fixed

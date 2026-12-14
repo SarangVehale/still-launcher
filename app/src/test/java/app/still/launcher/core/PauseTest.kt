@@ -45,12 +45,15 @@ class PauseTest {
     @Test
     fun aBreakCanBeSkippedAndWorkCannot() {
         assertTrue(rounds.isBreak(at(27)))
-        val skipped = rounds.skipBreak(at(27))
+        val skipped = rounds.skip(at(27))
         assertFalse(skipped.isBreak(at(27)))
         assertEquals(25 * MINUTE, skipped.periodRemaining(at(27)))
         assertEquals(2, skipped.round(at(27)))
-        assertEquals(rounds, rounds.skipBreak(at(10)))
-        assertEquals(plain, plain.skipBreak(at(10)))
+        // Skipping a focus time goes to its break, and counts none of the time left out.
+        val early = rounds.copy(countedFrom = at(10)).skip(at(10))
+        assertTrue(early.isBreak(at(10)))
+        assertEquals(0, minutes(early.focused(at(10))))
+        assertEquals(plain, plain.skip(at(10)))
     }
 
     @Test
@@ -67,5 +70,17 @@ class PauseTest {
         assertEquals(1, rounds.round(at(0)))
         assertEquals(2, rounds.round(at(31)))
         assertEquals(0, plain.rounds)
+    }
+
+    @Test
+    fun aFocusTimeIsDueOnceABreakRunsOut() {
+        assertEquals(null, rounds.focusDue(at(29)))
+        assertEquals(at(30), rounds.focusDue(at(31)))
+        val waiting = rounds.pause(at(30))
+        assertFalse(waiting.isBreak(at(90)))
+        assertEquals(25 * MINUTE, waiting.periodRemaining(at(90)))
+        assertEquals(null, waiting.resume(at(40)).focusDue(at(41)))
+        assertEquals(at(70), waiting.resume(at(40)).focusDue(at(71)))
+        assertEquals(null, plain.focusDue(at(31)))
     }
 }
