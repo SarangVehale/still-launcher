@@ -304,13 +304,17 @@ def build_home(ver, size_kb):
     root = ""
     features = "".join([
         tile("1", "Focus blocks", "Start a Pomodoro, a block of 15 minutes, 45 minutes or 3 hours, or one that ends at a set time. During a block, Home shows the countdown, the end time and the apps you allowed."),
-        tile("2", "Phone lock", "While a block runs, opening an app that is not allowed returns you to Still within about a second. The lock uses usage access, not an accessibility service, so payment apps continue to work."),
-        tile("3", "Apps that always open", "Phone, messages and camera always open. Music apps and banking apps stay open by default, and you can turn either off."),
-        tile("4", "Friction", "Apps such as YouTube and Instagram open after a wait that increases with each open that day. Optionally, Still asks what you are opening the app for, and applies a longer wait once a daily limit is passed."),
-        tile("5", "Recent apps", "Apps opened from Still can be kept out of Android's recent apps list, so returning to one means opening it again from Still."),
-        tile("6", "Calendar", "Home lists the next seven days of events from the calendars on the phone, with a Join button for meeting links. Access is read only. A widget from a mail, to-do or other work app can stand in its place."),
-        tile("7", "Statistics", "Stats show screen time and the most used apps by day, week, month or year, and your focus blocks, with those you finished or ended early."),
-        tile("8", "Desk clock and grayscale", "On a charger, a sideways phone shows a full-screen countdown. On Android 15 and later, the screen can turn grey during a block."),
+        tile("2", "Pause and resume", "Stop the clock to step away and carry on where you left off. Skip a break or start a round again. The phone stays locked during a pause unless you set it to open."),
+        tile("3", "Phone lock", "While a block runs, opening an app that is not allowed returns you to Still within about a second. The lock uses usage access, not an accessibility service, so payment apps continue to work."),
+        tile("4", "Apps that always open", "Phone, messages and camera always open. Music apps and banking apps stay open by default, and you can turn either off."),
+        tile("5", "Friction", "Apps such as YouTube and Instagram open after a wait that increases with each open that day. Optionally, Still asks what you are opening the app for, and applies a longer wait once a daily limit is passed."),
+        tile("6", "Recent apps", "Apps opened from Still can be kept out of Android's recent apps list, so returning to one means opening it again from Still."),
+        tile("7", "Calendar", "Home lists the next seven days of events from the calendars on the phone, with a Join button for meeting links. Access is read only. A widget from a mail, to-do or other work app can stand in its place."),
+        tile("8", "Statistics", "Stats show screen time and the most used apps by day, week, month or year, and your focus blocks, with those you finished or ended early."),
+        tile("9", "Desk clock and grayscale", "On a charger, a sideways phone shows a full-screen countdown. On Android 15 and later, the screen can turn grey during a block."),
+        tile("10", "Foldables and tablets", "Two columns on wide screens. A half folded Flip or Fold puts the countdown on one side of the hinge and the controls on the other, and a small outer screen has its own layout."),
+        tile("11", "Search", "Swipe down to search your apps, or type a sum such as 1200*15% to see the answer. A swipe up lists everything from A to Z."),
+        tile("12", "Backup", "Save your settings to a file of your choosing and restore them from it. No account is needed."),
     ])
     shots = "".join(
         f'<figure><img src="screenshots/{n}.png" alt="{alt}" loading="lazy"><figcaption>{cap}</figcaption></figure>'
@@ -318,11 +322,13 @@ def build_home(ver, size_kb):
             ("home", "Still's Home tab: a block clock, the week's events and the dock", "Home"),
             ("focus", "The Focus tab with Pomodoro selected", "Focus"),
             ("block", "A running block with a countdown and the Apps tile", "A block"),
+            ("paused", "A paused block with resume and start-again buttons", "Paused"),
             ("stats", "Screen time for a week", "Stats"),
             ("settings", "Searching Settings for the widget row", "Settings search"),
             ("widgets", "The widget list, limited to work apps", "Work widgets"),
             ("unfolded", "Home in two columns on an unfolded screen", "Unfolded"),
             ("tabletop", "A block on a half folded Flip phone", "Half folded"),
+            ("book", "A block on a half folded Fold phone", "Held like a book"),
             ("cover", "A block on a small square outer screen", "Outer screen"),
         ]
     )

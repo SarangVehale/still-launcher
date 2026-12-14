@@ -151,6 +151,9 @@ class Prefs(context: Context) {
     val hasAllowed get() = store.contains("bag_0")
     /** Music and audiobook apps stay open without being listed. */
     var music by Flag("music", true)
+
+    /** Pausing a block opens the whole phone; otherwise only the clock stops. */
+    var pauseOpens by Flag("pause_opens", false)
     var banking by Flag("banking", true)
     /** The first-run screen has been seen. It belongs to this phone, so backups leave it out. */
     var setupDone by Flag("setup_done", false)
@@ -275,10 +278,17 @@ class Prefs(context: Context) {
     /** The running session, or null. Reading it ends a session whose time is up and starts a due routine. */
     fun session(now: Long = System.currentTimeMillis()): FocusSession? {
         if (store.getBoolean("focus_active", false)) {
+            val start = store.getLong("focus_start", now)
             val session = FocusSession(
-                store.getLong("focus_start", now), store.getLong("focus_end", 0),
+                start, store.getLong("focus_end", 0),
                 store.getInt("focus_work", 0), store.getInt("focus_rest", 0),
+                store.getLong("focus_paused", 0), store.getLong("focus_counted", start),
+                openWhenPaused = pauseOpens,
             )
+            if (session.paused && now - session.pausedAt > FocusSession.MAX_PAUSE) {
+                finish(session, session.pausedAt)
+                return dueRoutine(now)
+            }
             if (!session.isExpired(now)) return session
             finish(session, session.endAt)
             // An unlimited session left over from an older version is dropped without a word.
@@ -314,6 +324,8 @@ class Prefs(context: Context) {
             .putInt("focus_work", session.work)
             .putInt("focus_rest", session.rest)
             .putBoolean("focus_routine", routine)
+            .remove("focus_paused")
+            .remove("focus_counted")
             .remove("extensions")
             .putBoolean("completed_notice", false)
             .apply()
@@ -327,6 +339,45 @@ class Prefs(context: Context) {
             .putInt("extensions", extensions + 1)
             .apply()
         onBlockChange()
+    }
+
+    /** Stops the clock. The focus so far goes on record at once. */
+    fun pause(now: Long = System.currentTimeMillis()) {
+        val session = session(now)?.takeIf { !it.paused } ?: return
+        record(session.focused(now))
+        keep(session.pause(now))
+    }
+
+    fun resume(now: Long = System.currentTimeMillis()) {
+        val session = session(now)?.takeIf { it.paused } ?: return
+        keep(session.resume(now))
+    }
+
+    fun skipBreak(now: Long = System.currentTimeMillis()) {
+        val session = session(now)?.takeIf { it.isBreak(now) } ?: return
+        record(session.focused(now))
+        keep(session.skipBreak(now))
+    }
+
+    fun restartPeriod(now: Long = System.currentTimeMillis()) {
+        val session = session(now) ?: return
+        record(session.focused(now))
+        keep(session.restartPeriod(now))
+    }
+
+    /** Saves where a running session has got to. */
+    private fun keep(session: FocusSession) {
+        store.edit()
+            .putLong("focus_start", session.startAt)
+            .putLong("focus_end", session.endAt)
+            .putLong("focus_paused", session.pausedAt)
+            .putLong("focus_counted", session.countedFrom)
+            .apply()
+        onBlockChange()
+    }
+
+    private fun record(spans: List<LongRange>) {
+        historyLines = History.encode(History.add(history(), spans, ZoneId.systemDefault()))
     }
 
     /** Ends the session before its time, spending a parachute if [spend]. */
@@ -349,6 +400,7 @@ class Prefs(context: Context) {
         store.edit()
             .remove("focus_active").remove("focus_start").remove("focus_end")
             .remove("focus_work").remove("focus_rest").remove("focus_routine").remove("extensions")
+            .remove("focus_paused").remove("focus_counted")
             .apply()
         onBlockChange()
     }
@@ -374,6 +426,7 @@ class Prefs(context: Context) {
             put("light_from", lightFrom)
             put("schema", SCHEMA_VERSION)
             put("music", music)
+            put("pause_opens", pauseOpens)
             put("banking", banking)
             put("plain_icons", plainIcons)
             put("routines_shown", routinesShown)
@@ -542,7 +595,7 @@ class Prefs(context: Context) {
             Field.Keys("bag_0", ALLOWED), Field.Keys("bag_1", ALLOWED), Field.Keys("bag_2", ALLOWED),
             Field.Number("schema", (1..SCHEMA_VERSION).toList()),
             Field.Number("dark_from", HALF_HOURS), Field.Number("light_from", HALF_HOURS),
-            Field.Flag("music"), Field.Flag("banking"), Field.Flag("plain_icons"), Field.Flag("routines_shown"), Field.Flag("allowed_shown"), Field.Flag("desk_charging"), Field.Keys("tally", Tally.MAX_ENTRIES),
+            Field.Flag("music"), Field.Flag("pause_opens"), Field.Flag("banking"), Field.Flag("plain_icons"), Field.Flag("routines_shown"), Field.Flag("allowed_shown"), Field.Flag("desk_charging"), Field.Keys("tally", Tally.MAX_ENTRIES),
             Field.Number("minutes", (1..FocusSession.MAX_MINUTES).toList()),
             Field.Number("custom_end", (0..1439).toList()),
             Field.Flag("pomodoro"), Field.Flag("until"), Field.choice<ExitRule>("exit_rule"),

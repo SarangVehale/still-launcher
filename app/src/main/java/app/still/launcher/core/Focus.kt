@@ -6,16 +6,71 @@ package app.still.launcher.core
  *
  * With [work] and [rest] above zero the session alternates between them (Pomodoro) and the
  * launcher is open during the rests.
+ *
+ * While paused ([pausedAt] above zero) the clock stands still; resuming moves both ends of the
+ * session on by the length of the pause. Focus before [countedFrom] is already on record.
  */
-data class FocusSession(val startAt: Long, val endAt: Long, val work: Int = 0, val rest: Int = 0) {
+data class FocusSession(
+    val startAt: Long,
+    val endAt: Long,
+    val work: Int = 0,
+    val rest: Int = 0,
+    val pausedAt: Long = 0,
+    val countedFrom: Long = startAt,
+    val openWhenPaused: Boolean = false,
+) {
     val pomodoro get() = work > 0 && rest > 0
+    val paused get() = pausedAt > 0
 
-    fun isExpired(now: Long) = now >= endAt
-    fun remaining(now: Long) = (endAt - now).coerceAtLeast(0L)
+    /** The moment the session has got to: it stays put during a pause. */
+    private fun at(now: Long) = if (paused) pausedAt else now
 
-    private fun phase(now: Long) = (now - startAt).coerceAtLeast(0L) % ((work + rest) * MINUTE)
+    fun isExpired(now: Long) = at(now) >= endAt
+    fun remaining(now: Long) = (endAt - at(now)).coerceAtLeast(0L)
+
+    private fun phase(now: Long) = (at(now) - startAt).coerceAtLeast(0L) % ((work + rest) * MINUTE)
 
     fun isBreak(now: Long) = pomodoro && !isExpired(now) && phase(now) >= work * MINUTE
+
+    /** The whole phone may be used: a Pomodoro break, or a pause set to open it. */
+    fun isOpen(now: Long) = isBreak(now) || (paused && openWhenPaused)
+
+    fun pause(now: Long) = if (paused) this else copy(pausedAt = now, countedFrom = now)
+
+    fun resume(now: Long) = if (!paused) {
+        this
+    } else {
+        moved(now - pausedAt).copy(pausedAt = 0, countedFrom = now)
+    }
+
+    /** Ends a break now and starts the next round; anything else is left as it is. */
+    fun skipBreak(now: Long): FocusSession {
+        if (!isBreak(now)) return this
+        val skipped = moved(-periodRemaining(now))
+        return if (paused) skipped else skipped.copy(countedFrom = now)
+    }
+
+    /** Puts the current round, break or block back to its full length. */
+    fun restartPeriod(now: Long): FocusSession {
+        val length = when {
+            !pomodoro -> endAt - startAt
+            isBreak(now) -> rest * MINUTE
+            else -> work * MINUTE
+        }
+        val done = if (pomodoro) length - periodRemaining(now) else length - remaining(now)
+        val again = moved(done.coerceAtLeast(0))
+        return if (paused) again else again.copy(countedFrom = now)
+    }
+
+    private fun moved(by: Long) = copy(startAt = startAt + by, endAt = endAt + by)
+
+    /** How many rounds of work a Pomodoro has, and which one it is on, counting from 1. */
+    val rounds get() = if (pomodoro) ((endAt - startAt) / MINUTE + rest).toInt() / (work + rest) else 0
+    fun round(now: Long) = if (pomodoro) {
+        (((at(now) - startAt).coerceAtLeast(0) / ((work + rest) * MINUTE)).toInt() + 1).coerceAtMost(rounds)
+    } else {
+        0
+    }
 
     /** Time left in the current work or rest period; the whole remainder without Pomodoro. */
     fun periodRemaining(now: Long): Long {
@@ -40,10 +95,14 @@ data class FocusSession(val startAt: Long, val endAt: Long, val work: Int = 0, v
     fun focused(until: Long): List<LongRange> {
         // Versions before 1.3.0 stored an end of 0 for a session with no limit.
         if (endAt <= startAt) return emptyList()
-        val end = until.coerceIn(startAt, endAt)
-        if (!pomodoro) return listOf(startAt until end)
-        val cycle = (work + rest) * MINUTE
-        return (startAt until end step cycle).map { it until minOf(it + work * MINUTE, end) }
+        val end = at(until).coerceIn(startAt, endAt)
+        val spans = if (!pomodoro) {
+            listOf(startAt until end)
+        } else {
+            val cycle = (work + rest) * MINUTE
+            (startAt until end step cycle).map { it until minOf(it + work * MINUTE, end) }
+        }
+        return spans.map { maxOf(it.first, countedFrom) until it.last + 1 }.filterNot { it.isEmpty() }
     }
 
     fun extended(minutes: Int) = copy(endAt = endAt + minutes * MINUTE)
@@ -57,6 +116,8 @@ data class FocusSession(val startAt: Long, val endAt: Long, val work: Int = 0, v
         const val MAX_CYCLES = 8
         /** Above this, a block that costs a parachute to leave needs one on board. */
         const val LONG_MINUTES = 180
+        /** A pause left this long ends the block. */
+        const val MAX_PAUSE = MAX_MINUTES * MINUTE
 
         fun start(now: Long, minutes: Int) = FocusSession(now, now + minutes.coerceIn(1, MAX_MINUTES) * MINUTE)
 

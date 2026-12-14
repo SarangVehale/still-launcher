@@ -68,6 +68,18 @@ the upright wheel for any length. Then **Slide to start**.
 Tap **Apps** or swipe left for the allowed apps. **+15 min** extends, up to four times.
 **Slide to exit** ends early and costs a parachute.
 
+### Pause
+
+<img src="screenshots/paused.png" width="260" alt="A paused block">
+
+Need to step away? Tap pause instead of ending the block. The clock stops, and resume carries on
+where you left off; paused time is not counted as focus. The round arrow starts the current round
+again. During a Pomodoro break, the Focus tab has buttons to skip to the next round, pause, or end.
+
+The phone stays locked while paused, with calls and your allowed apps at hand. To have a pause open
+everything, turn on Settings → Blocks → **Pausing opens the phone** before the block starts. A
+pause left for 12 hours ends the block.
+
 ## 7. On a stand
 <img src="screenshots/desk.png" width="640" alt="The desk view, sideways">
 

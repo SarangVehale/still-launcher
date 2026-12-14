@@ -85,11 +85,11 @@ class Blocks(private val app: StillApp) {
         main.removeCallbacks(run)
         val now = System.currentTimeMillis()
         val session = prefs.session(now)
-        val shut = session != null && !session.isBreak(now)
+        val shut = session != null && !session.isOpen(now)
         if (shut) allowed = allowedPackages()
         silence(shut)
         grayscale?.apply(shut)
-        val sound = if (shut) prefs.sound else Sound.OFF
+        val sound = if (shut && session?.paused != true) prefs.sound else Sound.OFF
         if (sound != Sound.OFF || noise.isInitialized()) {
             noise.value.set(sound, session?.let { now + it.periodRemaining(now) } ?: 0)
         }
@@ -103,7 +103,12 @@ class Blocks(private val app: StillApp) {
 
         // Come back at the next change: the end of a period, or the next routine. The alarm
         // covers a phone that is asleep, or this process having gone.
-        val next = if (session != null) now + session.periodRemaining(now) else prefs.nextRoutine(now)
+        // A paused block changes nothing by itself until the pause is too old to keep.
+        val next = when {
+            session == null -> prefs.nextRoutine(now)
+            session.paused -> session.pausedAt + FocusSession.MAX_PAUSE + 1
+            else -> now + session.periodRemaining(now)
+        }
         val wake = PendingIntent.getBroadcast(
             app, 0, Intent(app, SyncReceiver::class.java), PendingIntent.FLAG_IMMUTABLE,
         )
@@ -127,7 +132,7 @@ class Blocks(private val app: StillApp) {
     fun front(packageName: String, activity: String, arrived: Boolean) {
         if (!locked) return
         val session = prefs.session()
-        if (session == null || session.isBreak(System.currentTimeMillis())) return sync()
+        if (session == null || session.isOpen(System.currentTimeMillis())) return sync()
         if (!app.apps.loaded || permits(packageName) || ConfirmIdentity.matches(packageName, activity)) {
             visitor = ""
             return
@@ -190,7 +195,7 @@ class Blocks(private val app: StillApp) {
         if (!locked || !prefs.silence || !app.apps.loaded || permits(packageName)) return null
         val now = System.currentTimeMillis()
         val session = prefs.session(now) ?: return null
-        return session.periodRemaining(now).takeIf { it > 0 && !session.isBreak(now) }
+        return session.periodRemaining(now).takeIf { it > 0 && !session.isOpen(now) }
     }
 
     /** Stops whatever a blocked app is playing. Needs notification access. */

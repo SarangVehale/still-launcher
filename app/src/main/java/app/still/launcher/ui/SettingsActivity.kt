@@ -130,6 +130,7 @@ class SettingsActivity : BaseActivity() {
             if (it == ExitRule.PARACHUTE) "Costs a parachute" else "Free"
         }, enabled = !locked) { prefs.exitRule = it }
         // The lock cannot be loosened from inside a block.
+        toggle("Pausing opens the phone", prefs.pauseOpens, enabled = !locked) { prefs.pauseOpens = it }
         permission("Phone lock: usage access", Blocks.usageAllowed(this), !locked) { Access.USAGE.request(this) }
         toggle("Music apps stay open", prefs.music, enabled = !locked) { prefs.music = it }
         toggle("Banking apps stay open", prefs.banking, enabled = !locked) { prefs.banking = it }
