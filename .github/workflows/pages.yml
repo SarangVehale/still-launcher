@@ -57,3 +57,17 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+
+      # Pages has served a fresh deployment as empty files before, with status 200.
+      - name: Check that the live pages are not empty
+        env:
+          SITE: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          sleep 30
+          for page in "" download/ docs/ docs/walkthrough/; do
+            for encoding in identity gzip; do
+              size=$(curl -sf --retry 3 -H "Accept-Encoding: $encoding" -o /dev/null -w '%{size_download}' "$SITE$page")
+              echo "$encoding $size $SITE$page"
+              test "$size" -gt 500 || { echo "::error::empty page: $SITE$page ($encoding). Run this workflow again."; exit 1; }
+            done
+          done

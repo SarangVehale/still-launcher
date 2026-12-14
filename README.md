@@ -104,6 +104,10 @@ time, your parachutes, an **Apps** tile, **Slide to exit** and the dock. Search,
 gestures offer only the allowed apps. The allowed list, the exit rule, restore and reset are
 locked.
 
+* **Pause** stops the clock, for a short errand or a toilet break; **resume** carries on where you
+  left off, and the paused time is not counted as focus. The phone stays locked unless
+  **Pausing opens the phone** is on (Settings → Blocks, off by default, fixed during a block).
+  While paused you can start the round again. A pause left for 12 hours ends the block.
 * **Parachutes** end a block early. You start with 3, each full week of your tower adds one,
   and Settings adds or removes them. With none left, a block ends only when its time is up; a
   block over 3 hours, or a routine, will not start without one. **Ending early: Free** removes
@@ -115,7 +119,8 @@ locked.
   links and are named like one. Shops and chat apps that can also take payments do not count.
   The Allowed tab names what was found; add any other app by hand. A bank's one-time-password
   page may open in your browser, so allow the browser if you pay by card during blocks.
-* **Pomodoro**: focus, break and up to 8 cycles are set in Settings; everything is open in a break.
+* **Pomodoro**: focus, break and up to 8 cycles are set in Settings; everything is open in a break,
+  which you can pause or skip.
 * **Sound**: rain, waves, white noise or city, generated as it plays; fades over the last minute.
 
 ### Notifications

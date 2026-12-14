@@ -9,6 +9,14 @@ the time.
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-14
+
+### Added
+- Pause a block, a Pomodoro or a break, and resume where you left off. The phone stays locked while
+  paused unless **Pausing opens the phone** is on. A pause left for 12 hours ends the block.
+- While paused, start the current round again. During a break, skip to the next round.
+- The round you are on, such as 2 of 4.
+
 ## [2.6.0] - 2026-12-14
 
 ### Added

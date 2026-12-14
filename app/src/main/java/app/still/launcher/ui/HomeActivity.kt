@@ -302,7 +302,8 @@ class HomeActivity : BaseActivity() {
 
     private fun stateOf(now: Long): String {
         val session = prefs.session(now) ?: return "idle"
-        return if (session.isBreak(now)) "break" else "locked"
+        val part = if (session.isBreak(now)) "break" else "work"
+        return "$part ${session.isOpen(now)} ${session.paused}"
     }
 
     fun render() {
@@ -366,7 +367,8 @@ class HomeActivity : BaseActivity() {
             if (session != null) {
                 screen.update(session, now)
                 // Wake on the next whole second of the session so the display never skips.
-                handler.postDelayed(this, (session.remaining(now) - 1) % 1000 + 1)
+                // Nothing moves during a pause.
+                handler.postDelayed(this, if (session.paused) 60_000 else (session.remaining(now) - 1) % 1000 + 1)
             } else if (screen.tab == Tab.HOME || prefs.anyRoutine || prefs.theme == Theme.AUTO) {
                 handler.postDelayed(this, 60_000 - now % 60_000)
             }
@@ -455,7 +457,7 @@ class HomeActivity : BaseActivity() {
     // --- Apps ---
 
     /** Locked means this launcher shows only what is in the bag. */
-    fun isLocked(now: Long = System.currentTimeMillis()) = prefs.session(now)?.isBreak(now) == false
+    fun isLocked(now: Long = System.currentTimeMillis()) = prefs.session(now)?.isOpen(now) == false
 
     /** What was chosen to stay open, with music apps if wanted. */
     fun allowedApps(): List<AppEntry> = (
@@ -653,6 +655,15 @@ class HomeActivity : BaseActivity() {
         }
         prefs.begin(session)
         render()
+        tick.run()
+    }
+
+    /** Pause, resume, skip a break or start the round again; then show where that leaves things. */
+    fun changeBlock(change: Prefs.() -> Unit) {
+        prefs.change()
+        if (!isLocked()) screen.show(Tab.SESSION)
+        render()
+        search?.refresh()
         tick.run()
     }
 
