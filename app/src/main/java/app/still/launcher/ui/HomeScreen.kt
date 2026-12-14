@@ -3,7 +3,6 @@ package app.still.launcher.ui
 import android.annotation.SuppressLint
 import app.still.launcher.core.ScreenShape
 import android.graphics.Rect
-import android.graphics.Typeface
 import android.text.TextUtils
 import android.text.format.DateFormat
 import android.util.TypedValue
@@ -458,7 +457,7 @@ class HomeScreen(val activity: HomeActivity) {
         }
         timeText = TextView(activity).apply {
             gravity = Gravity.CENTER
-            typeface = Typeface.create("sans-serif-thin", Typeface.NORMAL)
+            typeface = style.thin
             setTextColor(if (session != null && session.isBreak(System.currentTimeMillis())) colors.accent else colors.text)
             fontFeatureSettings = "tnum"
             includeFontPadding = false

@@ -9,6 +9,11 @@ the time.
 
 ## [Unreleased]
 
+## [2.8.1] - 2026-12-15
+
+### Fixed
+- The timer's figures are thin on every phone, whatever its system font.
+
 ## [2.8.0] - 2026-12-15
 
 ### Changed
