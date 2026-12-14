@@ -9,6 +9,11 @@ the time.
 
 ## [Unreleased]
 
+## [2.7.1] - 2026-12-14
+
+### Fixed
+- On a short screen, the pause button no longer squeezes the rest of the lock screen.
+
 ## [2.7.0] - 2026-12-14
 
 ### Added
