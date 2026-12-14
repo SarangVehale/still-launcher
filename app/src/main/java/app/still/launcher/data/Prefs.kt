@@ -220,6 +220,8 @@ class Prefs(context: Context) {
     var sound by Choice("sound", Sound.OFF, Sound.entries)
     /** True while Do Not Disturb is on because Still turned it on. Not part of backups. */
     var silencing by Flag("silencing", false)
+    /** Whether the phone was on silent or vibrate when Still turned Do Not Disturb on. */
+    var quietPhone by Flag("quiet_phone", false)
     private var policyLines by Keys("saved_policy")
     /** The phone's Do Not Disturb policy from before a block, on Android 14 and earlier. */
     var savedPolicy: List<Int>

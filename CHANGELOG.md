@@ -9,6 +9,13 @@ the time.
 
 ## [Unreleased]
 
+## [2.8.2] - 2026-12-15
+
+### Fixed
+- The chime was silent while Do Not Disturb was on. It now plays at the media volume, and stays quiet
+  if the phone was on silent or vibrate when the focus time began.
+- A paused routine no longer offers to start again, which pushed its end time back.
+
 ## [2.8.1] - 2026-12-15
 
 ### Fixed
