@@ -15,7 +15,10 @@ rules, so read the Console's own wording on the day.
 * Privacy policy: <https://sarangvehale.github.io/still-launcher/docs/privacy/>
 * Listing text, 512 px icon, 1024 x 500 feature graphic and screenshots in
   `fastlane/metadata/android/en-US/`.
-* Video of the foreground service for the declaration: [focus-block.mp4](focus-block.mp4).
+* Video of the foreground service for the declaration: [focus-block.mp4](focus-block.mp4). It shows a
+  block being started, a tap on the settings button in quick settings ending back on Still (Settings
+  is sent away before it draws), and Android's list of active apps naming Still. If a reviewer asks
+  for a clearer view, record it on a phone by hand, opening an app that is not allowed.
 
 ## Only the account owner can do these
 
@@ -57,6 +60,11 @@ rules, so read the Console's own wording on the day.
 > watches which app is in front and brings the user back to Still if they open one they have not
 > allowed. It runs only while a block the user started (or scheduled) is running and stops when
 > the block ends.
+
+What the user sees: Still is the home screen, so a running block is its full-screen countdown.
+Still asks for no notification permission, so on Android 13 and later the service shows in the list
+of active apps, not in the notification shade. If Google asks for a notification, that means adding
+`POST_NOTIFICATIONS`.
 
 If deferred or interrupted: apps the user chose to shut out stay open, so the block does nothing.
 No other foreground service type fits watching the front app.
