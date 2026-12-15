@@ -17,6 +17,11 @@ Store started while paused and not staying in front, resume, and the block endin
 the chime's player started and Do Not Disturb off. Nobody listened for the chime. Breaks were not
 run on the phone.
 
+**Version 2.9.0** on the foldable emulator, with access taken away: each disclosure appears, backing
+out grants nothing, agreeing opens the calendar pop-up or Android's switch, and the policy link
+opens a browser. A block sent an opened gallery app back home (in the video in
+`docs/play/`). Not tried on a phone.
+
 **Version 2.8.3:** unit tests, lint and the APK checks. The call notification fix has not been
 tried on a device.
 

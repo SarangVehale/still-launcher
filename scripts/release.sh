@@ -18,10 +18,12 @@ git rev-parse -q --verify "refs/tags/$tag" >/dev/null && { echo "$tag already ex
 notes=$(awk -v v="[$version]" '$1=="##" {on = ($2==v); next} on' CHANGELOG.md)
 [[ -n ${notes//[$'\n ']/} ]] || { echo "CHANGELOG.md has no section for $version." >&2; exit 1; }
 
-./gradlew testDebugUnitTest lintRelease assembleRelease
+./gradlew testDebugUnitTest lintRelease assembleRelease bundleRelease
 scripts/check-apk.sh app/build/outputs/apk/release/app-release.apk
 mkdir -p dist
 cp app/build/outputs/apk/release/app-release.apk "$apk"
+# The bundle is what Google Play takes. It stays here: the APK is the download.
+cp app/build/outputs/bundle/release/app-release.aab "dist/still-$version.aab"
 (cd dist && sha256sum "still-$version.apk" > "still-$version.apk.sha256")
 
 git tag -a "$tag" -m "Still $version"

@@ -1,0 +1,80 @@
+# Publishing on Google Play
+
+What the app and repository provide, what to enter in Play Console, and the steps only the account
+owner can take. Checked against Google's help pages on 15 December 2026. Google changes these
+rules, so read the Console's own wording on the day.
+
+## Ready
+
+* Targets API 37; Play asks for 36 or higher. No native code, no network permission, no
+  third-party runtime libraries.
+* App bundle: `scripts/release.sh` leaves `dist/still-x.y.z.aab`, signed with the release key
+  (RSA, 3072-bit).
+* A disclosure with consent before usage access, notification access, Do Not Disturb access and
+  the calendar; a privacy policy link in Settings and on the setup screen.
+* Privacy policy: <https://sarangvehale.github.io/still-launcher/docs/privacy/>
+* Listing text, 512 px icon, 1024 x 500 feature graphic and screenshots in
+  `fastlane/metadata/android/en-US/`.
+* Video of the foreground service for the declaration: [focus-block.mp4](focus-block.mp4).
+
+## Only the account owner can do these
+
+1. Create the developer account, pay the fee and pass Google's identity checks.
+2. **Choose the signing key before the first release.** Under Play App Signing, a new app gets a
+   key made by Google unless you supply your own. With Google's key, a copy from Play and a copy
+   from GitHub or F-Droid can never update each other. To keep them compatible, choose to provide
+   your own app signing key and follow the Console's steps; then make a separate upload key.
+3. Upload the video somewhere Google can open it (an unlisted video is usual) and paste the link.
+4. A personal account created after 13 November 2023 needs a closed test with at least 12 testers
+   opted in for 14 days in a row before it can ask for production access.
+
+## Store listing
+
+* **Name:** Still
+* **Short and full description:** `short_description.txt` and `full_description.txt`.
+* **Category:** Productivity. **Contact:** the issue tracker, and the e-mail address the Console
+  requires.
+* **Phone screenshots (8):** `1.png`, `2.png`, `4.png`, `16.png`, `3.png`, `5.png`, `6.png`,
+  `9.png`.
+
+## App content
+
+| Question | Answer |
+|---|---|
+| Ads | None |
+| App access | Everything works without an account or login |
+| Target audience | 18 and over; not designed for children |
+| Content rating | Utility or productivity; no violence, sexual content, gambling, purchases or user content |
+| Data safety: data collected or shared | None. Everything is processed on the device and not sent off it |
+| Account deletion | No accounts |
+| Government, financial or health app | No |
+
+## Permission declarations
+
+**Foreground service, special use.** Use case: keeping a focus block that the user started.
+
+> Still is a home screen with a focus timer. When the user starts a focus block, the service
+> watches which app is in front and brings the user back to Still if they open one they have not
+> allowed. It runs only while a block the user started (or scheduled) is running and stops when
+> the block ends.
+
+If deferred or interrupted: apps the user chose to shut out stay open, so the block does nothing.
+No other foreground service type fits watching the front app.
+
+**Exact alarms (`USE_EXACT_ALARM`).**
+
+> The focus timer is a core function of Still. Focus periods, breaks and scheduled blocks must
+> end and start at the second shown: at that moment the app sounds a chime, turns Do Not Disturb
+> on or off and locks or unlocks apps. An inexact alarm can be many minutes late with the screen
+> off.
+
+Google allows this permission only where an alarm or timer is a core function, and may refuse it
+for a launcher. If it does, the choice is to ask for `SCHEDULE_EXACT_ALARM` instead, which the
+user has to switch on by hand.
+
+**Usage access, notification access, Do Not Disturb access, calendar.** No declaration form was
+found for these in the pages read. If the Console asks, the in-app disclosures in
+`ui/Access.kt` and the privacy policy describe each use.
+
+**Installed apps.** A launcher lists apps. Still declares narrow package queries, not
+`QUERY_ALL_PACKAGES`.

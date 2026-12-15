@@ -304,6 +304,7 @@ class SettingsActivity : BaseActivity() {
                 recreate()
             }
         }
+        row("Privacy policy", "") { openPrivacyPolicy() }
         row("About", "") {
             sheet.show(
                 "About Still",

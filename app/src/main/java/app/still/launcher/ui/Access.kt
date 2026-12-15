@@ -13,16 +13,46 @@ import app.still.launcher.block.Blocks
 import app.still.launcher.block.NotificationGuard
 
 /**
- * What Android can let Still use, and how each is asked for. The home app and the calendar have
- * Android's own pop-ups. The other three are switches that only Android's settings can show, so
- * Still asks first and then opens its own switch.
+ * What Android can let Still use, and how each is asked for. Before anything that reads
+ * something, Still says what it reads, what for and where it stays, and waits for a yes. The
+ * home app and the calendar then have Android's own pop-ups; the other three are switches that
+ * only Android's settings can show.
  */
-enum class Access(val title: String, val why: String) {
+enum class Access(val title: String, val why: String, private val disclosure: String = "") {
     HOME("Home app", "Makes Still your home screen. The phone lock needs this too."),
-    USAGE("Usage access", "For the phone lock: which app was opened. Also screen time in Stats and a daily limit. It stays on this phone."),
-    CALENDAR("Calendar", "Your coming week on the home screen. Read only."),
-    NOTIFICATIONS("Notification access", "Puts other apps' notifications away during a block. Their text is not read."),
-    DO_NOT_DISTURB("Do Not Disturb access", "Keeps other sounds down during a block. Calls and alarms still ring.");
+    USAGE(
+        "Usage access",
+        "For the phone lock: which app was opened. Also screen time in Stats and a daily limit. It stays on this phone.",
+        "Still reads which app is in front and how long apps were used.\n\n" +
+            "While a focus block runs, also when Still is in the background, this returns you home from apps " +
+            "you have not allowed. It also adds up screen time by app, day and hour for Stats, and checks " +
+            "one app's time today against your daily limit.\n\n" +
+            "It stays on this phone and is never sent anywhere.",
+    ),
+    CALENDAR(
+        "Calendar",
+        "Your coming week on the home screen. Read only.",
+        "Still reads your calendar events: their titles, times, places and descriptions.\n\n" +
+            "It uses them to show your coming week on the home screen, with a button for meeting links. " +
+            "It does not change them.\n\n" +
+            "They stay on this phone and are never sent anywhere.",
+    ),
+    NOTIFICATIONS(
+        "Notification access",
+        "Puts other apps' notifications away during a block. Their text is not read.",
+        "Still sees which app posted a notification and what kind it is, such as a call or an alarm. " +
+            "It does not read the title or the text.\n\n" +
+            "While a focus block runs, also when Still is in the background, it puts away notifications " +
+            "from apps you have not allowed until the block ends, and pauses media that was playing.\n\n" +
+            "Nothing is sent anywhere.",
+    ),
+    DO_NOT_DISTURB(
+        "Do Not Disturb access",
+        "Keeps other sounds down during a block. Calls and alarms still ring.",
+        "Still turns Do Not Disturb on while a focus block runs, and off when it ends. It can also turn " +
+            "the screen grey for that time.\n\n" +
+            "Calls, messages, alarms and media still come through. It reads none of them.",
+    );
 
     fun granted(activity: BaseActivity): Boolean = when (this) {
         HOME -> DefaultHome.isDefault(activity)
@@ -34,16 +64,19 @@ enum class Access(val title: String, val why: String) {
     }
 
     fun request(activity: BaseActivity) {
-        // Something already allowed can only be taken back in Android's settings.
-        when (this) {
-            HOME -> DefaultHome.request(activity)
-            CALENDAR -> requestCalendar(activity)
-            else -> if (granted(activity)) openSwitch(activity) else activity.sheet.confirm(
-                "Allow $title?",
-                "$why\n\nAndroid has no pop-up for this one. The next screen is Still's own switch: turn it on, " +
-                    "then press back.",
-                yes = "Open the switch", no = "Not now",
-            ) { openSwitch(activity) }
+        when {
+            this == HOME -> DefaultHome.request(activity)
+            // Something already allowed can only be taken back in Android's settings.
+            granted(activity) -> if (this == CALENDAR) activity.open(appInfo(activity)) else openSwitch(activity)
+            else -> disclose(activity)
+        }
+    }
+
+    private fun disclose(activity: BaseActivity) {
+        val next = if (this == CALENDAR) "" else
+            "\n\nThe next screen is Still's own switch: turn it on, then press back."
+        activity.sheet.confirm("Allow $title?", disclosure + next, yes = "Agree and continue", no = "Not now") {
+            if (this == CALENDAR) requestCalendar(activity) else openSwitch(activity)
         }
     }
 
@@ -51,7 +84,7 @@ enum class Access(val title: String, val why: String) {
         val permission = Manifest.permission.READ_CALENDAR
         // Once Android stops asking, only its own settings can grant it.
         val refused = activity.prefs.askedCalendar && !activity.shouldShowRequestPermissionRationale(permission)
-        if (granted(activity) || refused) {
+        if (refused) {
             activity.open(appInfo(activity))
         } else {
             activity.prefs.askedCalendar = true
@@ -98,5 +131,14 @@ enum class Access(val title: String, val why: String) {
 fun BaseActivity.open(vararg intents: Intent) {
     if (intents.none { runCatching { startActivity(it) }.isSuccess }) {
         Toast.makeText(this, "Open Android settings and search for it", Toast.LENGTH_LONG).show()
+    }
+}
+
+private const val PRIVACY_POLICY = "https://sarangvehale.github.io/still-launcher/docs/privacy/"
+
+/** Opens the policy in a browser: Still itself has no network access. */
+fun BaseActivity.openPrivacyPolicy() {
+    if (runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY))) }.isFailure) {
+        Toast.makeText(this, PRIVACY_POLICY, Toast.LENGTH_LONG).show()
     }
 }

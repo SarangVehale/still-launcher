@@ -1,8 +1,13 @@
 # Privacy and permissions
 
+Privacy policy for Still, the Android launcher (`io.github.sarangvehale.still`), developed by
+Sarang Vehale. Last updated 15 December 2026.
+
 Still has no network permission. It contains no analytics, advertising or crash reporting, and
 nothing it reads can leave the phone through it. A settings backup is written only when you
 ask, to a file you choose. Android's cloud backup and device transfer are switched off.
+
+**Still collects and shares no data.** What it reads is used on your phone and stays there.
 
 ## Access you grant yourself
 
@@ -34,6 +39,24 @@ of the hinge. This needs no permission and nothing is stored.
 A launcher has to list your apps. Still also notes which of them declare payment links or an NFC
 payment service, so that banking apps stay open during a block. The list is not stored beyond
 the apps you choose yourself, and cannot be sent anywhere.
+
+## How long data is kept, and deleting it
+
+Everything Still keeps is in its own private storage on your phone: your settings and allowed
+apps, focus history, and the daily screen time totals.
+
+* **Screen time** can be deleted on its own: switch it off in Settings, under Friction and stats.
+* **Settings → Reset preferences** clears settings, allowed apps, routines, history and screen time.
+* **Uninstalling Still, or clearing its storage in Android's settings,** removes everything it holds.
+* **Backup files** are written only when you ask, where you choose. Delete them like any file.
+
+Calendar events and notifications are not copied or kept. Still has no accounts, so there is
+nothing to delete anywhere else.
+
+## Questions
+
+Ask in the project's [issue tracker](https://github.com/SarangVehale/still-launcher/issues), or
+report a vulnerability privately as described in [SECURITY.md](../SECURITY.md).
 
 ## No accessibility service
 
