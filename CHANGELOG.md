@@ -9,6 +9,14 @@ the time.
 
 ## [Unreleased]
 
+## [2.9.0] - 2026-12-15
+
+### Added
+- Before usage access, notification access, Do Not Disturb or the calendar is asked for, Still says
+  what it reads, what for and where it stays, and waits for a yes.
+- A link to the privacy policy in Settings and on the setup screen.
+- An app bundle build, for Google Play.
+
 ## [2.8.3] - 2026-12-15
 
 ### Fixed

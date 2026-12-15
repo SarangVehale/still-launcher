@@ -43,7 +43,11 @@ class SetupActivity : BaseActivity() {
             typeface = style.strong
             setPadding(style.inner, dp(24), style.inner, 0)
         })
-        column.addView(style.text("Allow what you want to use. Nothing leaves your phone.", Type.BODY, style.colors.muted).apply {
+        column.addView(style.text(
+            "Still lists your installed apps so that you can open and allow them. Allow below what else " +
+                "you want to use. Nothing leaves your phone.",
+            Type.BODY, style.colors.muted,
+        ).apply {
             setPadding(style.inner, dp(8), style.inner, dp(8))
         })
         group("To begin", Access.HOME, Access.USAGE)
@@ -58,6 +62,11 @@ class SetupActivity : BaseActivity() {
             setPadding(style.inner, dp(14), style.inner, dp(14))
             isFocusable = true
             setOnClickListener { open(Access.appInfo(this@SetupActivity)) }
+        })
+        column.addView(style.text("Privacy policy", Type.LABEL, style.colors.accent).apply {
+            setPadding(style.inner, 0, style.inner, dp(14))
+            isFocusable = true
+            setOnClickListener { openPrivacyPolicy() }
         })
         // Pushes the button to the foot of a tall screen.
         column.addView(style.gap(0), LinearLayout.LayoutParams(MATCH, 0, 1f))

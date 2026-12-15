@@ -12,7 +12,8 @@
    **Unreleased** to `[x.y.z] - YYYY-MM-DD`. Merge.
 5. Try the release build on a phone (see [TESTING.md](TESTING.md)).
 6. On an up-to-date `main`: `scripts/release.sh`. It builds and signs the APK, tags `vx.y.z`,
-   and creates the GitHub release with the APK, its SHA-256 and the changelog section.
+   and creates the GitHub release with the APK, its SHA-256 and the changelog section. It also leaves
+   an app bundle in `dist/` for Google Play (see `docs/play/README.md`).
 
 ## Signing
 Releases are signed on the maintainer's machine. The key (`keystore/release.jks`) and its

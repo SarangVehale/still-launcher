@@ -64,7 +64,7 @@ jobs:
           SITE: ${{ steps.deployment.outputs.page_url }}
         run: |
           sleep 30
-          for page in "" download/ docs/ docs/walkthrough/; do
+          for page in "" download/ docs/ docs/walkthrough/ docs/privacy/; do
             for encoding in identity gzip; do
               size=$(curl -sf --retry 3 -H "Accept-Encoding: $encoding" -o /dev/null -w '%{size_download}' "$SITE$page")
               echo "$encoding $size $SITE$page"
