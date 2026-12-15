@@ -1,10 +1,24 @@
 # Testing
 
-* **Unit tests (65):** search matching and ordering, block and Pomodoro timing, routines,
+* **Unit tests (102):** search matching and ordering, block and Pomodoro timing, pause and resume, routines,
   history, streaks and parachutes, the automatic theme, music apps, the daily tally, calendar
   arrangement, statistics periods, banking-app detection, filtering, key resolution, backup validation and figures.
 * **Manual and scripted checks** (`scripts/ui.py`, driven over adb; its labels predate 1.3.0) on AOSP emulators:
   Android 17 at 1080×2400 and Android 8.0 at 480×800.
+
+**Versions 2.8.0 to 2.8.2** on an Android 17 foldable emulator: the timer idle, running, paused
+and in a break, waiting for play after a break, the Pomodoro sheet, allowed apps during a block,
+Settings, the desk view, and the outer, tabletop, book and short-screen layouts. With sound on
+(2.8.2), the chime's player started, unmuted, after a focus time and after a break.
+
+**Version 2.8.2** on the Moto Edge 50 Neo (Android 16), one round of ten minutes: start, Do Not
+Disturb on, the desk view sideways, a pause that held the time for over half a minute, the Play
+Store started while paused and not staying in front, resume, and the block ending by itself with
+the chime's player started and Do Not Disturb off. Nobody listened for the chime. Breaks were not
+run on the phone.
+
+**Version 2.8.3:** unit tests, lint and the APK checks. The call notification fix has not been
+tried on a device.
 
 **Version 1.9.0** on an Android 17 emulator at 1200×2670: statistics for a day, week, month and
 year, touching a bar and stepping back, upright and sideways; the desk view in focus and in a

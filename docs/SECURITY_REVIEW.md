@@ -1,26 +1,37 @@
-# Security review of 2.1.0
+# Security review of 2.8.3
 
-A review of the app and its build, done on 9 December 2026 on a Moto Edge 50 Neo (Android 16) with the
-release APK. It covers what an attacker with another app on the phone, a malicious calendar invite, or a
-copy of the repository could do. It is not an outside audit.
+A review of the app and its build, done on 15 December 2026. It covers what an attacker with another app
+on the phone, a malicious calendar invite, or a copy of the repository could do. The shipped code was read,
+with most weight on what changed since 2.5.0, and the released APK was checked. It is not an outside audit.
 
 ## What was checked, and the result
 
+No high or medium severity vulnerability was found.
+
 | Area | Check | Result |
 |---|---|---|
-| Network | Merged manifest and dex strings | No network permission; no URLs or keys in the code except the meeting-link pattern |
-| Permissions | `aapt2 dump permissions` against an allowlist | 10, all used and explained in the manifest; `scripts/check-apk.sh` fails the build on any other |
-| Build flags | Manifest | Not debuggable, not test-only, `allowBackup` off, cleartext not allowed; `run-as` is refused on the phone |
-| Backups | `adb backup` and the data extraction rules | Off; shared preferences excluded from cloud backup and device transfer |
-| Exported components | Manifest, then `am start`, `startservice` and `broadcast` from the shell | Only the home screen and the notification service (guarded by Android's bind permission) are exported; the rest refuse other apps |
-| Intents | Eleven malformed intents sent to the home screen (oversized and negative extras, `file:`, `content:` and `javascript:` data, odd actions and flags) | No crash, no wrong screen |
-| Calendar links | Code read and unit tests | Only https links to a short list of meeting hosts; look-alike hosts, `http:`, `intent:`, `javascript:` and `file:` are ignored; `openLink` now also refuses any scheme but https |
-| Pending intents | Code read | All immutable |
-| Notifications | Code read | Only sender and kind are read, never the text; nothing is logged |
-| Backup file | Code read and tests | Whole file validated before use; size, type, length and key limits; a bad file changes nothing; restoring is refused during a block |
-| Signing | `apksigner verify` | Valid, one signer, certificate SHA-256 `36909ad1...c2f6`, the same as the F-Droid recipe's |
-| Secrets | History searched for keystores, passwords and keys | None committed; `keystore.properties`, `keystore/` and `*.jks` are ignored |
-| Supply chain | Build files | No runtime libraries. Actions pinned by hash, Gradle dependency checksums in `gradle/verification-metadata.xml`, Gradle distribution checksum in the wrapper, Dependabot |
+| Permissions and network | `scripts/check-apk.sh` on the released APK | 10 permissions, all on the allowlist; no network; not debuggable; no backups |
+| Exported components | Manifest of the released APK and code read | Only the home screen and the notification service (guarded by Android's bind permission); no intent from another app can start, pause or end a block |
+| Pending intents | Code read | All explicit and immutable |
+| Calendar links | Code read and unit tests | Only https links to a short list of meeting hosts |
+| Widgets | Code read | Only apps on the work list; bound through Android's widget host |
+| Backup file | Code read and tests | Whole file validated before use; restoring is refused during a block; a running block cannot be restored from a file |
+| Signing | `apksigner verify` | One signer, certificate SHA-256 `36909ad1...c2f6`, the same as the F-Droid recipe's |
+| Reproducible build | Clean clone of `v2.8.3`, compared file by file | All 21 files match the released APK, signature aside |
+| Secrets | File names in the whole history | No keystore or `keystore.properties` ever committed |
+| Supply chain | Build files and workflows | No runtime libraries; actions pinned by hash; dependency and Gradle checksums; pull requests run with a read-only token |
+
+The intent fuzzing and `adb` probes of the 2.1.0 review were not repeated.
+
+## Known limits of the block
+
+The block is a strong nudge, not a security boundary. Two rules trust what an app says about itself:
+
+- An app with a call notification is let through while that notification stands, so an app that labels an
+  ordinary notification as a call stays open. Since 2.8.3 it is shut again once the notification changes
+  into something else.
+- With "Banking apps stay open" on, an app that offers NFC card emulation, or has "bank" in its name, is
+  treated as a banking app. The Allowed tab lists what was found, and the setting can be switched off.
 
 ## Accepted, and why
 
