@@ -112,7 +112,7 @@ class Wheel(
     }
 }
 
-enum class Icon { HOME, TIMER, BAG, ROUTINE, STATS, SEARCH, PARACHUTE, SETTINGS, TOMATO, PLAY, BACK, UP, DOWN, PAUSE, SKIP, RESTART, CLOSE }
+enum class Icon { HOME, TIMER, BAG, ROUTINE, STATS, SEARCH, PARACHUTE, SETTINGS, TOMATO, PLAY, BACK, UP, DOWN, PAUSE, SKIP, RESTART, CLOSE, SHIELD, INFO, SUN, SAVE }
 
 /** The launcher's own icons, drawn in a 24 by 24 box. */
 fun drawIcon(canvas: Canvas, icon: Icon, left: Float, top: Float, size: Float, color: Int, paint: Paint) {
@@ -174,6 +174,14 @@ fun drawIcon(canvas: Canvas, icon: Icon, left: Float, top: Float, size: Float, c
             path(9.5f, 3.5f, 6.8f, 7.2f, 11.2f, 8.2f)
         }
         Icon.CLOSE -> { line(); path(7f, 7f, 17f, 17f); path(17f, 7f, 7f, 17f) }
+        Icon.SHIELD -> { line(); path(12f, 3f, 19f, 6f, 19f, 12f, 12f, 21f, 5f, 12f, 5f, 6f, close = true) }
+        Icon.INFO -> { line(); canvas.drawCircle(12f, 12f, 8.5f, paint); path(12f, 11f, 12f, 16.5f); fill(); canvas.drawCircle(12f, 7.8f, 1.3f, paint) }
+        Icon.SUN -> {
+            line(); canvas.drawCircle(12f, 12f, 4.2f, paint)
+            path(12f, 3f, 12f, 5.5f); path(12f, 18.5f, 12f, 21f); path(3f, 12f, 5.5f, 12f); path(18.5f, 12f, 21f, 12f)
+            path(5.6f, 5.6f, 7.4f, 7.4f); path(16.6f, 16.6f, 18.4f, 18.4f); path(5.6f, 18.4f, 7.4f, 16.6f); path(16.6f, 7.4f, 18.4f, 5.6f)
+        }
+        Icon.SAVE -> { line(); path(12f, 4f, 12f, 15f); path(7f, 10.5f, 12f, 15.5f, 17f, 10.5f); path(5f, 19f, 19f, 19f) }
         Icon.BACK -> { line(); path(19f, 12f, 5f, 12f); path(11f, 6f, 5f, 12f, 11f, 18f) }
         Icon.UP -> { line(); path(6f, 15f, 12f, 9f, 18f, 15f) }
         Icon.DOWN -> { line(); path(6f, 9f, 12f, 15f, 18f, 9f) }

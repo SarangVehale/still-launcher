@@ -9,6 +9,18 @@ the time.
 
 ## [Unreleased]
 
+## [2.11.0] - 2026-12-16
+
+### Changed
+- Settings follows the pattern of Android's own: a list of categories, each with an icon and a
+  line saying how it is set, and rows with the title above and its current value or a plain
+  explanation below. The categories are Focus timer, During a block, Permissions, Friction and
+  screen time, Appearance, Home screen, Search and gestures, Backup and reset, and About. Search
+  still finds every row.
+- A new Permissions page lists every access with whether it is allowed and what it is for.
+- Widgets that take their colours from Android's Material You palette are drawn in Still's colours
+  and its light or dark side. A widget with colours of its own is left as its app drew it.
+
 ## [2.10.0] - 2026-12-16
 
 ### Added

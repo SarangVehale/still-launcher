@@ -12,7 +12,9 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Process
 import android.os.UserManager
+import android.graphics.Color
 import android.util.SizeF
+import android.util.SparseIntArray
 import android.view.MotionEvent
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -54,10 +56,51 @@ class Widgets(private val activity: HomeActivity) {
         runCatching { host.appWidgetIds.filter { it !in kept }.forEach(host::deleteAppWidgetId) }
     }
 
+    /**
+     * A widget that takes its colours from Android's Material You palette is drawn in Still's: its
+     * light or dark side follows Still's theme, and its tones are blended from the theme's colours.
+     * A widget with colours of its own is left as its app drew it; no launcher can change those.
+     */
+    private fun themed(): Context {
+        if (Build.VERSION.SDK_INT < 31) return activity
+        val config = android.content.res.Configuration(activity.resources.configuration)
+        val night = if (activity.style.colors.light) android.content.res.Configuration.UI_MODE_NIGHT_NO
+        else android.content.res.Configuration.UI_MODE_NIGHT_YES
+        config.uiMode = (config.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or night
+        return activity.createConfigurationContext(config)
+    }
+
+    @android.annotation.SuppressLint("DiscouragedApi")
+    private fun palette(): SparseIntArray {
+        val colors = activity.style.colors
+        // Tone 0 is the lightest. In a light theme that is the page; in a dark one, the text.
+        val lightEnd = if (colors.light) colors.background else colors.text
+        val darkEnd = if (colors.light) colors.text else colors.background
+        fun blend(from: Int, to: Int, at: Float) = Color.rgb(
+            (Color.red(from) + (Color.red(to) - Color.red(from)) * at).toInt(),
+            (Color.green(from) + (Color.green(to) - Color.green(from)) * at).toInt(),
+            (Color.blue(from) + (Color.blue(to) - Color.blue(from)) * at).toInt(),
+        )
+        val map = SparseIntArray()
+        for (field in android.R.color::class.java.fields) {
+            val match = Regex("system_(accent[123]|neutral[12])_(\\d+)").matchEntire(field.name) ?: continue
+            val (family, tone) = match.destructured
+            val at = tone.toInt() / 1000f
+            val color = when {
+                family.startsWith("accent") && tone.toInt() in 400..600 -> colors.accent
+                family.startsWith("neutral") && tone.toInt() == 50 -> colors.surface
+                else -> blend(lightEnd, darkEnd, at)
+            }
+            map.put(field.getInt(null), color)
+        }
+        return map
+    }
+
     /** The widget's view, free to be added to a new parent. */
     fun view(widget: Placed): AppWidgetHostView {
         val view = views.getOrPut(widget.id) {
-            host.createView(activity, widget.id, widget.info).apply {
+            host.createView(themed(), widget.id, widget.info).apply {
+                if (Build.VERSION.SDK_INT >= 31) runCatching { setColorResources(palette()) }
                 // Told only of a new size: each report makes the widget draw again.
                 var told = 0 to 0
                 // The card around it already gives the margin; Android's own would double it.

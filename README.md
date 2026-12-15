@@ -65,7 +65,7 @@ that blend in with Still, if you want your wallpaper replaced.
 
 **Touch and hold an app** for its own shortcuts, and to add it to the dock or move it left, **allow** it
 during blocks, make it **pause five seconds before opening**, **rename** it, **hide** it from the
-lists (Settings → Hidden apps brings it back) or open app info. App shortcuts are those each
+lists (Settings → Search and gestures → Hidden apps brings it back) or open app info. App shortcuts are those each
 app publishes, and Android gives them only to the default launcher.
 
 **Gestures.** Swipe down is search; touch and hold empty space opens the menu. Double tap and
@@ -108,7 +108,7 @@ reset are locked.
 * **Pause** stops the clock; paused time is not counted as focus. Paused, the buttons are **play**,
   **start this round again** and **end**; **skip** moves to the break (or the next round) and is
   free. Pausing opens the phone, so you can use an important app, and "Block paused: tap to resume"
-  on Home brings the block back. Turn **Pausing opens the phone** off (Settings → Blocks, fixed
+  on Home brings the block back. Turn **Pausing opens the phone** off (Settings → Focus timer, fixed
   during a block) to keep the phone locked while paused. A pause left for 12 hours ends the block.
   Only **end** costs a parachute.
 * **Parachutes** end a block early. You start with 3, each full week of your tower adds one,
