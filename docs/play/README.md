@@ -81,16 +81,12 @@ of active apps, not in the notification shade. If Google asks for a notification
 If deferred or interrupted: apps the user chose to shut out stay open, so the block does nothing.
 No other foreground service type fits watching the front app.
 
-**Exact alarms (`USE_EXACT_ALARM`).**
-
-> The focus timer is a core function of Still. Focus periods, breaks and scheduled blocks must
-> end and start at the second shown: at that moment the app sounds a chime, turns Do Not Disturb
-> on or off and locks or unlocks apps. An inexact alarm can be many minutes late with the screen
-> off.
-
-Google allows this permission only where an alarm or timer is a core function, and may refuse it
-for a launcher. If it does, the choice is to ask for `SCHEDULE_EXACT_ALARM` instead, which the
-user has to switch on by hand.
+**Exact alarms.** Not requested. Still declares neither `USE_EXACT_ALARM` nor
+`SCHEDULE_EXACT_ALARM`, so there is no declaration to make. While a block runs, the lock service
+keeps the process alive and an alarm with a listener (which needs no permission) ends each period
+at the second; an idle-safe alarm backs it up if the process is lost. With the phone asleep and in
+deep idle, that backup can be a few minutes late, and the state shown is always worked out from the
+clock when the screen turns on.
 
 **Usage access, notification access, Do Not Disturb access, calendar.** No declaration form was
 found for these in the pages read. If the Console asks, the in-app disclosures in

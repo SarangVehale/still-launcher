@@ -119,17 +119,21 @@ class Blocks(private val app: StillApp) {
             app, 0, Intent(app, SyncReceiver::class.java), PendingIntent.FLAG_IMMUTABLE,
         )
         val alarms = app.getSystemService(AlarmManager::class.java)
+        alarms.cancel(exact)
         if (next == null) {
             alarms.cancel(wake)
         } else {
             main.postDelayed(run, (next - now).coerceAtLeast(500))
-            if (Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()) {
-                alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, wake)
-            } else {
-                alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, wake)
-            }
+            // Still asks for no exact-alarm permission. Two alarms share the work: one that Android
+            // may hold back a few minutes with the phone idle but that survives this process going,
+            // and, while this process lives (it does during a block, held up by the lock service),
+            // an alarm with a listener, which is exact and needs no permission.
+            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, wake)
+            runCatching { alarms.setExact(AlarmManager.RTC_WAKEUP, next, "still-sync", exact, main) }
         }
     }
+
+    private val exact = AlarmManager.OnAlarmListener { sync() }
 
     /**
      * The app now in front, as seen by the lock. [arrived] is true when it has only just
