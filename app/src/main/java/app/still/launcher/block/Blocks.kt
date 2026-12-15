@@ -90,7 +90,7 @@ class Blocks(private val app: StillApp) {
         val ran = due != 0L && now >= due - 1000
         val session = prefs.session(now)
         due = if (session == null || session.paused) 0L else now + session.periodRemaining(now)
-        if (ran && prefs.chime) Chime.play(if (prefs.silencing) prefs.quietPhone else quietRinger())
+        if (ran) Chime.signal(app, prefs.chime, prefs.vibrate, if (prefs.silencing) prefs.ringerAtStart else ringerMode())
         val shut = session != null && !session.isOpen(now)
         if (shut) allowed = allowedPackages()
         silence(shut)
@@ -185,7 +185,7 @@ class Blocks(private val app: StillApp) {
         app.apps.always.forEach { set.add(it.packageName) }
         AppKey.resolveAll(prefs.allowed, app.apps.apps).forEach { set.add(it.packageName) }
         if (prefs.music) app.apps.music.forEach { set.add(it.packageName) }
-        if (prefs.banking) app.apps.banking.forEach { set.add(it.packageName) }
+        if (prefs.banking) app.apps.bankingOpen.forEach { set.add(it.packageName) }
         app.getSystemService(InputMethodManager::class.java).enabledInputMethodList
             .forEach { set.add(it.packageName) }
         runCatching { app.getSystemService(TelecomManager::class.java).defaultDialerPackage }
@@ -236,7 +236,7 @@ class Blocks(private val app: StillApp) {
             if (Build.VERSION.SDK_INT < 35) prefs.savedPolicy = manager.notificationPolicy.let {
                 listOf(it.priorityCategories, it.priorityCallSenders, it.priorityMessageSenders, it.suppressedVisualEffects)
             }
-            prefs.quietPhone = quietRinger()
+            prefs.ringerAtStart = ringerMode()
             manager.notificationPolicy = openPolicy()
             manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
             prefs.silencing = true
@@ -250,8 +250,7 @@ class Blocks(private val app: StillApp) {
         }
     }
 
-    private fun quietRinger() =
-        app.getSystemService(AudioManager::class.java).ringerMode != AudioManager.RINGER_MODE_NORMAL
+    private fun ringerMode() = app.getSystemService(AudioManager::class.java).ringerMode
 
     private fun openPolicy(): Policy {
         var categories = Policy.PRIORITY_CATEGORY_CALLS or Policy.PRIORITY_CATEGORY_REPEAT_CALLERS or

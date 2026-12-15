@@ -191,7 +191,10 @@ class Style(val context: Context, private val prefs: Prefs) {
             minHeight = context.dp(48)
             isFocusable = true
             isHapticFeedbackEnabled = true
-            setOnClickListener { onClick() }
+            setOnClickListener {
+                Haptics.tap(it)
+                onClick()
+            }
         }
 
     /** A quiet action in small spaced capitals. */
@@ -217,7 +220,10 @@ class Style(val context: Context, private val prefs: Prefs) {
             minHeight = context.dp(56)
             setPadding(context.dp(24), 0, context.dp(24), 0)
             isFocusable = true
-            setOnClickListener { onClick() }
+            setOnClickListener {
+                Haptics.tap(it)
+                onClick()
+            }
         }
 
     fun column() = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }

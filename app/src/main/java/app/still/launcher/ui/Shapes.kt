@@ -86,7 +86,7 @@ class SlideControl(
                 val done = offset >= travel * 0.85f
                 offset = 0f
                 if (done) {
-                    performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                    let { Haptics.click(it) }
                     onSlid()
                 }
             }

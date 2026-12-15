@@ -515,7 +515,7 @@ class HomeScreen(val activity: HomeActivity) {
 
     /**
      * The timer's buttons: pause while it runs; once paused, skip, play, start again and end.
-     * Skipping a focus time opens the phone, so it is offered only when ending early is free.
+     * Only the cross, which ends the whole block, costs a parachute.
      */
     private fun controls(session: FocusSession): View {
         val line = row().apply { gravity = Gravity.CENTER }
@@ -527,7 +527,7 @@ class HomeScreen(val activity: HomeActivity) {
                 addView(IconView(activity, icon, colors.text, 28),
                     FrameLayout.LayoutParams(activity.dp(28), activity.dp(28), Gravity.CENTER))
                 setOnClickListener {
-                    it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                    Haptics.click(it)
                     action()
                 }
             }
@@ -538,8 +538,8 @@ class HomeScreen(val activity: HomeActivity) {
             return line
         }
         val resting = session.isBreak(System.currentTimeMillis())
-        val free = prefs.exitRule == ExitRule.FREE && session.round(System.currentTimeMillis()) < session.rounds
-        if (session.pomodoro && (resting || free)) {
+        // Skipping the last focus time would end the block; the cross does that, and costs a parachute.
+        if (session.pomodoro && (resting || session.round(System.currentTimeMillis()) < session.rounds)) {
             add(Icon.SKIP, if (resting) "Skip the break" else "Skip to the break") { activity.changeBlock { skip() } }
         }
         add(Icon.PLAY, "Resume") { activity.changeBlock { resume() } }
@@ -573,6 +573,7 @@ class HomeScreen(val activity: HomeActivity) {
             setOnClickListener { activity.openSearch() }
         }, cell, MATCH)
         for (app in shown) icons.addView(appIcon(app, side), cell, MATCH)
+        if (locked) musicButton(side)?.let { icons.addView(it, cell, MATCH) }
         if (home && shown.size < Prefs.DOCK && activity.apps.loaded) {
             icons.addView(text("+", Type.APP, colors.muted).apply {
                 isFocusable = true
@@ -601,6 +602,22 @@ class HomeScreen(val activity: HomeActivity) {
                     marginStart = activity.dp(GAP)
                 })
             }
+        }
+    }
+
+    /** The music app that stays open during a block, or a short list when there are several. */
+    private fun musicButton(side: Int): View? {
+        if (!prefs.music) return null
+        val players = activity.apps.music.distinctBy { it.packageName }
+        val first = players.firstOrNull() ?: return null
+        if (players.size == 1) return appIcon(first, side)
+        return appIcon(first, side).apply {
+            contentDescription = "Music apps"
+            setOnClickListener {
+                Haptics.tap(it)
+                activity.sheet.show("Music", players.map { app -> Sheet.Option(app.label) { activity.launch(app) } })
+            }
+            setOnLongClickListener(null)
         }
     }
 
@@ -638,6 +655,7 @@ class HomeScreen(val activity: HomeActivity) {
         if (book) frame.orientation = LinearLayout.HORIZONTAL
         val face = face(session, figure = 150f, drawing = !compact && !cover && !half)
         val below = column().apply { gravity = Gravity.BOTTOM }
+        val parachutes = parachuteChip()
         below.addView(controls(session), fixed(if (compact) 56 else 80))
         // Say so when only this launcher is locked, and not the phone.
         if (!Blocks.lockReady(activity)) {
@@ -656,11 +674,32 @@ class HomeScreen(val activity: HomeActivity) {
                 frame.addView(below, share(lower))
             }
             else -> {
+                parachutes?.let { frame.addView(it, fixed(36, top = 0)) }
                 frame.addView(face, share(1f, top = 0))
                 frame.addView(below, LinearLayout.LayoutParams(MATCH, WRAP))
             }
         }
+        if (parachutes != null && (book || half)) below.addView(parachutes, 0, fixed(36, top = 0))
         return frame
+    }
+
+    /** What is left to end a block with, small in the corner; null when leaving costs nothing. */
+    private fun parachuteChip(): View? {
+        if (prefs.exitRule != ExitRule.PARACHUTE) return null
+        val count = prefs.parachutes().count
+        return row().apply {
+            gravity = Gravity.END or Gravity.CENTER_VERTICAL
+            addView(row().apply {
+                gravity = Gravity.CENTER
+                background = style.card(colors.surface, activity.dp(18).toFloat())
+                setPadding(activity.dp(10), 0, activity.dp(14), 0)
+                isFocusable = true
+                contentDescription = "$count parachutes"
+                setOnClickListener { activity.explainParachutes() }
+                addView(IconView(activity, Icon.PARACHUTE, colors.text, 16), activity.dp(24), MATCH)
+                addView(text("$count", Type.LABEL, strong = true))
+            }, WRAP, MATCH)
+        }
     }
 
     // --- Desk ---

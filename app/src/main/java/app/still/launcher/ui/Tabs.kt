@@ -93,7 +93,7 @@ class AllowedTab(private val screen: HomeScreen) {
             prefs.music = it
         },
             LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(GAP) })
-        right.addView(keepOpen("Banking stays open", activity.apps.banking, prefs.banking, editable) { prefs.banking = it },
+        right.addView(keepOpen("Banking stays open", activity.apps.bankingOpen, prefs.banking, editable, ::chooseBanking) { prefs.banking = it },
             LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(GAP) })
         if (screen.wide) right.addView(View(activity), screen.share(1f, top = 0))
     }
@@ -104,8 +104,8 @@ class AllowedTab(private val screen: HomeScreen) {
         found: List<AppEntry>,
         on: Boolean,
         editable: Boolean,
-        /** Opens the list behind the row; without it the whole row is the switch. */
-        pick: (() -> Unit)? = null,
+        /** Opens the list behind the row; the switch at the right end turns the whole row on or off. */
+        pick: () -> Unit,
         save: (Boolean) -> Unit,
     ): View = screen.row().apply {
         val padding = activity.dp(if (screen.compact) 8 else 12)
@@ -123,26 +123,50 @@ class AllowedTab(private val screen: HomeScreen) {
         }
         addView(names, LinearLayout.LayoutParams(0, WRAP, 1f).apply { marginEnd = activity.dp(12) })
         val switch = Switch(activity, colors, on)
-        addView(switch)
+        // The switch sits in a wide target of its own, so that it is easy to hit.
+        val target = FrameLayout(activity).apply {
+            addView(switch, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.CENTER))
+            setPadding(activity.dp(12), 0, 0, 0)
+        }
+        addView(target, activity.dp(76), activity.dp(56))
         val state = "$title, ${if (on) "on" else "off"}"
         fun tap(view: View, action: () -> Unit) {
             view.isFocusable = true
-            view.setOnClickListener { action() }
+            view.setOnClickListener {
+                Haptics.tap(it)
+                if (editable) action() else activity.toast("Locked during a block")
+            }
         }
-        val toggle = {
+        names.contentDescription = "Choose which apps"
+        target.contentDescription = state
+        tap(names, pick)
+        tap(target) {
             save(!on)
             activity.allowedChanged()
         }
-        if (pick == null) {
-            contentDescription = state
-            if (editable) tap(this, toggle)
-        } else {
-            names.contentDescription = "Choose music apps"
-            switch.contentDescription = state
-            if (editable) {
-                tap(names, pick)
-                tap(switch, toggle)
+    }
+
+    /** The banking apps found on this phone; ticked ones stay open when banking is on. */
+    private fun chooseBanking() {
+        val apps = activity.apps.banking
+        val message = if (apps.isEmpty()) "No banking apps found on this phone." else "Ticked apps open during a block."
+        activity.sheet.custom("Banking apps", message, close = "Done") { column ->
+            val off = prefs.bankingOff.toMutableSet()
+            val list = screen.column().also { style.tile(it, vertical = 8) }
+            for (app in apps) {
+                fun label() = if (app.packageName !in off) style.withPoint(app.label) else app.label
+                lateinit var button: TextView
+                button = style.button(label(), Type.APP, colors.text) {
+                    if (!off.remove(app.packageName)) off.add(app.packageName)
+                    prefs.bankingOff = off.toList()
+                    button.text = label()
+                    button.isSelected = app.packageName !in off
+                    activity.allowedChanged()
+                }
+                button.isSelected = app.packageName !in off
+                list.addView(button, MATCH, WRAP)
             }
+            if (apps.isNotEmpty()) column.addView(list, MATCH, WRAP)
         }
     }
 

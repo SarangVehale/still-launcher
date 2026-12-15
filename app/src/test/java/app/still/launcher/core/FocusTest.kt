@@ -68,4 +68,13 @@ class FocusTest {
         assertEquals(10L, AppKey.userOf(work.key))
         assertNull(AppKey.userOf("garbage"))
     }
+
+    @Test fun pausedFocusTimeCanBeSkippedToItsBreakAndStaysPaused() {
+        val start = FocusSession.pomodoro(now = 0, work = 25, rest = 5, cycles = 4)
+        val paused = start.pause(10 * 60_000L)
+        val skipped = paused.skip(10 * 60_000L)
+        assertTrue(skipped.isBreak(10 * 60_000L))
+        assertTrue(skipped.paused)
+        assertEquals(1, skipped.round(10 * 60_000L))
+    }
 }

@@ -54,8 +54,8 @@ class SetupActivity : BaseActivity() {
         group("If you like", Access.CALENDAR, Access.NOTIFICATIONS, Access.DO_NOT_DISTURB)
 
         column.addView(style.text(
-            "If Android calls a setting restricted: tap here for App info, then the three dots, " +
-                "then Allow restricted settings.",
+            "If Android says a setting is restricted: tap here, press the three dots at the top right, " +
+                "then choose Allow restricted settings.",
             Type.LABEL, style.colors.muted,
         ).apply {
             setLineSpacing(0f, 1.35f)

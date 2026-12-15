@@ -132,8 +132,40 @@ class HomeActivity : BaseActivity() {
         }
     }
 
+    /** The app Still opened last, and when: the one thing that may come to the front without a catch. */
+    private var openedPackage = ""
+    private var openedAt = 0L
+
+    /** An app reached from outside Still that has a wait, to be opened again the proper way. */
+    private var caught: AppEntry? = null
+
+    private val watch = Runnable { catchRecents() }
+
+    /**
+     * Soon after Still goes behind, looks at which app came to the front. If it has a wait and Still
+     * did not open it, the person reached it from the recent apps: Still comes back and asks.
+     */
+    private fun catchRecents() {
+        if (!prefs.recentsGate || isLocked() || !Blocks.usageAllowed(this) || resumed) return
+        val now = System.currentTimeMillis()
+        val events = getSystemService(android.app.usage.UsageStatsManager::class.java)
+            .queryEvents(now - 6_000, now) ?: return
+        val event = android.app.usage.UsageEvents.Event()
+        var front = ""
+        while (events.getNextEvent(event)) {
+            @Suppress("DEPRECATION")
+            if (event.eventType == android.app.usage.UsageEvents.Event.MOVE_TO_FOREGROUND) front = event.packageName
+        }
+        if (front.isEmpty() || front == packageName) return
+        if (front == openedPackage && now - openedAt < 15_000) return
+        val app = apps.apps.firstOrNull { it.packageName == front && prefs.hasFriction(it.key) } ?: return
+        caught = app
+        startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
+    }
+
     override fun onStart() {
         super.onStart()
+        handler.removeCallbacks(watch)
         apps.addListener(onAppsChanged)
         widgets.start()
         calendar.start()
@@ -246,6 +278,10 @@ class HomeActivity : BaseActivity() {
         render()
         search?.refresh()
         tick.run()
+        caught?.let { app ->
+            caught = null
+            launch(app)
+        }
     }
 
     override fun onPause() {
@@ -264,6 +300,8 @@ class HomeActivity : BaseActivity() {
         closeTower()
         // "Block complete" has been on screen once; do not show it again.
         prefs.completedNotice = false
+        handler.postDelayed(watch, 1_200)
+        handler.postDelayed(watch, 2_800)
         apps.removeListener(onAppsChanged)
         widgets.stop()
         calendar.stop()
@@ -306,11 +344,23 @@ class HomeActivity : BaseActivity() {
         return "$part ${session.isOpen(now)} ${session.paused}"
     }
 
+    /** The round whose break has been put on screen; 0 when no break is running. */
+    private var announced = 0
+
     fun render() {
         val now = System.currentTimeMillis()
         state = stateOf(now)
         // The charger is read first, because the layout depends on it.
         syncBatteryReceiver(wanted = resumed && (prefs.showBattery || prefs.session(now) != null))
+        // A break that has just begun is shown on the timer, where it counts down, and not left
+        // behind a home screen that looks as if nothing happened.
+        val session = prefs.session(now)
+        val round = if (session != null && session.isBreak(now) && !session.paused) session.round(now) else 0
+        if (round == 0) announced = 0
+        if (round != 0 && round != announced) {
+            announced = round
+            if (resumed && screen.tab != Tab.SESSION) return screen.show(Tab.SESSION)
+        }
         screen.render()
     }
 
@@ -533,6 +583,8 @@ class HomeActivity : BaseActivity() {
         if (blocked(app)) return
         afterPause(app) {
             if (apps.launch(app, bounds)) {
+                openedPackage = app.packageName
+                openedAt = System.currentTimeMillis()
                 remember(app)
             } else {
                 toast("Could not open ${app.label}")
@@ -712,8 +764,10 @@ class HomeActivity : BaseActivity() {
     fun explainParachutes() = sheet.show(
         "Parachutes  ·  ${prefs.parachutes().count}",
         emptyList(),
-        "A parachute ends a block early. You start with ${Parachutes.START}, and each full week of " +
-            "your tower adds one. Settings can add more.\n\n" +
+        "A parachute ends a block early: pause it, then tap the cross. You start with ${Parachutes.START}, " +
+            "and each full week of your tower adds one. Settings can add more.\n\n" +
+            "Pausing is free: it stops the clock and opens your phone, so that you can use an important app " +
+            "and come back to pick the block up.\n\n" +
             "To leave blocks freely instead, change Ending early in Settings.",
     )
 
@@ -740,6 +794,9 @@ class HomeActivity : BaseActivity() {
             row("Rounds", Prefs.CYCLE_CHOICES, "", { prefs.pomodoroCycles }) { prefs.pomodoroCycles = it }
             row("Focus", Prefs.WORK_CHOICES, " min", { prefs.pomodoroWork }) { prefs.pomodoroWork = it }
             row("Break", Prefs.REST_CHOICES, " min", { prefs.pomodoroRest }) { prefs.pomodoroRest = it }
+            column.addView(style.button("Sound: ${prefs.sound.name.lowercase().replaceFirstChar { it.uppercase() }}", Type.BODY) {
+                chooseSound()
+            }, MATCH, WRAP)
         }
     }
 
@@ -857,7 +914,7 @@ class HomeActivity : BaseActivity() {
 
     fun openSettings() = startActivity(Intent(this, SettingsActivity::class.java))
 
-    fun requestDefault() = DefaultHome.request(this)
+    fun requestDefault() = Access.HOME.request(this)
 
     fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
 
