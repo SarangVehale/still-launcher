@@ -17,6 +17,10 @@ Store started while paused and not staying in front, resume, and the block endin
 the chime's player started and Do Not Disturb off. Nobody listened for the chime. Breaks were not
 run on the phone.
 
+**Version 2.11.0** on the foldable emulator: the Settings list, its summary lines, and the Focus
+timer, Permissions and Appearance pages. Hosted widgets were not tried: the recolouring is
+written for Android 12 and later and has not been seen on a widget.
+
 **Version 2.10.0** on the foldable emulator, with stand-in calculator, mail and music apps: a new
 install allows the clock, calculator, Gmail and Outlook; the block screen shows the parachute count
 and a music button; paused, it offers skip and opens the phone; a focus time that ends shows the
