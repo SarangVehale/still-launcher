@@ -9,6 +9,12 @@ the time.
 
 ## [Unreleased]
 
+## [2.8.3] - 2026-12-15
+
+### Fixed
+- An app stayed open during a block if its call notification turned into another one, such as a
+  missed call, without being cleared first.
+
 ## [2.8.2] - 2026-12-15
 
 ### Fixed

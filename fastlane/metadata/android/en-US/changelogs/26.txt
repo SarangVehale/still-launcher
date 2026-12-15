@@ -1,0 +1,1 @@
+An app is shut again once its call turns into a missed call.

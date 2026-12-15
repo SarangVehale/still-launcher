@@ -28,7 +28,12 @@ class NotificationGuard : NotificationListenerService() {
     override fun onNotificationRemoved(sbn: StatusBarNotification) = blocks.notificationGone(sbn.key)
 
     private fun noteCall(sbn: StatusBarNotification) {
-        if (sbn.notification.category == Notification.CATEGORY_CALL) blocks.callPosted(sbn.key, sbn.packageName)
+        if (sbn.notification.category == Notification.CATEGORY_CALL) {
+            blocks.callPosted(sbn.key, sbn.packageName)
+        } else {
+            // The same notification may turn into "missed call": the app is shut again then.
+            blocks.notificationGone(sbn.key)
+        }
     }
 
     fun holdAll() {
