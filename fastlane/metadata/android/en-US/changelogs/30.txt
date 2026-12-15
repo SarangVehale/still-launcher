@@ -1,0 +1,1 @@
+No exact-alarm permission is asked for any more. Blocks and breaks still end at the second while a block runs.

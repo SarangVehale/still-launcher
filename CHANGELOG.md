@@ -9,6 +9,12 @@ the time.
 
 ## [Unreleased]
 
+## [2.12.0] - 2026-12-16
+
+### Changed
+- Still no longer asks for any exact-alarm permission, so Google Play has nothing to refuse. While
+  a block runs, periods still end at the second, through an alarm that needs no permission.
+
 ## [2.11.0] - 2026-12-16
 
 ### Changed
