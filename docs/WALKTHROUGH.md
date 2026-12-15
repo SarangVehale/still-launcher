@@ -17,7 +17,7 @@ Each of these is optional; [PRIVACY.md](PRIVACY.md) says what each one reads.
 | For | Do this |
 |---|---|
 | Locking the phone | On the setup screen allow **Home app** and **Usage access** (later: Settings → Backup and reset → Set up Still) |
-| Quiet during blocks | Settings → During a block → **Notification access** and **Do Not Disturb access** |
+| Quiet during blocks | Settings → Permissions → **Notification access** and **Do Not Disturb access** |
 | Your week on Home | Tap **Show your calendar** |
 
 If Android says a setting is restricted: App info → ⋮ → **Allow restricted settings**.
@@ -80,7 +80,7 @@ the phone** before the block starts.
 Turn the phone sideways during a block for a full-screen countdown. While it charges, the screen
 turns with the phone, even if rotation is locked, and this sideways clock stays on; the picture
 shifts slightly each minute to spare an OLED screen. Upright, the screen turns off as usual.
-Switch this off in Settings → During a block → **Desk clock on a charger**.
+Switch this off in Settings → Focus timer → **Desk clock on a charger**.
 
 ## 8. Look back
 Stats opens on **Screen time**: the total, a bar for each hour, day or month, and the apps used
