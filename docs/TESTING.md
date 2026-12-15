@@ -17,6 +17,11 @@ Store started while paused and not staying in front, resume, and the block endin
 the chime's player started and Do Not Disturb off. Nobody listened for the chime. Breaks were not
 run on the phone.
 
+**Version 2.12.0** on the foldable emulator with no exact-alarm permission in the APK: the alarm
+manager listed an exact alarm (listener) and an idle-safe one for the end of the focus time; the
+exact one fired within a millisecond of its time, the break began and the end-of-round buzz was
+recorded as an alarm vibration. Deep idle with the screen off for long was not tried.
+
 **Version 2.11.0** on the foldable emulator: the Settings list, its summary lines, and the Focus
 timer, Permissions and Appearance pages. Hosted widgets were not tried: the recolouring is
 written for Android 12 and later and has not been seen on a widget.
