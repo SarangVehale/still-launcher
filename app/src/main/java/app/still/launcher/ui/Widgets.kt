@@ -109,6 +109,16 @@ class Widgets(private val activity: HomeActivity) {
 
     /** Android asks once whether Still may show widgets; after that they are added directly. */
     fun add(info: AppWidgetProviderInfo) {
+        activity.sheet.confirm(
+            "Show this widget?",
+            "A widget is a small window of another app. Still would like to show ${info.loadLabel(activity.packageManager)} " +
+                "on the home screen, in Still's colours where the app allows it.\n\n" +
+                "Android may ask you to allow it. The widget is run by its own app; Still only gives it a place to sit.",
+            yes = "Continue", no = "Not now",
+        ) { bind(info) }
+    }
+
+    private fun bind(info: AppWidgetProviderInfo) {
         pending = host.allocateAppWidgetId()
         if (runCatching { manager.bindAppWidgetIdIfAllowed(pending, info.profile, info.provider, null) }.getOrDefault(false)) {
             configure(pending)

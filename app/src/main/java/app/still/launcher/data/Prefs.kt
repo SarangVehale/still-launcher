@@ -1,5 +1,6 @@
 package app.still.launcher.data
 
+import android.media.AudioManager
 import android.content.Context
 import android.content.SharedPreferences
 import app.still.launcher.core.Accent
@@ -151,13 +152,29 @@ class Prefs(context: Context) {
     /** Music and audiobook apps stay open without being listed. */
     var music by Flag("music", true)
 
-    /** Pausing a block opens the whole phone; otherwise only the clock stops. */
-    var pauseOpens by Flag("pause_opens", false)
+    /**
+     * Pausing a block opens the whole phone, so that an important app can be used and the block
+     * picked up again after; otherwise only the clock stops.
+     */
+    var pauseOpens by Flag("pause_opens", true)
 
     /** After a break the next focus time waits, paused, until play is tapped. */
     var waitAfterBreak by Flag("wait_after_break", false)
 
     var chime by Flag("chime", true)
+
+    /**
+     * An app that has a wait before it opens, but is reached from the list of recent apps, sends
+     * you back to Still and its wait. Android lets a launcher hide an app from that list only
+     * for apps it opens itself; it cannot remove one that is already there.
+     */
+    var recentsGate by Flag("recents_gate", true)
+
+    /** A short buzz when a round or a break ends. */
+    var vibrate by Flag("vibrate", true)
+
+    /** A light tap under the finger on buttons and switches, and a click when a block changes. */
+    var haptics by Flag("haptics", true)
 
     /** The apps the music switch keeps open; until some are picked, the known music players. */
     var musicApps: List<String>
@@ -169,6 +186,18 @@ class Prefs(context: Context) {
     private var musicLines by Keys("music_apps")
     val hasMusicApps get() = store.contains("music_apps")
     var banking by Flag("banking", true)
+
+    /** Detected banking apps that are not to stay open. */
+    var bankingOff: List<String>
+        get() = bankingOffLines
+        set(value) {
+            bankingOffLines = value.distinct()
+            onBlockChange()
+        }
+    private var bankingOffLines by Keys("banking_off")
+
+    /** The everyday apps (calculator, mail, maps) were added once to the allowed apps. */
+    var essentialsAdded by Flag("essentials_added", false)
     /** The first-run screen has been seen. It belongs to this phone, so backups leave it out. */
     var setupDone by Flag("setup_done", false)
     /** Setup asked to be the home app, which makes Android jump to Home: it has to come back. */
@@ -221,7 +250,10 @@ class Prefs(context: Context) {
     /** True while Do Not Disturb is on because Still turned it on. Not part of backups. */
     var silencing by Flag("silencing", false)
     /** Whether the phone was on silent or vibrate when Still turned Do Not Disturb on. */
-    var quietPhone by Flag("quiet_phone", false)
+    /** The ringer mode when Still turned Do Not Disturb on, which hides the real one meanwhile. */
+    var ringerAtStart: Int
+        get() = store.getInt("ringer_at_start", AudioManager.RINGER_MODE_NORMAL)
+        set(value) = store.edit().putInt("ringer_at_start", value).apply()
     private var policyLines by Keys("saved_policy")
     /** The phone's Do Not Disturb policy from before a block, on Android 14 and earlier. */
     var savedPolicy: List<Int>
@@ -439,6 +471,10 @@ class Prefs(context: Context) {
             put("pause_opens", pauseOpens)
             put("wait_after_break", waitAfterBreak)
             put("chime", chime)
+            put("vibrate", vibrate)
+            put("haptics", haptics)
+            put("recents_gate", recentsGate)
+            if (bankingOff.isNotEmpty()) put("banking_off", bankingOff)
             if (hasMusicApps) put("music_apps", musicApps)
             put("banking", banking)
             put("plain_icons", plainIcons)
@@ -608,7 +644,7 @@ class Prefs(context: Context) {
             Field.Keys("bag_0", ALLOWED), Field.Keys("bag_1", ALLOWED), Field.Keys("bag_2", ALLOWED),
             Field.Number("schema", (1..SCHEMA_VERSION).toList()),
             Field.Number("dark_from", HALF_HOURS), Field.Number("light_from", HALF_HOURS),
-            Field.Flag("music"), Field.Flag("pause_opens"), Field.Flag("wait_after_break"), Field.Flag("chime"), Field.Keys("music_apps", 100), Field.Flag("banking"), Field.Flag("plain_icons"), Field.Flag("routines_shown"), Field.Flag("allowed_shown"), Field.Flag("desk_charging"), Field.Keys("tally", Tally.MAX_ENTRIES),
+            Field.Flag("music"), Field.Flag("pause_opens"), Field.Flag("wait_after_break"), Field.Flag("chime"), Field.Flag("vibrate"), Field.Flag("haptics"), Field.Flag("recents_gate"), Field.Keys("banking_off", 100), Field.Keys("music_apps", 100), Field.Flag("banking"), Field.Flag("plain_icons"), Field.Flag("routines_shown"), Field.Flag("allowed_shown"), Field.Flag("desk_charging"), Field.Keys("tally", Tally.MAX_ENTRIES),
             Field.Number("minutes", (1..FocusSession.MAX_MINUTES).toList()),
             Field.Number("custom_end", (0..1439).toList()),
             Field.Flag("pomodoro"), Field.Flag("until"), Field.choice<ExitRule>("exit_rule"),

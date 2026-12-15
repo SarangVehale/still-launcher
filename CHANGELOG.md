@@ -9,6 +9,28 @@ the time.
 
 ## [Unreleased]
 
+## [2.10.0] - 2026-12-16
+
+### Added
+- Pausing a block opens the phone, so that an important app can be used; "Block paused: tap to
+  resume" brings the block back. This is now on by default.
+- Skip is offered whenever the timer is paused, for a focus time and for a break. Only ending the
+  whole block costs a parachute.
+- The parachute count is back on the block screen.
+- A music button in the block dock, and a Sound choice in the Pomodoro sheet.
+- A short buzz when a round or a break ends (a vibrate permission), and a light tap on buttons.
+- The calculator, Gmail and Outlook (whichever are installed), the clock and maps are allowed from
+  the start, and added once for people who already had a list.
+- On the Allowed tab, the switch at the right of Music and Banking is a large target, and the
+  left opens a list of the apps: pick the music apps, or untick a banking app.
+- An app with a wait that is reached from the recent apps sends you back to Still and its wait
+  (Settings can turn this off). A launcher cannot remove a card that is already in that list.
+
+### Changed
+- When a focus time ends, the timer is shown so that the break can be seen.
+- Every permission is explained in plain words before it is asked for, including being the home
+  app and showing a widget.
+
 ## [2.9.0] - 2026-12-15
 
 ### Added

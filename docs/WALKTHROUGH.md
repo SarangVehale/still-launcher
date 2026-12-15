@@ -69,9 +69,10 @@ The screen holds the timer and nothing else to tap but **pause** and the phone, 
 search. Swipe left for your other allowed apps.
 
 Paused, the clock stops and the buttons become **play**, **start this round again** and **end**.
-Ending costs a parachute. The phone stays locked while paused; to have a pause open everything, turn
-on Settings → Blocks → **Pausing opens the phone** before the block starts. During a break, open the
-Focus tab, pause, and **skip** to go straight to the next round.
+**Skip** moves on to the break, or from a break to the next round, and costs nothing. Ending costs a
+parachute. Pausing opens the whole phone, so you can use an important app; Home shows "Block paused:
+tap to resume". To keep the phone locked while paused, turn off Settings → Blocks → **Pausing opens
+the phone** before the block starts.
 
 ## 7. On a stand
 <img src="screenshots/desk.png" width="640" alt="The desk view, sideways">

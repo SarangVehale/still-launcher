@@ -30,6 +30,7 @@ abstract class BaseActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         style = Style(this, prefs)
+        Haptics.enabled = prefs.haptics
         val colors = style.colors
         root = FrameLayout(this).apply { setBackgroundColor(colors.background) }
         window.setBackgroundDrawable(ColorDrawable(colors.background))

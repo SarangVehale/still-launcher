@@ -133,6 +133,7 @@ class SettingsActivity : BaseActivity() {
         permission("Phone lock: usage access", Blocks.usageAllowed(this), !locked) { Access.USAGE.request(this) }
         toggle("Music apps stay open", prefs.music, enabled = !locked) { prefs.music = it }
         toggle("Banking apps stay open", prefs.banking, enabled = !locked) { prefs.banking = it }
+        toggle("Apps with a wait: ask again from recent apps", prefs.recentsGate) { prefs.recentsGate = it }
         toggle("Only allowed apps may notify", prefs.silence, enabled = !locked) {
             prefs.silence = it
             still.blocks.sync()
@@ -160,6 +161,11 @@ class SettingsActivity : BaseActivity() {
         }
         toggle("Wait for play after a break", prefs.waitAfterBreak, enabled = !locked) { prefs.waitAfterBreak = it }
         toggle("Chime when a round ends", prefs.chime) { prefs.chime = it }
+        toggle("Buzz when a round ends", prefs.vibrate) { prefs.vibrate = it }
+        toggle("Tap feedback", prefs.haptics) {
+            prefs.haptics = it
+            Haptics.enabled = it
+        }
         parachuteRow(enabled = !locked)
         toggle("Desk clock on a charger", prefs.deskCharging) { prefs.deskCharging = it }
         note("During a block on a charger, sideways, the screen stays on as a clock.")
@@ -288,7 +294,7 @@ class SettingsActivity : BaseActivity() {
 
         section("System")
         val isDefault = DefaultHome.isDefault(this)
-        row("Default launcher", if (isDefault) "Still" else "Not set") { DefaultHome.request(this) }
+        row("Default launcher", if (isDefault) "Still" else "Not set") { Access.HOME.request(this) }
         row("Set up Still", "") { startActivity(Intent(this, SetupActivity::class.java)) }
         row("Back up settings", "") { pickBackupTarget() }
         row("Restore settings", if (locked) "Locked" else "", enabled = !locked) { pickBackupSource() }

@@ -28,6 +28,7 @@ feature it powers missing.
 |---|---|
 | Foreground service (special use) | Keeps the lock alive while a block runs, and only then |
 | Exact alarms | Blocks, breaks and routines change on time |
+| Vibrate | A short buzz when a round or a break ends, if Settings has it on. Nothing is read |
 | Receive boot completed | A running block carries on after a restart |
 | Expand status bar | The "Notifications" gesture |
 | Set wallpaper | Only the "Plain wallpaper" button, when you press it |

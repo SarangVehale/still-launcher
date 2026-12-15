@@ -11,7 +11,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 
-private fun View.click() = performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+private fun View.click() = Haptics.tap(this)
 
 /** The base of the wheel: screen readers step it with scroll actions. */
 abstract class Stepper(context: Context, private val onStep: (Int) -> Unit) : View(context) {

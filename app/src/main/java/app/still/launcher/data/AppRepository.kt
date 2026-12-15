@@ -1,5 +1,6 @@
 package app.still.launcher.data
 
+import android.content.pm.PackageManager
 import app.still.launcher.core.PaymentApps
 import android.nfc.cardemulation.HostApduService
 import android.net.Uri
@@ -22,6 +23,7 @@ import android.provider.Telephony
 import android.util.Log
 import app.still.launcher.core.AppEntry
 import app.still.launcher.core.AppKey
+import app.still.launcher.core.Essentials
 import app.still.launcher.core.MusicApps
 import java.text.Collator
 import java.util.concurrent.Executors
@@ -115,12 +117,15 @@ class AppRepository(private val context: Context, private val prefs: Prefs, priv
             banking = apps.filter { it.packageName in payers }
             if (sorted.isNotEmpty()) {
                 always = alwaysAllowed(sorted)
-                if (!prefs.hasAllowed) seedAllowed(sorted)
+                if (!prefs.hasAllowed) seedAllowed(sorted) else if (!prefs.essentialsAdded) addEssentials(sorted)
                 if (!prefs.hasFavorites) seedFavorites(sorted)
             }
             listeners.toList().forEach { it() }
         }
     }
+
+    /** The detected banking apps that stay open: all but the ones switched off. */
+    val bankingOpen: List<AppEntry> get() = banking.filter { it.packageName !in prefs.bankingOff }
 
     /** The audio apps on this phone, to choose from. */
     var audio: List<AppEntry> = emptyList()
@@ -178,13 +183,37 @@ class AppRepository(private val context: Context, private val prefs: Prefs, priv
         ).mapNotNull { name -> list.firstOrNull { it.packageName == name && it.userSerial == own } }.distinct()
     }
 
-    /** The allowed apps start with what was on home before, or the clock on a new install. */
+    /**
+     * The allowed apps start with what was on home before, plus the everyday apps: nobody loses an
+     * hour to a calculator.
+     */
     private fun seedAllowed(list: List<AppEntry>) {
-        val clock = Intent(AlarmClock.ACTION_SHOW_ALARMS).resolveActivity(context.packageManager)?.packageName
         val earlier = AppKey.resolveAll(prefs.legacyApps + prefs.legacyEssentials, list)
-            .ifEmpty { list.filter { it.packageName == clock }.take(1) }
         val covered = always.mapTo(HashSet()) { it.key }
-        prefs.allowed = earlier.map { it.key }.filterNot { it in covered }
+        prefs.allowed = (earlier + essentials(list)).map { it.key }.distinct().filterNot { it in covered }
+        prefs.essentialsAdded = true
+    }
+
+    /** Once, for a phone that had its allowed apps before the everyday ones were added. */
+    private fun addEssentials(list: List<AppEntry>) {
+        val covered = always.mapTo(HashSet()) { it.key }
+        val have = prefs.allowed
+        val missing = essentials(list).map { it.key }.filterNot { it in covered || it in have }
+        prefs.essentialsAdded = true
+        if (missing.isNotEmpty()) prefs.allowed = have + missing
+    }
+
+    /** The clock, a calculator, mail (Gmail and Outlook, whichever are there) and maps. */
+    fun essentials(list: List<AppEntry>): List<AppEntry> {
+        val pm = context.packageManager
+        fun handler(category: String) = runCatching {
+            pm.resolveActivity(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, category), PackageManager.MATCH_DEFAULT_ONLY)
+                ?.activityInfo?.packageName
+        }.getOrNull()
+        val clock = Intent(AlarmClock.ACTION_SHOW_ALARMS).resolveActivity(pm)?.packageName
+        val names = Essentials.names(clock, handler(Intent.CATEGORY_APP_CALCULATOR), handler(Intent.CATEGORY_APP_EMAIL), list.mapTo(HashSet()) { it.packageName })
+        val own = userManager.getSerialNumberForUser(Process.myUserHandle())
+        return names.mapNotNull { name -> list.firstOrNull { it.packageName == name && it.userSerial == own } }
     }
 
     /** Home starts with what was pinned before, or the everyday and allowed apps. */

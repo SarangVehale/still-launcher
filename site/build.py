@@ -356,7 +356,7 @@ def build_home(ver, size_kb):
 
 <section class="facts"><div class="wrap">
 <div><strong>0</strong><span>Network permissions</span></div>
-<div><strong>10</strong><span>Permissions declared, none required to start</span></div>
+<div><strong>11</strong><span>Permissions declared, none required to start</span></div>
 <div><strong>{size_kb} KB</strong><span>APK size</span></div>
 <div><strong>MIT</strong><span>Licence. Source on GitHub</span></div>
 </div></section>

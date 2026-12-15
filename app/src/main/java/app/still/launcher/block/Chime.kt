@@ -1,27 +1,47 @@
 package app.still.launcher.block
 
+import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
 import android.os.Handler
 import android.os.Looper
+import android.os.VibrationEffect
+import android.os.Vibrator
 import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.sin
 
-/** Two soft notes at the end of a round or a break, made here so that no sound file is carried. */
+/**
+ * What marks the end of a round or a break: two soft notes, made here so that no sound file is
+ * carried, and a short buzz. A phone on vibrate only buzzes; one on silent says nothing.
+ */
 object Chime {
     private const val RATE = 22_050
     private const val NOTE = RATE * 35 / 100
 
     /**
-     * Plays as media, which Do Not Disturb lets through, and so at the media volume. The caller
-     * says whether the phone is on silent: under Do Not Disturb its ringer mode cannot be trusted.
+     * [ringer] is the phone's ringer mode before Do Not Disturb, which hides the real one.
      */
-    fun play(quiet: Boolean) {
-        if (quiet) return
-        val samples = ShortArray(NOTE * 2) { i ->
+    fun signal(context: Context, sound: Boolean, buzz: Boolean, ringer: Int) {
+        if (sound && ringer == AudioManager.RINGER_MODE_NORMAL) play()
+        if (buzz && ringer != AudioManager.RINGER_MODE_SILENT) buzz(context)
+    }
+
+    /** Alarm vibrations pass Do Not Disturb, which Still sets up to let alarms through. */
+    @Suppress("DEPRECATION")
+    private fun buzz(context: Context) {
+        runCatching {
+            val vibrator = context.getSystemService(Vibrator::class.java)
+            if (!vibrator.hasVibrator()) return
+            val attributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build()
+            vibrator.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 90, 110, 140), -1), attributes)
+        }
+    }
+
+    /** Plays as media, which Do Not Disturb lets through, and so at the media volume. */
+    private fun play() {        val samples = ShortArray(NOTE * 2) { i ->
             val pitch = if (i < NOTE) 659.26 else 880.0
             val time = (i % NOTE).toDouble() / RATE
             val swell = (time * 200).coerceAtMost(1.0) * exp(-time * 9)

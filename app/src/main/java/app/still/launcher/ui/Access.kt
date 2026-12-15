@@ -18,40 +18,53 @@ import app.still.launcher.block.NotificationGuard
  * home app and the calendar then have Android's own pop-ups; the other three are switches that
  * only Android's settings can show.
  */
-enum class Access(val title: String, val why: String, private val disclosure: String = "") {
-    HOME("Home app", "Makes Still your home screen. The phone lock needs this too."),
+enum class Access(
+    val title: String,
+    val why: String,
+    private val disclosure: String,
+    private val next: String,
+) {
+    HOME(
+        "Home app",
+        "So Still appears when you press Home, and can bring you back to the timer.",
+        "Still would like to be your home screen: what you see when you press the Home button.\n\n" +
+            "That is how it brings you back to the timer during a focus block. Being your home screen " +
+            "does not let Still collect anything.",
+        "Android will ask you to confirm.",
+    ),
     USAGE(
         "Usage access",
-        "For the phone lock: which app was opened. Also screen time in Stats and a daily limit. It stays on this phone.",
-        "Still reads which app is in front and how long apps were used.\n\n" +
-            "While a focus block runs, also when Still is in the background, this returns you home from apps " +
-            "you have not allowed. It also adds up screen time by app, day and hour for Stats, and checks " +
-            "one app's time today against your daily limit.\n\n" +
-            "It stays on this phone and is never sent anywhere.",
+        "So Still can tell when you open an app that is not allowed, during a block.",
+        "Still would like to see which app is open, and for how long you use each app.\n\n" +
+            "During a focus block, if you open an app you have not allowed, Still sends you back to the " +
+            "timer. It also adds up your screen time for the Stats tab and checks your daily limit.\n\n" +
+            "This stays on your phone. Nothing is sent anywhere.",
+        "The next screen is Android's own switch for Still: turn it on, then press back.",
     ),
     CALENDAR(
         "Calendar",
-        "Your coming week on the home screen. Read only.",
-        "Still reads your calendar events: their titles, times, places and descriptions.\n\n" +
-            "It uses them to show your coming week on the home screen, with a button for meeting links. " +
-            "It does not change them.\n\n" +
-            "They stay on this phone and are never sent anywhere.",
+        "To show what is coming up this week.",
+        "Still would like to read your calendar, so that it can show what is coming up this week on the " +
+            "home screen, with a Join button for video calls.\n\n" +
+            "It only looks. It never changes your events, and they stay on your phone.",
+        "Android will ask you to allow it.",
     ),
     NOTIFICATIONS(
         "Notification access",
-        "Puts other apps' notifications away during a block. Their text is not read.",
-        "Still sees which app posted a notification and what kind it is, such as a call or an alarm. " +
-            "It does not read the title or the text.\n\n" +
-            "While a focus block runs, also when Still is in the background, it puts away notifications " +
-            "from apps you have not allowed until the block ends, and pauses media that was playing.\n\n" +
-            "Nothing is sent anywhere.",
+        "To hide notifications from apps that are not allowed, during a block.",
+        "Still would like to see your notifications, so that during a focus block it can quietly hide " +
+            "the ones from apps you have not allowed, and pause music or video that those apps are playing.\n\n" +
+            "It only notices which app sent each one, and whether it is a call, an alarm or something else. " +
+            "It never reads what they say. Calls and alarms always come through.",
+        "The next screen is Android's own switch for Still: turn it on, then press back.",
     ),
     DO_NOT_DISTURB(
         "Do Not Disturb access",
-        "Keeps other sounds down during a block. Calls and alarms still ring.",
-        "Still turns Do Not Disturb on while a focus block runs, and off when it ends. It can also turn " +
-            "the screen grey for that time.\n\n" +
-            "Calls, messages, alarms and media still come through. It reads none of them.",
+        "To keep your phone quiet during a block.",
+        "Still would like to switch on Do Not Disturb while a focus block runs, and switch it off when " +
+            "the block ends. It can also turn the screen grey for that time.\n\n" +
+            "Calls, messages, alarms and music still come through. Still reads none of them.",
+        "The next screen is Android's own switch for Still: turn it on, then press back.",
     );
 
     fun granted(activity: BaseActivity): Boolean = when (this) {
@@ -64,19 +77,26 @@ enum class Access(val title: String, val why: String, private val disclosure: St
     }
 
     fun request(activity: BaseActivity) {
-        when {
-            this == HOME -> DefaultHome.request(activity)
-            // Something already allowed can only be taken back in Android's settings.
-            granted(activity) -> if (this == CALENDAR) activity.open(appInfo(activity)) else openSwitch(activity)
-            else -> disclose(activity)
+        // Something already allowed can only be taken back in Android's settings.
+        if (!granted(activity)) return disclose(activity)
+        when (this) {
+            HOME -> DefaultHome.request(activity)
+            CALENDAR -> activity.open(appInfo(activity))
+            else -> openSwitch(activity)
         }
     }
 
+    /** Says in plain words what Still reads, what for and where it stays, and waits for a yes. */
     private fun disclose(activity: BaseActivity) {
-        val next = if (this == CALENDAR) "" else
-            "\n\nThe next screen is Still's own switch: turn it on, then press back."
-        activity.sheet.confirm("Allow $title?", disclosure + next, yes = "Agree and continue", no = "Not now") {
-            if (this == CALENDAR) requestCalendar(activity) else openSwitch(activity)
+        activity.sheet.confirm(
+            "Allow $title?", "$disclosure\n\n$next",
+            yes = "Agree and continue", no = "Not now",
+        ) {
+            when (this) {
+                HOME -> DefaultHome.request(activity)
+                CALENDAR -> requestCalendar(activity)
+                else -> openSwitch(activity)
+            }
         }
     }
 

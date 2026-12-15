@@ -25,8 +25,20 @@ rules, so read the Console's own wording on the day.
 1. Create the developer account, pay the fee and pass Google's identity checks.
 2. **Choose the signing key before the first release.** Under Play App Signing, a new app gets a
    key made by Google unless you supply your own. With Google's key, a copy from Play and a copy
-   from GitHub or F-Droid can never update each other. To keep them compatible, choose to provide
-   your own app signing key and follow the Console's steps; then make a separate upload key.
+   from GitHub or F-Droid can never update each other. Use your existing key, so that all three
+   update each other: the same application ID, the same signing certificate and a version code
+   that only ever goes up.
+   1. In the Console, when you create the release, choose **Use existing key**, then **Export and
+      upload a key from a Java keystore**. It offers `pepk.jar` and an encryption key
+      (`encryption_public_key.pem`) to download.
+   2. Run this yourself, in the folder holding them. Replace the capitals with your keystore's
+      path and alias; it asks for the passwords itself, so none goes in the command:
+      `java -jar pepk.jar --keystore=KEYSTORE.jks --alias=ALIAS --output=still-key.zip --include-cert --rsa-aes-encryption --encryption-key-path=encryption_public_key.pem`
+   3. Upload `still-key.zip` where the Console asks. Keep the keystore: F-Droid and GitHub
+      releases still need it, and it cannot be replaced.
+   4. Optional: an upload key, so that a lost upload key can be reset without touching the
+      app key: `keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 9125`,
+      then register its certificate in the Console under App signing.
 3. Upload the video somewhere Google can open it (an unlisted video is usual) and paste the link.
 4. A personal account created after 13 November 2023 needs a closed test with at least 12 testers
    opted in for 14 days in a row before it can ask for production access.
