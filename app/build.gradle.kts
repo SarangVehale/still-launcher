@@ -19,8 +19,8 @@ android {
         applicationId = "io.github.sarangvehale.still"
         minSdk = 26
         targetSdk = 37
-        versionCode = 27
-        versionName = "2.9.0"
+        versionCode = 28
+        versionName = "2.10.0"
     }
 
     signingConfigs {

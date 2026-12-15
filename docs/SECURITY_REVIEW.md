@@ -10,7 +10,7 @@ No high or medium severity vulnerability was found.
 
 | Area | Check | Result |
 |---|---|---|
-| Permissions and network | `scripts/check-apk.sh` on the released APK | 10 permissions, all on the allowlist; no network; not debuggable; no backups |
+| Permissions and network | `scripts/check-apk.sh` on the released APK | 11 permissions, all on the allowlist; no network; not debuggable; no backups |
 | Exported components | Manifest of the released APK and code read | Only the home screen and the notification service (guarded by Android's bind permission); no intent from another app can start, pause or end a block |
 | Pending intents | Code read | All explicit and immutable |
 | Calendar links | Code read and unit tests | Only https links to a short list of meeting hosts |

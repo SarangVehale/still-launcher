@@ -106,9 +106,11 @@ All apps and gestures offer only the allowed apps. The allowed list, the exit ru
 reset are locked.
 
 * **Pause** stops the clock; paused time is not counted as focus. Paused, the buttons are **play**,
-  **start this round again** and **end**. A break also has **skip**; so does a focus time when
-  ending early is free. The phone stays locked while paused unless **Pausing opens the phone** is on
-  (Settings → Blocks, off by default, fixed during a block). A pause left for 12 hours ends the block.
+  **start this round again** and **end**; **skip** moves to the break (or the next round) and is
+  free. Pausing opens the phone, so you can use an important app, and "Block paused: tap to resume"
+  on Home brings the block back. Turn **Pausing opens the phone** off (Settings → Blocks, fixed
+  during a block) to keep the phone locked while paused. A pause left for 12 hours ends the block.
+  Only **end** costs a parachute.
 * **Parachutes** end a block early. You start with 3, each full week of your tower adds one,
   and Settings adds or removes them. With none left, a block ends only when its time is up; a
   block over 3 hours, or a routine, will not start without one. **Ending early: Free** removes

@@ -1,0 +1,1 @@
+Pausing opens the phone and skip works while paused. Calculator and mail are allowed from the start. Parachutes and music are on the block screen. A short buzz when a round ends. Every permission is explained in plain words first.
