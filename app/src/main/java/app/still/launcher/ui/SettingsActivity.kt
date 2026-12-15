@@ -122,53 +122,34 @@ class SettingsActivity : BaseActivity() {
 
     private fun buildRoot() {
         val session = prefs.session()
-        section("Blocks")
         val locked = session != null
-        // Loosening the exit rule during a block would defeat it.
-        choice("Ending early", prefs.exitRule, ExitRule.entries, {
-            if (it == ExitRule.PARACHUTE) "Costs a parachute" else "Free"
-        }, enabled = !locked) { prefs.exitRule = it }
-        // The lock cannot be loosened from inside a block.
-        toggle("Pausing opens the phone", prefs.pauseOpens, enabled = !locked) { prefs.pauseOpens = it }
-        permission("Phone lock: usage access", Blocks.usageAllowed(this), !locked) { Access.USAGE.request(this) }
-        toggle("Music apps stay open", prefs.music, enabled = !locked) { prefs.music = it }
-        toggle("Banking apps stay open", prefs.banking, enabled = !locked) { prefs.banking = it }
-        toggle("Apps with a wait: ask again from recent apps", prefs.recentsGate) { prefs.recentsGate = it }
-        toggle("Only allowed apps may notify", prefs.silence, enabled = !locked) {
-            prefs.silence = it
-            still.blocks.sync()
-        }
-        if (prefs.silence) {
-            permission("Notification access", Access.NOTIFICATIONS.granted(this), !locked) {
-                Access.NOTIFICATIONS.request(this)
-            }
-            permission("Do Not Disturb access", Access.DO_NOT_DISTURB.granted(this), !locked) {
-                Access.DO_NOT_DISTURB.request(this)
-            }
-        }
-        choice("Sound", prefs.sound, Sound.entries, ::name) {
-            prefs.sound = it
-            still.blocks.sync()
-        }
+
+        section("Focus timer")
         choice("Pomodoro focus", prefs.pomodoroWork, Prefs.WORK_CHOICES, { "$it min" }, enabled = !locked) {
             prefs.pomodoroWork = it
         }
         choice("Pomodoro break", prefs.pomodoroRest, Prefs.REST_CHOICES, { "$it min" }, enabled = !locked) {
             prefs.pomodoroRest = it
         }
-        choice("Pomodoro cycles", prefs.pomodoroCycles, Prefs.CYCLE_CHOICES, { "$it" }, enabled = !locked) {
+        choice("Pomodoro rounds", prefs.pomodoroCycles, Prefs.CYCLE_CHOICES, { "$it" }, enabled = !locked) {
             prefs.pomodoroCycles = it
         }
-        toggle("Wait for play after a break", prefs.waitAfterBreak, enabled = !locked) { prefs.waitAfterBreak = it }
-        toggle("Chime when a round ends", prefs.chime) { prefs.chime = it }
-        toggle("Buzz when a round ends", prefs.vibrate) { prefs.vibrate = it }
-        toggle("Tap feedback", prefs.haptics) {
-            prefs.haptics = it
-            Haptics.enabled = it
+        toggle("Wait for play after a break", prefs.waitAfterBreak, enabled = !locked,
+            summary = "The next focus time starts paused, until you tap play.") { prefs.waitAfterBreak = it }
+        choice("Sound", prefs.sound, Sound.entries, ::name) {
+            prefs.sound = it
+            still.blocks.sync()
         }
+        toggle("Chime when a round ends", prefs.chime, summary = "Two soft notes at the media volume.") { prefs.chime = it }
+        toggle("Buzz when a round ends", prefs.vibrate, summary = "A short vibration. Silent phones stay silent.") { prefs.vibrate = it }
+        choice("Ending early", prefs.exitRule, ExitRule.entries, {
+            if (it == ExitRule.PARACHUTE) "Costs a parachute" else "Free"
+        }, enabled = !locked) { prefs.exitRule = it }
         parachuteRow(enabled = !locked)
-        toggle("Desk clock on a charger", prefs.deskCharging) { prefs.deskCharging = it }
-        note("During a block on a charger, sideways, the screen stays on as a clock.")
+        toggle("Pausing opens the phone", prefs.pauseOpens, enabled = !locked,
+            summary = "Pause a block to use any app, then come back and play.") { prefs.pauseOpens = it }
+        toggle("Desk clock on a charger", prefs.deskCharging,
+            summary = "During a block on a charger, sideways, the screen stays on as a clock.") { prefs.deskCharging = it }
         if (Build.VERSION.SDK_INT >= 35) {
             toggle("Grayscale during blocks", prefs.grayBlocks) {
                 if (it && !still.blocks.canSilence) {
@@ -178,30 +159,52 @@ class SettingsActivity : BaseActivity() {
                     still.blocks.sync()
                 }
             }
-            note("Grey while a block runs. Uses Do Not Disturb access.")
+        }
+
+        section("During a block")
+        toggle("Music apps stay open", prefs.music, enabled = !locked,
+            summary = "Players you choose on the Allowed tab.") { prefs.music = it }
+        toggle("Banking apps stay open", prefs.banking, enabled = !locked,
+            summary = "Apps that take payments, so you can still pay.") { prefs.banking = it }
+        toggle("Only allowed apps may notify", prefs.silence, enabled = !locked,
+            summary = "Hides notifications from other apps, and pauses their sound.") {
+            prefs.silence = it
+            still.blocks.sync()
         }
         toggle("Allowed apps tab", prefs.allowedShown) { prefs.allowedShown = it }
-        toggle("Routines tab", prefs.routinesShown, enabled = !locked) {
+        toggle("Routines tab", prefs.routinesShown, enabled = !locked,
+            summary = "With a tab off, touch and hold an app to allow it, and routines do not start.") {
             prefs.routinesShown = it
             still.blocks.changed()
         }
-        note("With a tab off, touch and hold an app to allow it, and routines do not start.")
         note(DISCLAIMER)
 
-        section("Friction and stats")
-        toggle("Screen time in Stats", prefs.screenTime) {
+        section("Permissions")
+        note("Every one is optional, and Still says why before it asks. Allowed ones can only be taken back in Android's settings.")
+        for (access in Access.entries) {
+            val on = access.granted(this)
+            row(access.title, if (on) "Allowed. ${access.why}" else "Not allowed. ${access.why}",
+                enabled = !locked || !on) { access.request(this) }
+        }
+
+        section("Friction and screen time")
+        toggle("Screen time in Stats", prefs.screenTime,
+            summary = "Kept on this phone. Android holds only about a week, so longer views fill in over time.") {
             prefs.screenTime = it
             if (!it) still.screenTime.clear() else if (!Blocks.usageAllowed(this)) Access.USAGE.request(this)
         }
-        note("Kept on this phone. Android holds only about a week, so longer views fill in over time.")
-        toggle("Slow down distracting apps", prefs.frictionOnDistracting) { prefs.frictionOnDistracting = it }
+        toggle("Slow down distracting apps", prefs.frictionOnDistracting,
+            summary = "A short wait before they open.") { prefs.frictionOnDistracting = it }
         toggle("Longer wait with each open", prefs.risingPause) { prefs.risingPause = it }
         toggle("Ask what for", prefs.askWhy) { prefs.askWhy = it }
         choice("Daily limit", prefs.dailyLimit, Friction.LIMIT_CHOICES, { if (it == 0) "Off" else "$it min" }) {
             prefs.dailyLimit = it
             if (it > 0 && !Blocks.usageAllowed(this)) Access.USAGE.request(this)
         }
-        note("For apps kept out of recent apps or set to pause. A daily limit needs usage access.")
+        toggle("Ask again from recent apps", prefs.recentsGate,
+            summary = "An app with a wait, opened from recent apps, sends you back to its wait. A launcher cannot remove an app's card from that list.") {
+            prefs.recentsGate = it
+        }
 
         section("Appearance")
         choice("Theme", prefs.theme, Theme.entries, {
@@ -254,6 +257,11 @@ class SettingsActivity : BaseActivity() {
             ) { setPlainWallpaper() }
         }
 
+        toggle("Tap feedback", prefs.haptics, summary = "A light tick on buttons and switches.") {
+            prefs.haptics = it
+            Haptics.enabled = it
+        }
+
         section("Home screen")
         row("Calendar or widget", "") {
             startActivity(Intent(this, HomeActivity::class.java).putExtra(HomeActivity.EXTRA_WIDGETS, true))
@@ -261,7 +269,6 @@ class SettingsActivity : BaseActivity() {
         row("Dock apps", "${dockApps().size}") { showDock() }
         toggle("Plain dock icons", prefs.plainIcons) { prefs.plainIcons = it }
         row("Kept out of recent apps", "${personalApps().count { prefs.leftOutOfRecents(it.key) }}") { showOffRecents() }
-        note("A card already in recent apps stays until you swipe it away once.")
         choice("Figures", prefs.clockStyle, ClockStyle.entries, {
             if (it == ClockStyle.TYPE) "Typeface" else name(it)
         }) { prefs.clockStyle = it }
@@ -292,13 +299,11 @@ class SettingsActivity : BaseActivity() {
         gesture("Swipe left", prefs.swipeLeft) { prefs.swipeLeft = it }
         gesture("Swipe right", prefs.swipeRight) { prefs.swipeRight = it }
 
-        section("System")
-        val isDefault = DefaultHome.isDefault(this)
-        row("Default launcher", if (isDefault) "Still" else "Not set") { Access.HOME.request(this) }
-        row("Set up Still", "") { startActivity(Intent(this, SetupActivity::class.java)) }
-        row("Back up settings", "") { pickBackupTarget() }
-        row("Restore settings", if (locked) "Locked" else "", enabled = !locked) { pickBackupSource() }
-        row("Reset preferences", if (locked) "Locked" else "", enabled = !locked, color = style.colors.accent) {
+        section("Backup and reset")
+        row("Back up settings", "Save a file you can restore later") { pickBackupTarget() }
+        row("Restore settings", if (locked) "Locked during a block" else "Load a saved file", enabled = !locked) { pickBackupSource() }
+        row("Set up Still", "Go through the first-run screen again") { startActivity(Intent(this, SetupActivity::class.java)) }
+        row("Reset preferences", if (locked) "Locked during a block" else "Clear every setting", enabled = !locked, color = style.colors.accent) {
             sheet.confirm(
                 "Reset preferences?",
                 "All settings, allowed apps, routines and your tower are cleared.",
@@ -310,8 +315,10 @@ class SettingsActivity : BaseActivity() {
                 recreate()
             }
         }
-        row("Privacy policy", "") { openPrivacyPolicy() }
-        row("About", "") {
+
+        section("About")
+        row("Privacy policy", "What Still reads and keeps") { openPrivacyPolicy() }
+        row("About", "Licences and what Still is") {
             sheet.show(
                 "About Still",
                 emptyList(),
@@ -362,9 +369,48 @@ class SettingsActivity : BaseActivity() {
             tag = INDEX
         }
         for (name in sections) {
-            tile.addView(style.button(name, Type.APP, style.colors.text) { open(name) }, MATCH, WRAP)
+            val (icon, summary) = describe(name)
+            val line = LinearLayout(this).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = dp(64)
+                isFocusable = true
+                background = style.pressable(0, 0f)
+                contentDescription = "$name, $summary"
+                setOnClickListener {
+                    Haptics.tap(it)
+                    open(name)
+                }
+                addView(IconView(context, icon, style.colors.text, 22), dp(40), dp(40))
+                addView(LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(style.text(name, Type.BODY).apply { typeface = style.strong })
+                    addView(style.text(summary, Type.LABEL, style.colors.muted).apply {
+                        maxLines = 1
+                        ellipsize = android.text.TextUtils.TruncateAt.END
+                        setPadding(0, dp(3), 0, 0)
+                    })
+                }, LinearLayout.LayoutParams(0, WRAP, 1f).apply { marginStart = dp(8) })
+            }
+            tile.addView(line, MATCH, WRAP)
         }
         column.addView(tile, LinearLayout.LayoutParams(MATCH, WRAP))
+    }
+
+    /** The icon and the one line, like Android's, that say what a section holds and how it is set. */
+    private fun describe(name: String): Pair<Icon, String> = when (name) {
+        "Focus timer" -> Icon.TIMER to
+            "${prefs.pomodoroCycles} rounds of ${prefs.pomodoroWork} min, ${prefs.pomodoroRest} min breaks"
+        "During a block" -> Icon.BAG to
+            "Music ${if (prefs.music) "on" else "off"}, banking ${if (prefs.banking) "on" else "off"}, notifications ${if (prefs.silence) "hidden" else "shown"}"
+        "Permissions" -> Icon.SHIELD to
+            "${Access.entries.count { it.granted(this) }} of ${Access.entries.size} allowed, all optional"
+        "Friction and screen time" -> Icon.STATS to
+            if (prefs.dailyLimit == 0) "Waits before distracting apps" else "Daily limit ${prefs.dailyLimit} min"
+        "Appearance" -> Icon.SUN to "${name(prefs.theme)} theme, ${name(prefs.accent).lowercase()} accent"
+        "Home screen" -> Icon.HOME to "Dock, clock, widget, recent apps"
+        "Search and gestures" -> Icon.SEARCH to "Result order, matching, swipes"
+        "Backup and reset" -> Icon.SAVE to "Back up, restore, reset"
+        else -> Icon.INFO to "Privacy policy, licences, version ${BuildConfig.VERSION_NAME}"
     }
 
     /**
@@ -511,22 +557,32 @@ class SettingsActivity : BaseActivity() {
         enabled: Boolean = true,
         color: Int = style.colors.text,
         control: View? = null,
+        summary: String? = null,
         onClick: () -> Unit = {},
     ) {
         val name = style.text(title, Type.BODY)
         name.setTextColor(style.pressColors(if (enabled || control != null) color else style.colors.muted))
         name.isDuplicateParentStateEnabled = true
-        val detail: View = control ?: style.text(value, Type.BODY, style.colors.muted).apply {
-            gravity = Gravity.END
+        // As in Android's own settings: the title, and under it what it is set to.
+        val under = summary ?: value.takeIf { control == null && it.isNotEmpty() }
+        val text = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(name)
+            if (under != null) {
+                addView(style.text(under, Type.LABEL, style.colors.muted).apply {
+                    setLineSpacing(0f, 1.25f)
+                    setPadding(0, dp(3), 0, 0)
+                })
+            }
         }
         val line = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = dp(52)
+            minimumHeight = dp(56)
             setPadding(0, dp(8), 0, dp(8))
-            addView(name, LinearLayout.LayoutParams(0, WRAP, 1f).apply { marginEnd = dp(16) })
-            addView(detail, WRAP, WRAP)
-            contentDescription = if (value.isEmpty()) title else "$title, $value"
-            tag = Mark(null, "$title $value")
+            addView(text, LinearLayout.LayoutParams(0, WRAP, 1f).apply { marginEnd = dp(16) })
+            control?.let { addView(it, WRAP, WRAP) }
+            contentDescription = listOfNotNull(title, under ?: value.takeIf { it.isNotEmpty() }).joinToString(", ")
+            tag = Mark(null, "$title $value ${summary.orEmpty()}")
         }
         if (enabled) {
             line.isFocusable = true
@@ -562,8 +618,14 @@ class SettingsActivity : BaseActivity() {
         row("Parachutes", "", enabled = false, color = style.colors.text, control = control)
     }
 
-    private fun toggle(title: String, value: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
-        row(title, if (value) "On" else "Off", enabled = enabled, control = Switch(this, style.colors, value)) {
+    private fun toggle(
+        title: String,
+        value: Boolean,
+        enabled: Boolean = true,
+        summary: String? = null,
+        onChange: (Boolean) -> Unit,
+    ) {
+        row(title, if (value) "On" else "Off", enabled = enabled, control = Switch(this, style.colors, value), summary = summary) {
             onChange(!value)
             rebuild()
         }

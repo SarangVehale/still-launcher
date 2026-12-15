@@ -1,0 +1,1 @@
+Settings is organised the way Android's is, with a Permissions page that says what each access is for. Widgets that use Material You colours now match Still's theme.
