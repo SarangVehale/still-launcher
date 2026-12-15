@@ -17,6 +17,13 @@ Store started while paused and not staying in front, resume, and the block endin
 the chime's player started and Do Not Disturb off. Nobody listened for the chime. Breaks were not
 run on the phone.
 
+**Version 2.10.0** on the foldable emulator, with stand-in calculator, mail and music apps: a new
+install allows the clock, calculator, Gmail and Outlook; the block screen shows the parachute count
+and a music button; paused, it offers skip and opens the phone; a focus time that ends shows the
+break countdown; the Music switch saves on one tap and its list opens; an app with a wait,
+opened by `am start` from outside Still, sent the phone back to Still and its wait. Not tried on
+the real Recents screen, the buzz, or a phone.
+
 **Version 2.9.0** on the foldable emulator, with access taken away: each disclosure appears, backing
 out grants nothing, agreeing opens the calendar pop-up or Android's switch, and the policy link
 opens a browser. A block sent an opened gallery app back home. Not tried on a phone.

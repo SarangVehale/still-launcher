@@ -11,8 +11,8 @@ maintain other F-Droid apps. Keep releasing in the meantime: the policy looks fo
 * Listing text, icon and screenshots in `fastlane/metadata/android/en-US/`.
 * A tag for each release.
 * The build recipe: [io.github.sarangvehale.still.yml](io.github.sarangvehale.still.yml).
-* A clean clone of `v2.9.0` builds the same files as the released APK, signature aside (checked
-  15 December 2026).
+* A clean clone of `v2.10.0` builds the same files as the released APK, signature aside (checked
+  16 December 2026).
 
 ## To do on the day
 
