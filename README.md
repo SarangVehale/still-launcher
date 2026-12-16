@@ -101,7 +101,8 @@ Grotesk and four system faces. Large figures can be blocks, dots or the typeface
 ## Blocks
 
 While a block runs, home shows only the timer: **focus** or **break**, the time, a dot for each
-round, a potted plant that gains a leaf with each finished round, a **pause** button and a dock with
+round, a bunny that works or reads through a focus time and naps, bathes or paints through a
+break, a **pause** button and a dock with
 the phone, messages, camera and search. Swipe left, or search, for your other allowed apps. Search,
 All apps and gestures offer only the allowed apps. The allowed list, the exit rule, restore and
 reset are locked.
@@ -128,7 +129,8 @@ reset are locked.
   Settings. Everything is open in a break. **Wait for play after a break** holds each new focus time
   until you tap play. A chime at the media volume marks the end of each focus time and break,
   unless the phone was on silent or vibrate.
-* **Sound**: rain, waves, white noise or city, generated as it plays; fades over the last minute.
+* **Sound**: rain, waves, white or brown noise, city, breeze, brook, campfire, heater or a ticking
+  timer, generated as it plays; fades over the last minute.
 
 ### Notifications
 
