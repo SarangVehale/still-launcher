@@ -17,6 +17,12 @@ Store started while paused and not staying in front, resume, and the block endin
 the chime's player started and Do Not Disturb off. Nobody listened for the chime. Breaks were not
 run on the phone.
 
+**Version 2.13.0** on the foldable emulator: an app with a wait, launched from outside Still with no
+service running, came back to its wait, including after six minutes with Still behind; after the wait, a
+visit to another app and back did not ask again, and going home first did. All six bunny scenes were
+captured and the animation seen to move. A new sound started during a block. Not checked: a tapped link or
+notification on a real phone, and how the sounds come across to the ear.
+
 **Version 2.12.0** on the foldable emulator with no exact-alarm permission in the APK: the alarm
 manager listed an exact alarm (listener) and an idle-safe one for the end of the focus time; the
 exact one fired within a millisecond of its time, the break began and the end-of-round buzz was

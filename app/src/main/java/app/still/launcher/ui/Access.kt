@@ -34,10 +34,11 @@ enum class Access(
     ),
     USAGE(
         "Usage access",
-        "So Still can tell when you open an app that is not allowed, during a block.",
+        "So Still can tell which app you have opened, to block it or ask you to wait.",
         "Still would like to see which app is open, and for how long you use each app.\n\n" +
             "During a focus block, if you open an app you have not allowed, Still sends you back to the " +
-            "timer. It also adds up your screen time for the Stats tab and checks your daily limit.\n\n" +
+            "timer. Outside a block, if you open an app that has a wait from a link or a notification, " +
+            "Still asks first. It also adds up your screen time for the Stats tab and checks your daily limit.\n\n" +
             "This stays on your phone. Nothing is sent anywhere.",
         "The next screen is Android's own switch for Still: turn it on, then press back.",
     ),

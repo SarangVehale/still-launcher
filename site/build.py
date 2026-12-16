@@ -334,7 +334,7 @@ def build_home(ver, size_kb):
     )
     perms = [
         ("Calendar", "Shows your week on Home. Read only."),
-        ("Usage access", "Shows which app opened, for the phone lock, and how long apps were in front, for screen time and a daily limit."),
+        ("Usage access", "Shows which app opened, for the phone lock and the wait before an app, and how long apps were in front, for screen time and a daily limit."),
         ("Notification access", "Holds back other apps' notifications during a block. The text of a notification is not read."),
         ("Do Not Disturb access", "Mutes other sounds during a block and, if enabled, turns the screen grey. Calls, alarms and messages still come through."),
     ]
