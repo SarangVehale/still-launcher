@@ -29,7 +29,7 @@ run on the phone.
 | Processor time, 60 s | Measured | Home screen 0.06 s; running timer 6.4 s with the bunny moving, 1.0 s with animations off (software rendering) |
 | Real links, Motorola's background rules, sound and buzz by feel, battery | Phone only | |
 | Picture-in-picture, split screen, a notification tapped during a block | Phone only | |
-| Restoring a backup saved by 2.9.0 | Not run | The backup format has only gained fields since, checked by reading |
+| Restoring a backup saved by 2.9.0 | Pass | Saved from 2.9.0, app removed, restored into 2.15.1: all 60 settings the same, Calculator, Gmail and Outlook added to the allowed list |
 
 **Version 2.15.0** on the foldable emulator: the attempts to get out of a block listed in the security
 review, a reboot during a block, the month calendar with sample days, and 15 rounds on a narrow screen.
