@@ -24,6 +24,8 @@ class Sheet(private val style: Style, private val host: FrameLayout, private val
     )
 
     private var view: View? = null
+    /** Told when the sheet is closed without its action, however that happens. */
+    private var onClose: (() -> Unit)? = null
     private var hidden: List<View> = emptyList()
     private val handler = Handler(Looper.getMainLooper())
     private val colors get() = style.colors
@@ -106,9 +108,11 @@ class Sheet(private val style: Style, private val host: FrameLayout, private val
         message: String,
         delaySeconds: Int,
         askWhy: Boolean,
+        onLeave: (() -> Unit)? = null,
         onOpen: (reason: String) -> Unit,
     ) {
         dismiss()
+        onClose = onLeave
         build(title, message) { column ->
             var remaining = delaySeconds
             val open = style.pill("Open", filled = true) {}
@@ -149,6 +153,7 @@ class Sheet(private val style: Style, private val host: FrameLayout, private val
                     style.context.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
                         .hideSoftInputFromWindow(f.windowToken, 0)
                 }
+                onClose = null
                 dismiss()
                 onOpen(text)
             }
@@ -232,6 +237,7 @@ class Sheet(private val style: Style, private val host: FrameLayout, private val
         hidden = emptyList()
         view = null
         behind.requestLayout()
+        onClose?.also { onClose = null }?.invoke()
         return true
     }
 }

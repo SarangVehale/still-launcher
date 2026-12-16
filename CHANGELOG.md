@@ -9,6 +9,14 @@ the time.
 
 ## [Unreleased]
 
+## [2.15.1] - 2026-12-16
+
+### Fixed
+
+- A link, notification or recent app that meets its wait now opens where it was going. Before, the
+  app's front page was put over it.
+- Still no longer checks for opened apps while its own home screen is in front.
+
 ## [2.15.0]
 
 ### Added

@@ -12,6 +12,11 @@ import android.view.WindowInsetsController
 import android.widget.FrameLayout
 import android.window.OnBackInvokedDispatcher
 import app.still.launcher.StillApp
+import app.still.launcher.block.Blocks
+import app.still.launcher.core.AppEntry
+import app.still.launcher.core.AppKey
+import app.still.launcher.core.Friction
+import app.still.launcher.data.UsageToday
 
 /** Window set-up shared by both screens: edge to edge, insets and back handling. */
 abstract class BaseActivity : Activity() {
@@ -99,6 +104,32 @@ abstract class BaseActivity : Activity() {
 
     private fun back() {
         if (!sheet.dismiss()) onBack()
+    }
+
+    /**
+     * Runs [open] at once, or after the step an app that leads you astray gets: a wait that
+     * grows with each open and with time over the daily limit, and a line on what for.
+     * Only opens from Still pass through here; one from a link or a notification does not.
+     */
+    protected fun afterPause(app: AppEntry, onLeave: (() -> Unit)? = null, open: () -> Unit) {
+        if (!prefs.hasFriction(app.key)) return open()
+        val opens = prefs.opensToday(app.key)
+        val limit = prefs.dailyLimit
+        val used = if (limit > 0 && Blocks.usageAllowed(this)) UsageToday.minutes(this, AppKey.packageOf(app.key)) else null
+        val over = used != null && used >= limit
+        val lines = buildList {
+            if (opens > 0) add("Opened $opens ${if (opens == 1) "time" else "times"} today.")
+            if (used != null) add("$used of $limit min used today.")
+            add(if (over) "You are over your limit. Is this worth it?" else "Is this what you picked up the phone for?")
+        }
+        sheet.gate(
+            "Open ${app.label}?", lines.joinToString("\n"),
+            Friction.delay(opens, prefs.risingPause, over), prefs.askWhy, onLeave,
+        ) { reason ->
+            prefs.countOpen(app.key)
+            if (reason.isNotEmpty()) prefs.addReason(app.key, reason)
+            open()
+        }
     }
 
     /** Back with no sheet open. */
