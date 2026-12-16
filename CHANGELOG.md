@@ -9,6 +9,19 @@ the time.
 
 ## [Unreleased]
 
+## [2.15.0]
+
+### Added
+- Up to 15 rounds, and breaks of up to 55 minutes.
+- Stats → Focus → Month is a calendar, with a bunny stamped on each day with five minutes or more of
+  focus.
+
+### Fixed
+- Restoring a damaged, deeply nested file says so and cannot crash the app.
+- Another app can no longer open the widget chooser during a block.
+- The part of Still that wakes a block accepts only its own alarm and the system's restart and clock
+  notices.
+
 ## [2.14.0]
 
 ### Added

@@ -116,7 +116,7 @@ class Blocks(private val app: StillApp) {
             else -> now + session.periodRemaining(now)
         }
         val wake = PendingIntent.getBroadcast(
-            app, 0, Intent(app, SyncReceiver::class.java), PendingIntent.FLAG_IMMUTABLE,
+            app, 0, Intent(app, SyncReceiver::class.java).setAction(SyncReceiver.ALARM), PendingIntent.FLAG_IMMUTABLE,
         )
         val alarms = app.getSystemService(AlarmManager::class.java)
         alarms.cancel(exact)
@@ -308,5 +308,20 @@ class Blocks(private val app: StillApp) {
 
 /** Woken at the next change, and after a restart, so that a block carries on by itself. */
 class SyncReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) = (context.applicationContext as StillApp).blocks.sync()
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action !in ACTIONS) return
+        (context.applicationContext as StillApp).blocks.sync()
+    }
+
+    companion object {
+        /** The action of Still's own alarm. */
+        const val ALARM = "app.still.launcher.SYNC"
+        private val ACTIONS = setOf(
+            ALARM,
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_MY_PACKAGE_REPLACED,
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+        )
+    }
 }

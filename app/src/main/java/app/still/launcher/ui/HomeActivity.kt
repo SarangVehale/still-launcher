@@ -281,7 +281,8 @@ class HomeActivity : BaseActivity() {
         closeSearch()
         closeTower()
         screen.show(Tab.HOME)
-        if (intent.getBooleanExtra(EXTRA_WIDGETS, false)) editWidgets()
+        // Any app can send this, so it does nothing during a block.
+        if (intent.getBooleanExtra(EXTRA_WIDGETS, false) && !isLocked()) editWidgets()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

@@ -570,7 +570,11 @@ class StatsTab(private val screen: HomeScreen) {
         val detail = screen.text("", Type.LABEL, colors.muted)
         tile.addView(detail, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(2) })
 
+        // A month of focus is a calendar of stamps; everything else is bars.
+        val calendar = !screenTime && period.span == Period.Span.MONTH
         val bars = Bars(activity, colors)
+        val stamps = Stamps(activity, colors)
+        val chart: View = if (calendar) stamps else bars
         fun describe() {
             detail.text = when {
                 picked in values.indices -> "${barName(period, picked)}  ·  ${formatMinutes(values[picked])}"
@@ -583,16 +587,23 @@ class StatsTab(private val screen: HomeScreen) {
                 screenTime -> "${formatMinutes(period.average(days))} a day"
                 else -> "${formatMinutes(period.average(days))} on a focus day"
             }
-            bars.contentDescription = "${title(period, today)}, ${formatMinutes(total)}. ${detail.text}"
+            chart.contentDescription = "${title(period, today)}, ${formatMinutes(total)}. ${detail.text}"
         }
-        bars.show(values, if (picked in values.indices) picked else now, labels(period))
-        bars.onPick = { index ->
+        val mark = if (picked in values.indices) picked else now
+        val pick = { index: Int ->
             picked = index
-            bars.mark(index)
+            if (calendar) stamps.mark(index) else bars.mark(index)
             describe()
         }
+        if (calendar) {
+            stamps.show(values, period.first.dayOfWeek.value - 1, History.BRICK_MINUTES, mark)
+            stamps.onPick = pick
+        } else {
+            bars.show(values, mark, labels(period))
+            bars.onPick = pick
+        }
         describe()
-        tile.addView(bars, screen.share(1f, top = if (screen.compact) 8 else 18).apply {
+        tile.addView(chart, screen.share(1f, top = if (screen.compact) 8 else 18).apply {
             marginStart = activity.dp(18)
             marginEnd = activity.dp(18)
             bottomMargin = activity.dp(14)

@@ -124,7 +124,7 @@ data class FocusSession(
         const val POMODORO_WORK = 25
         const val POMODORO_REST = 5
         const val POMODORO_CYCLES = 4
-        const val MAX_CYCLES = 8
+        const val MAX_CYCLES = 15
         /** Above this, a block that costs a parachute to leave needs one on board. */
         const val LONG_MINUTES = 180
         /** A pause left this long ends the block. */

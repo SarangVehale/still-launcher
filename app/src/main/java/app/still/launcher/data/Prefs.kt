@@ -623,7 +623,7 @@ class Prefs(context: Context) {
         const val ROUTINES = 3
         private const val MAX_KEYS = 2000
         val WORK_CHOICES = listOf(10, 15, 20, 25, 30, 40, 45, 50, 60, 75, 90)
-        val REST_CHOICES = listOf(3, 5, 10, 15, 20, 30)
+        val REST_CHOICES = listOf(3, 5, 10, 15, 20, 30, 35, 40, 45, 50, 55)
         val CYCLE_CHOICES = (1..FocusSession.MAX_CYCLES).toList()
 
         val SCHEMA: List<Field> = listOf(
