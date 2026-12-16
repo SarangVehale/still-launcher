@@ -32,7 +32,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
 
       - name: Unit tests, lint and builds
-        run: ./gradlew testDebugUnitTest lintRelease assembleDebug assembleRelease bundleRelease
+        # Maven Central sometimes turns shared runners away (HTTP 429), so try again after a pause.
+        run: |
+          build() { ./gradlew testDebugUnitTest lintRelease assembleDebug assembleRelease bundleRelease; }
+          build || { sleep 90; build; }
 
       - name: Check what the release APK asks for
         run: scripts/check-apk.sh app/build/outputs/apk/release/*.apk

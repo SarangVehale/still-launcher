@@ -56,6 +56,13 @@ class BackupCodecTest {
         }
     }
 
+    @Test fun deeplyNestedFilesAreRefusedWithoutCrashing() {
+        val deep = "[".repeat(100_000) + "]".repeat(100_000)
+        for (file in listOf(deep, wrap("""{"x":$deep}"""), "{\"a\":".repeat(30_000))) {
+            assertThrows(BackupException::class.java) { BackupCodec.decode(schema, file) }
+        }
+    }
+
     @Test fun oneInvalidValueRejectsTheWholeFile() {
         assertThrows(BackupException::class.java) {
             BackupCodec.decode(schema, wrap("""{"flag":true,"minutes":7}"""))

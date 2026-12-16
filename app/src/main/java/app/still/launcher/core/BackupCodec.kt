@@ -53,6 +53,9 @@ object BackupCodec {
             return out
         } catch (e: JSONException) {
             throw BackupException("File is damaged or not a backup")
+        } catch (e: StackOverflowError) {
+            // Android's parser recurses once per level, with no limit of its own.
+            throw BackupException("File is damaged or not a backup")
         }
     }
 

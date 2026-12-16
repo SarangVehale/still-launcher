@@ -35,7 +35,7 @@ New here? Follow the [walkthrough](docs/WALKTHROUGH.md).
 | **Focus** | One Pomodoro: large figures, a dot for each round and **Slide to start**. Tap the time to change rounds, focus and break |
 | **Allowed** | Can be hidden in Settings. The apps that stay open during a block, switches for music (tap its name to choose which apps) and for banking apps, and the three always allowed (phone, messages, camera) |
 | **Routines** | Off unless switched on in Settings. Three blocks that start by themselves: days, start and end |
-| **Stats** | A day, week, month or year at a time. **Screen time**: total, bars and the most used apps (needs usage access). **Focus**: focused time, blocks finished and left early, streak, and which apps were turned away |
+| **Stats** | A day, week, month or year at a time. **Screen time**: total, bars and the most used apps (needs usage access). **Focus**: focused time, a month calendar with a bunny on each focus day, blocks finished and left early, streak, and which apps were turned away |
 
 Turned sideways, each tab splits into two columns and the tab bar moves to the left. During a
 block, sideways is a full-screen desk clock, which stays on while the phone charges.

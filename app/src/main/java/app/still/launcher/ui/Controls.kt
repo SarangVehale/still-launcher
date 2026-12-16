@@ -340,7 +340,8 @@ class Dots(context: Context, private val colors: Colors) : View(context) {
 
     override fun onDraw(canvas: Canvas) {
         val radius = context.dp(5).toFloat()
-        val step = radius * 3.2f
+        // Closer together when many rounds would not otherwise fit.
+        val step = if (count > 1) minOf(radius * 3.2f, (width - radius * 2.5f) / (count - 1)) else 0f
         var x = width / 2f - step * (count - 1) / 2f
         for (i in 0 until count) {
             paint.style = if (i < filled) Paint.Style.FILL else Paint.Style.STROKE

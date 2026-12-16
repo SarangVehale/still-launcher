@@ -1,0 +1,2 @@
+A calendar of bunny stamps for your month, up to 15 rounds and longer breaks.
+Small security hardening.

@@ -25,6 +25,10 @@ Gradle checks build dependencies against `gradle/verification-metadata.xml`, whi
 build of `aapt2`. On macOS or Windows, add yours with
 `./gradlew --write-verification-metadata sha256 assembleDebug` and leave that change out of your pull request.
 
+Dependabot does not update that file, so its Gradle pull requests fail the check until someone runs
+`./gradlew --write-verification-metadata sha256 testDebugUnitTest lintRelease assembleRelease bundleRelease`
+on the branch and commits the result, after looking at what changed.
+
 ## The website
 
 The site in `site/` is built from the Markdown documents in this repository and the latest release by `python3 site/build.py`, with no dependencies. Preview it with `python3 site/build.py _site <folder with a release APK>` and `python3 -m http.server -d _site`. Edit the documents, not generated pages. A pull request that touches them builds the site and checks its links; merging to `main` publishes it.
