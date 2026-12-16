@@ -42,7 +42,6 @@ import app.still.launcher.core.AppEntry
 import app.still.launcher.core.AppKey
 import app.still.launcher.core.ExitRule
 import app.still.launcher.core.FocusSession
-import app.still.launcher.core.Friction
 import app.still.launcher.core.GestureAction
 import app.still.launcher.core.Parachutes
 import app.still.launcher.core.Sound
@@ -51,7 +50,6 @@ import app.still.launcher.core.Visibility
 import app.still.launcher.core.Event
 import app.still.launcher.data.CalendarSource
 import app.still.launcher.data.Prefs
-import app.still.launcher.data.UsageToday
 import java.time.LocalTime
 
 /** The HOME activity. Search and the tower are layers inside it, not separate screens. */
@@ -246,16 +244,14 @@ class HomeActivity : BaseActivity() {
         render()
         search?.refresh()
         tick.run()
-        // An app reached from outside Still comes back here for its wait.
-        val caught = still.watch.take()
         still.watch.home()
-        caught?.let { launch(it) }
     }
 
     override fun onPause() {
         resumed = false
         hinge.stop()
         still.blocks.homeInFront = false
+        still.watch.away()
         handler.removeCallbacks(tick)
         syncBatteryReceiver(wanted = false)
         super.onPause()
@@ -497,32 +493,6 @@ class HomeActivity : BaseActivity() {
         // An app kept out of recent apps stays out of search's recently used ones too.
         if (prefs.recentsEnabled && !prefs.leftOutOfRecents(app.key)) {
             prefs.recents = (listOf(app.key) + prefs.recents.filterNot { it == app.key }).take(Prefs.MAX_RECENTS)
-        }
-    }
-
-    /**
-     * Runs [open] at once, or after the step an app that leads you astray gets: a wait that
-     * grows with each open and with time over the daily limit, and a line on what for.
-     * Only opens from Still pass through here; one from a link or a notification does not.
-     */
-    private fun afterPause(app: AppEntry, open: () -> Unit) {
-        if (!prefs.hasFriction(app.key)) return open()
-        val opens = prefs.opensToday(app.key)
-        val limit = prefs.dailyLimit
-        val used = if (limit > 0 && Blocks.usageAllowed(this)) UsageToday.minutes(this, AppKey.packageOf(app.key)) else null
-        val over = used != null && used >= limit
-        val lines = buildList {
-            if (opens > 0) add("Opened $opens ${if (opens == 1) "time" else "times"} today.")
-            if (used != null) add("$used of $limit min used today.")
-            add(if (over) "You are over your limit. Is this worth it?" else "Is this what you picked up the phone for?")
-        }
-        sheet.gate(
-            "Open ${app.label}?", lines.joinToString("\n"),
-            Friction.delay(opens, prefs.risingPause, over), prefs.askWhy,
-        ) { reason ->
-            prefs.countOpen(app.key)
-            if (reason.isNotEmpty()) prefs.addReason(app.key, reason)
-            open()
         }
     }
 

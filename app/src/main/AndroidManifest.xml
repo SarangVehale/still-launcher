@@ -97,6 +97,15 @@
             android:name=".ui.SettingsActivity"
             android:exported="false" />
 
+        <!-- The wait, over an app reached from outside Still. In a task of its own. -->
+        <activity
+            android:name=".ui.GateActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+
         <!-- First run: allowing what Still can use. -->
         <activity
             android:name=".ui.SetupActivity"

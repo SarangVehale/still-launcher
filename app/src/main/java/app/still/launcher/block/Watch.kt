@@ -12,16 +12,14 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
-import android.os.SystemClock
 import app.still.launcher.StillApp
-import app.still.launcher.core.AppEntry
 import app.still.launcher.core.Passes
-import app.still.launcher.ui.HomeActivity
+import app.still.launcher.ui.GateActivity
 
 /**
  * Makes the wait hold however an app is reached: a link, a notification or the recent apps. While
  * the screen is on and no block is running, it notes which app is in front; one with a wait that
- * Still did not open is answered by coming home and asking. Android keeps the home app's process
+ * Still did not open is answered by asking over it. Android keeps the home app's process
  * alive, so this needs no service of its own, and none is started.
  */
 class Watch(private val app: StillApp) {
@@ -31,8 +29,6 @@ class Watch(private val app: StillApp) {
     /** The newest event taken in: looking back a little must not take one in twice. */
     private var latest = 0L
     private var primed = false
-    private var caught: AppEntry? = null
-    private var caughtAt = 0L
 
     private val poll = object : Runnable {
         override fun run() {
@@ -49,7 +45,9 @@ class Watch(private val app: StillApp) {
 
     fun start() {
         val screen = object : BroadcastReceiver() {
-            override fun onReceive(context: Context, intent: Intent) = poll.run()
+            override fun onReceive(context: Context, intent: Intent) {
+                if (!app.blocks.homeInFront) poll.run()
+            }
         }
         val filter = IntentFilter(Intent.ACTION_SCREEN_ON)
         filter.addAction(Intent.ACTION_USER_PRESENT)
@@ -64,14 +62,25 @@ class Watch(private val app: StillApp) {
     /** Still opened this app itself, after its wait if it has one. */
     fun opened(packageName: String) = passes.grant(packageName, System.currentTimeMillis())
 
-    /** The home screen is showing: the next visit to any app starts afresh. */
+    /**
+     * The home screen is showing: the next visit to any app starts afresh. Nothing can be slipping
+     * past while it is in front, so it does not look until [away], which keeps scrolling smooth.
+     */
     fun home() {
         passes.clear()
-        poll.run()
+        val now = System.currentTimeMillis()
+        passes.arrive(app.packageName, now)
+        since = now
+        latest = now
+        primed = true
+        handler.removeCallbacks(poll)
     }
 
-    /** The app just sent back to its wait, once. */
-    fun take(): AppEntry? = caught.takeIf { SystemClock.uptimeMillis() - caughtAt < 5_000 }.also { caught = null }
+    /** The home screen is no longer in front. What has happened since [home] is looked at. */
+    fun away() {
+        handler.removeCallbacks(poll)
+        handler.postDelayed(poll, POLL_MS)
+    }
 
     private fun wanted() = app.prefs.recentsGate &&
         app.getSystemService(PowerManager::class.java).isInteractive &&
@@ -111,12 +120,11 @@ class Watch(private val app: StillApp) {
         // Never pull someone out of a call, and leave the lock screen alone.
         if (app.getSystemService(AudioManager::class.java).mode != AudioManager.MODE_NORMAL) return
         if (app.getSystemService(KeyguardManager::class.java).isKeyguardLocked) return
-        caught = entry
-        caughtAt = SystemClock.uptimeMillis()
-        // Android lets the default home app come forward from behind.
-        val still = Intent(app, HomeActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-        runCatching { app.startActivity(still) }
+        // Android lets the default home app start a screen from behind.
+        val gate = Intent(app, GateActivity::class.java)
+            .putExtra(GateActivity.EXTRA_APP, entry.key)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+        runCatching { app.startActivity(gate) }
     }
 
     private companion object {
