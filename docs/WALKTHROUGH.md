@@ -38,7 +38,7 @@ time, and **Still's calendar** brings the calendar back.
 Social and video apps (YouTube, Instagram and the like) are kept out of the phone's recent apps when
 opened from Still. Settings → **Kept out of recent apps** changes the list, as does **Keep out of
 recent apps** in an app's menu. A card that is already there, or one from a link or a notification, stays until you
-swipe it away once. Opening such an app that way brings you back to Still and its wait.
+swipe it away once. Opening such an app that way puts Still's wait over it, and Open leaves you where you were going.
 
 <img src="screenshots/recents.png" width="260" alt="Settings: Kept out of recent apps">
 

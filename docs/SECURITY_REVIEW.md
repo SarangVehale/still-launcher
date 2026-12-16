@@ -1,4 +1,4 @@
-# Security review of 2.15.0
+# Security review of 2.15.1
 
 A review and hands-on test of the app and its build, done on 16 December 2026. It covers what another app
 on the phone, a malicious calendar invite, a damaged backup, the owner trying to get out of a block, or a
@@ -12,7 +12,7 @@ No high or medium severity vulnerability was found.
 | Area | Check | Result |
 |---|---|---|
 | Permissions and network | `scripts/check-apk.sh` on the released APK | 9 permissions, all on the allowlist; no network; not debuggable; no backups |
-| Exported components | Manifest of the released APK and code read | Only the home screen and the notification service (guarded by Android's bind permission); no intent from another app can start, pause or end a block, or name an app to open |
+| Exported components | Manifest of the released APK and code read | Only the home screen and the notification service (guarded by Android's bind permission); the wait screen added in 2.15.1 is not exported; no intent from another app can start, pause or end a block, or name an app to open |
 | Pending intents | Code read | All explicit and immutable |
 | Calendar links | Code read and unit tests | Only https links to a short list of meeting hosts |
 | Widgets | Code read | Only apps on the work list; bound through Android's widget host |
@@ -20,7 +20,7 @@ No high or medium severity vulnerability was found.
 | Sounds | Code read | The recorded sound is a file inside the app; nothing from outside is played |
 | Static analysis | CodeQL, security-extended queries | One finding, fixed in 2.15.0: the block's wake receiver acted on any intent sent to it. It was never open to other apps; it now checks the action |
 | Signing | `apksigner verify` | One signer, certificate SHA-256 `36909ad1...c2f6`, the same as the F-Droid recipe's |
-| Reproducible build | Clean clone of `v2.15.0`, compared file by file | All 20 files match the released APK, signature aside |
+| Reproducible build | Clean clone of `v2.15.1`, compared file by file | All 20 files match the released APK, signature aside |
 | Secrets | File names in the whole history | No keystore or `keystore.properties` ever committed |
 | Supply chain | Build files and workflows | No runtime libraries; actions pinned by hash; dependency and Gradle checksums; pull requests run with a read-only token |
 
@@ -57,9 +57,9 @@ Two rules trust what an app says about itself:
 
 ## Accepted, and why
 
-- **Coming forward by itself.** Outside a block, an app with a wait that Still did not open makes Still come
-  to the front and ask. Which app that was is held in memory, not passed in an intent, so no other app can
-  make Still open something.
+- **Coming forward by itself.** Outside a block, an app with a wait that Still did not open gets a Still
+  screen laid over it that asks first. That screen is not exported, so only Still can start it or name the
+  app, and Open only closes it: nothing is launched on another app's say-so.
 - **Usage access** shows which app is in front. That is how the lock works. It is read while a block runs
   and, outside blocks, while the screen is on so that an app with a wait asks however it was opened; only the
   package name of the app in front is held, in memory. With a daily limit set it also reads today's time in front of one app, when you open it. Screen
