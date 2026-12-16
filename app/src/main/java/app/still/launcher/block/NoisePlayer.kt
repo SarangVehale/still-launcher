@@ -6,12 +6,14 @@ import android.media.AudioFocusRequest
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
+import android.media.MediaPlayer
+import app.still.launcher.R
 import app.still.launcher.core.Noise
 import app.still.launcher.core.Sound
 import kotlin.concurrent.thread
 
 /** Plays a focus sound until its end time, fading over the last minute. Main thread only. */
-class NoisePlayer(context: Context) {
+class NoisePlayer(private val context: Context) {
     private val audio = context.getSystemService(AudioManager::class.java)
     private var playing: Sound = Sound.OFF
     @Volatile private var until = 0L
@@ -43,7 +45,30 @@ class NoisePlayer(context: Context) {
         audio.requestAudioFocus(focus)
         val token = Any()
         current = token
-        thread(name = "noise") { play(wanted, token) }
+        thread(name = "noise") { if (wanted == Sound.STREAM) loop(token) else play(wanted, token) }
+    }
+
+    /** The recording, round and round, fading and giving way like the made sounds. */
+    private fun loop(token: Any) {
+        val player = runCatching {
+            MediaPlayer.create(context, R.raw.stream, attributes, audio.generateAudioSessionId())
+        }.getOrNull() ?: return
+        var volume = 0f
+        runCatching {
+            player.isLooping = true
+            player.setVolume(0f, 0f)
+            player.start()
+            while (current === token) {
+                val left = until - System.currentTimeMillis()
+                if (left <= 0) break
+                val target = if (ducked) 0f else (left / 60_000f).coerceAtMost(1f)
+                volume += (target - volume) * 0.2f
+                player.setVolume(volume, volume)
+                Thread.sleep(100)
+            }
+        }
+        player.release()
+        if (current === token) current = null
     }
 
     private fun play(sound: Sound, token: Any) {

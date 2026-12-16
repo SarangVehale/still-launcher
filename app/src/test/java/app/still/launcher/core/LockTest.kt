@@ -25,7 +25,7 @@ class LockTest {
     }
 
     @Test fun everySoundMakesNoiseAndSilenceAtZeroVolume() {
-        for (sound in Sound.entries - Sound.OFF) {
+        for (sound in Sound.entries - Sound.OFF - Sound.STREAM) {
             val out = ShortArray(22_050)
             Noise(sound, 22_050).fill(out, 1f)
             assertTrue("$sound", out.any { it > 200 } && out.any { it < -200 })

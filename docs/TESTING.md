@@ -17,6 +17,10 @@ Store started while paused and not staying in front, resume, and the block endin
 the chime's player started and Do Not Disturb off. Nobody listened for the chime. Breaks were not
 run on the phone.
 
+**Version 2.14.0** on the foldable emulator: the recorded Stream sound started with a block, stopped on
+pause, came back on resume and stopped when the block ended. Not checked: how it sounds, and how smooth
+the loop is to the ear.
+
 **Version 2.13.0** on the foldable emulator: an app with a wait, launched from outside Still with no
 service running, came back to its wait, including after six minutes with Still behind; after the wait, a
 visit to another app and back did not ask again, and going home first did. All six bunny scenes were
