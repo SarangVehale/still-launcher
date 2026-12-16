@@ -17,6 +17,20 @@ Store started while paused and not staying in front, resume, and the block endin
 the chime's player started and Do Not Disturb off. Nobody listened for the chime. Breaks were not
 run on the phone.
 
+**Version 2.15.1**, the check before it goes on a phone:
+
+| Area | Result | How |
+|---|---|---|
+| A link from another app, app with a wait | Pass | Stand-in app on Android 17 and 8: the wait appears; Open leaves the linked screen in front; Not now, Back and Home go home; screen off and on keeps the wait |
+| Breaks on time while the phone sleeps | Pass | Forced deep sleep on the emulator: the buzz came within a second of the break being due |
+| Updating from 2.9.0 during a block | Pass | The block carried on, the home apps and history were kept, Calculator, Gmail and Outlook were added once |
+| Android 8 (oldest supported) | Pass | Setup, block, Settings turned away, break, Stream sound, bunny, link wait |
+| Random input, 20,000 events on each of Android 17 and 8 | Pass | No crash and no freeze in Still |
+| Processor time, 60 s | Measured | Home screen 0.06 s; running timer 6.4 s with the bunny moving, 1.0 s with animations off (software rendering) |
+| Real links, Motorola's background rules, sound and buzz by feel, battery | Phone only | |
+| Picture-in-picture, split screen, a notification tapped during a block | Phone only | |
+| Restoring a backup saved by 2.9.0 | Pass | Saved from 2.9.0, app removed, restored into 2.15.1: all 60 settings the same, Calculator, Gmail and Outlook added to the allowed list |
+
 **Version 2.15.0** on the foldable emulator: the attempts to get out of a block listed in the security
 review, a reboot during a block, the month calendar with sample days, and 15 rounds on a narrow screen.
 Unit tests cover deeply nested backup files and
