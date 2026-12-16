@@ -53,8 +53,9 @@ on, up to 45 s). Settings → **Friction and stats** can also ask **what for** f
 letters; Stats lists the answers for the period) and set a **daily limit**: past it, the wait
 starts at 30 s and the box says how long you have used the app. The limit needs usage access.
 **Grayscale during blocks** (Android 15 and later) turns the screen grey while a block runs.
-None of this applies to an app opened from a link or a notification. An app already listed in
-recent apps stays listed until you swipe its card away once.
+The wait also asks when such an app is opened from a link, a notification or recent apps (this
+needs usage access, and can be turned off). After it, a minute in another app and back does not ask
+again. An app already listed in recent apps stays listed until you swipe its card away once.
 
 **The dock.** Settings → Home screen → **Dock apps** adds, removes and reorders. Its icons are
 drawn as plain shapes of one size, without their round backgrounds (**Plain dock icons**).
@@ -100,7 +101,8 @@ Grotesk and four system faces. Large figures can be blocks, dots or the typeface
 ## Blocks
 
 While a block runs, home shows only the timer: **focus** or **break**, the time, a dot for each
-round, a potted plant that gains a leaf with each finished round, a **pause** button and a dock with
+round, a bunny that works or reads through a focus time and naps, bathes or paints through a
+break, a **pause** button and a dock with
 the phone, messages, camera and search. Swipe left, or search, for your other allowed apps. Search,
 All apps and gestures offer only the allowed apps. The allowed list, the exit rule, restore and
 reset are locked.
@@ -127,7 +129,8 @@ reset are locked.
   Settings. Everything is open in a break. **Wait for play after a break** holds each new focus time
   until you tap play. A chime at the media volume marks the end of each focus time and break,
   unless the phone was on silent or vibrate.
-* **Sound**: rain, waves, white noise or city, generated as it plays; fades over the last minute.
+* **Sound**: rain, waves, white or brown noise, city, breeze, brook, campfire, heater or a ticking
+  timer, generated as it plays; fades over the last minute.
 
 ### Notifications
 

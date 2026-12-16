@@ -126,7 +126,7 @@ class HomeScreen(val activity: HomeActivity) {
     private var timeText: TextView? = null
     private var periodLabel: TextView? = null
     private var dots: Dots? = null
-    private var plant: Plant? = null
+    private var bunny: Bunny? = null
 
     /** The sideways desk view is on show: the system bars are put away for it. */
     var desk = false
@@ -151,7 +151,7 @@ class HomeScreen(val activity: HomeActivity) {
         timeText = null
         periodLabel = null
         dots = null
-        plant = null
+        bunny = null
         deskView = null
         val now = System.currentTimeMillis()
         val session = prefs.session(now)
@@ -448,7 +448,7 @@ class HomeScreen(val activity: HomeActivity) {
 
     /**
      * What a Pomodoro shows: its name, the time in large thin figures, a dot for each round and,
-     * where there is height for it, a plant. Before a start, [session] is null.
+     * where there is height for it, the bunny. Before a start, [session] is null.
      */
     private fun face(session: FocusSession?, figure: Float, drawing: Boolean): LinearLayout = column().apply {
         gravity = Gravity.CENTER
@@ -464,7 +464,7 @@ class HomeScreen(val activity: HomeActivity) {
             maxLines = 1
             setAutoSizeTextTypeUniformWithConfiguration(24, figure.toInt(), 2, TypedValue.COMPLEX_UNIT_DIP)
         }.also {
-            // With the plant under it the figures take a share of the height; alone, they are
+            // With the bunny under it the figures take a share of the height; alone, they are
             // only as tall as they need, so that the dots stay close.
             val tall = activity.resources.configuration.screenHeightDp * if (desk) 0.6f else 0.28f
             val params = if (drawing) {
@@ -475,7 +475,7 @@ class HomeScreen(val activity: HomeActivity) {
             addView(it, params)
         }
         dots = Dots(activity, colors).also { addView(it, LinearLayout.LayoutParams(MATCH, activity.dp(24))) }
-        if (drawing) plant = Plant(activity, colors).also { addView(it, share(1.7f)) }
+        if (drawing) bunny = Bunny(activity, colors).also { addView(it, share(1.7f)) }
     }
 
     /** Before a start: the Pomodoro, which a tap changes, and the slide that begins it. */
@@ -503,7 +503,7 @@ class HomeScreen(val activity: HomeActivity) {
         periodLabel?.text = style.withPoint("pomodoro")
         timeText?.text = String.format(Locale.ROOT, "%02d:00", prefs.pomodoroWork)
         dots?.show(prefs.pomodoroCycles, 0)
-        plant?.show(0)
+        bunny?.show(Bunny.Mood.IDLE, 0)
     }
 
     private fun sessionTab(content: LinearLayout, session: FocusSession?, now: Long) {
@@ -750,7 +750,12 @@ class HomeScreen(val activity: HomeActivity) {
         if (periodLabel?.text?.endsWith(name) != true) periodLabel?.text = style.withPoint(name)
         val done = if (session.pomodoro) session.round(now) - (if (resting) 0 else 1) else 0
         dots?.show(session.rounds, done)
-        plant?.show(done)
+        val mood = when {
+            session.paused -> Bunny.Mood.IDLE
+            resting -> Bunny.Mood.BREAK
+            else -> Bunny.Mood.FOCUS
+        }
+        bunny?.show(mood, if (session.pomodoro) session.round(now) else 1)
         deskView?.let {
             // Figures that stand still for hours can mark an OLED screen: move them a little.
             val (x, y) = DRIFT[((now / FocusSession.MINUTE) % DRIFT.size).toInt()]

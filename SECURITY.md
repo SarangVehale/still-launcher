@@ -14,7 +14,8 @@ public issue. You can expect a first reply within a week.
 - Backups are off; settings leave the phone only when you make a backup file yourself.
 - Only the home screen and the notification service Android binds are exported. Everything else is
   private to the app.
-- The phone lock reads which app is in front (usage access), and only while a block runs. Held
+- Which app is in front is read (usage access) while a block runs and, outside blocks, while the
+  screen is on so that an app with a wait can ask. It is not stored or sent. Held
   notifications are looked at for their sender and kind, never their text.
 
 ## Supported versions

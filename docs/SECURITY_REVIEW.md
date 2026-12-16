@@ -1,4 +1,4 @@
-# Security review of 2.12.0
+# Security review of 2.13.0
 
 A review of the app and its build, done on 15 December 2026. It covers what an attacker with another app
 on the phone, a malicious calendar invite, or a copy of the repository could do. The shipped code was read,
@@ -17,7 +17,7 @@ No high or medium severity vulnerability was found.
 | Widgets | Code read | Only apps on the work list; bound through Android's widget host |
 | Backup file | Code read and tests | Whole file validated before use; restoring is refused during a block; a running block cannot be restored from a file |
 | Signing | `apksigner verify` | One signer, certificate SHA-256 `36909ad1...c2f6`, the same as the F-Droid recipe's |
-| Reproducible build | Clean clone of `v2.12.0`, compared file by file | All 19 files match the released APK, signature aside |
+| Reproducible build | Clean clone of `v2.13.0`, compared file by file | All 19 files match the released APK, signature aside |
 | Secrets | File names in the whole history | No keystore or `keystore.properties` ever committed |
 | Supply chain | Build files and workflows | No runtime libraries; actions pinned by hash; dependency and Gradle checksums; pull requests run with a read-only token |
 
@@ -35,8 +35,9 @@ The block is a strong nudge, not a security boundary. Two rules trust what an ap
 
 ## Accepted, and why
 
-- **Usage access** shows which app is in front. That is how the lock works, and it is read only while a
-  block runs. With a daily limit set it also reads today's time in front of one app, when you open it. Screen
+- **Usage access** shows which app is in front. That is how the lock works. It is read while a block runs
+  and, outside blocks, while the screen is on so that an app with a wait asks however it was opened; only the
+  package name of the app in front is held, in memory. With a daily limit set it also reads today's time in front of one app, when you open it. Screen
   time in Stats reads every app's time in front and keeps daily totals on the phone, outside backups; a switch
   in Settings turns it off and deletes them.
 - **Notification access** can read any notification. Still reads sender and kind only; the code is short

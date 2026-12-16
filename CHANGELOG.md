@@ -9,6 +9,21 @@ the time.
 
 ## [Unreleased]
 
+## [2.13.0]
+
+### Added
+- Six more focus sounds, made on the phone like the others: brown noise, breeze, brook, campfire,
+  heater and ticking.
+
+### Changed
+- A bunny takes the plant's place on the timer. It types or reads while you focus, and naps,
+  bathes or paints during a break.
+
+### Fixed
+- An app with a wait now asks however you reach it: from a link, a notification or recent apps.
+  Before, a link tapped inside another app opened it straight away. After the wait, a minute in
+  another app and back does not ask again; going to the home screen does.
+
 ## [2.12.0] - 2026-12-16
 
 ### Changed
