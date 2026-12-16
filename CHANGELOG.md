@@ -9,6 +9,11 @@ the time.
 
 ## [Unreleased]
 
+## [2.14.0]
+
+### Added
+- A recorded focus sound, Stream: a public-domain recording of running water.
+
 ## [2.13.0]
 
 ### Added

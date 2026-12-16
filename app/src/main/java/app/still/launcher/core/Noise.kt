@@ -4,8 +4,11 @@ import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.sin
 
-/** Focus sounds, made from random numbers as they play: nothing is recorded or shipped. */
-enum class Sound { OFF, RAIN, WAVES, WHITE, CITY, BROWN, BREEZE, BROOK, CAMPFIRE, HEATER, TICKING }
+/**
+ * Focus sounds. All but [Sound.STREAM] are made from random numbers as they play; that one is a
+ * public-domain recording carried in the app (see NOTICE).
+ */
+enum class Sound { OFF, RAIN, WAVES, WHITE, CITY, BROWN, BREEZE, BROOK, CAMPFIRE, HEATER, TICKING, STREAM }
 
 class Noise(private val sound: Sound, private val rate: Int, seed: Int = 1) {
     private var state = if (seed == 0) 1 else seed
@@ -37,7 +40,8 @@ class Noise(private val sound: Sound, private val rate: Int, seed: Int = 1) {
             deep += (white - deep) * 0.012f
             brown = (brown + white * 0.02f) / 1.02f
             val value = when (sound) {
-                Sound.OFF -> 0f
+                // A recording is played from its file, not made here.
+                Sound.OFF, Sound.STREAM -> 0f
                 Sound.WHITE -> white * 0.18f
                 Sound.RAIN -> {
                     // A hiss with the odd heavier drop.

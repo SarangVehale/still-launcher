@@ -1,2 +1,7 @@
 The bundled fonts, Outfit and Space Grotesk, are not covered by this licence.
 They are under the SIL Open Font License 1.1; see app/src/main/assets/licenses/.
+
+The Stream focus sound (app/src/main/res/raw/stream.ogg) is made from "stream-river-water-up-close"
+by jackthemurray (Freesound 433589), released under CC0 1.0 (public domain), taken from
+https://commons.wikimedia.org/wiki/File:433589_jackthemurray_stream-river-water-up-close.wav
+It was mixed to mono, made louder, and crossfaded end to start so that it loops.

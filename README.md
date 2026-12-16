@@ -130,7 +130,8 @@ reset are locked.
   until you tap play. A chime at the media volume marks the end of each focus time and break,
   unless the phone was on silent or vibrate.
 * **Sound**: rain, waves, white or brown noise, city, breeze, brook, campfire, heater or a ticking
-  timer, generated as it plays; fades over the last minute.
+  timer, generated as it plays, and a recorded stream (public domain, see `NOTICE`); fades over the
+  last minute.
 
 ### Notifications
 
