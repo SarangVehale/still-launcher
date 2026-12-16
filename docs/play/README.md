@@ -17,7 +17,7 @@ rules, so read the Console's own wording on the day.
   `fastlane/metadata/android/en-US/`.
 * Video of the foreground service for the declaration: [focus-block.mp4](focus-block.mp4). It shows a
   block being started, a tap on the settings button in quick settings ending back on Still (Settings
-  is sent away before it draws), and Android's list of active apps naming Still. If a reviewer asks
+  starts to open and is sent away), and Android's list of active apps naming Still. If a reviewer asks
   for a clearer view, record it on a phone by hand, opening an app that is not allowed.
 
 ## Only the account owner can do these
