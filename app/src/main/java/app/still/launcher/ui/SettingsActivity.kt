@@ -22,6 +22,7 @@ import app.still.launcher.core.AppEntry
 import app.still.launcher.core.AppKey
 import app.still.launcher.core.ClockStyle
 import app.still.launcher.core.ExitRule
+import app.still.launcher.core.FocusSession
 import app.still.launcher.core.Friction
 import app.still.launcher.core.BackupException
 import app.still.launcher.core.GestureAction
@@ -131,7 +132,8 @@ class SettingsActivity : BaseActivity() {
         choice("Pomodoro break", prefs.pomodoroRest, Prefs.REST_CHOICES, { "$it min" }, enabled = !locked) {
             prefs.pomodoroRest = it
         }
-        choice("Pomodoro rounds", prefs.pomodoroCycles, Prefs.CYCLE_CHOICES, { "$it" }, enabled = !locked) {
+        choice("Pomodoro rounds", prefs.pomodoroRounds,
+            Prefs.CYCLE_CHOICES.filter { it <= FocusSession.maxCycles(prefs.pomodoroWork, prefs.pomodoroRest) }, { "$it" }, enabled = !locked) {
             prefs.pomodoroCycles = it
         }
         toggle("Wait for play after a break", prefs.waitAfterBreak, enabled = !locked,
@@ -399,7 +401,7 @@ class SettingsActivity : BaseActivity() {
     /** The icon and the one line, like Android's, that say what a section holds and how it is set. */
     private fun describe(name: String): Pair<Icon, String> = when (name) {
         "Focus timer" -> Icon.TIMER to
-            "${prefs.pomodoroCycles} rounds of ${prefs.pomodoroWork} min, ${prefs.pomodoroRest} min breaks"
+            "${prefs.pomodoroRounds} rounds of ${prefs.pomodoroWork} min, ${prefs.pomodoroRest} min breaks"
         "During a block" -> Icon.BAG to
             "Music ${if (prefs.music) "on" else "off"}, banking ${if (prefs.banking) "on" else "off"}, notifications ${if (prefs.silence) "hidden" else "shown"}"
         "Permissions" -> Icon.SHIELD to

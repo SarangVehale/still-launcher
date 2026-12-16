@@ -245,6 +245,8 @@ class Prefs(context: Context) {
     var pomodoroWork by Count("pomo_work", FocusSession.POMODORO_WORK, WORK_CHOICES)
     var pomodoroRest by Count("pomo_rest", FocusSession.POMODORO_REST, REST_CHOICES)
     var pomodoroCycles by Count("pomo_cycles", FocusSession.POMODORO_CYCLES, CYCLE_CHOICES)
+    /** The rounds a block will really have: the chosen number, or as many as fit. */
+    val pomodoroRounds get() = minOf(pomodoroCycles, FocusSession.maxCycles(pomodoroWork, pomodoroRest))
     var silence by Flag("silence", true)
     var sound by Choice("sound", Sound.OFF, Sound.entries)
     /** True while Do Not Disturb is on because Still turned it on. Not part of backups. */

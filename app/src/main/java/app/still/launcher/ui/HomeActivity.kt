@@ -659,7 +659,7 @@ class HomeActivity : BaseActivity() {
 
     fun startSession() {
         val now = System.currentTimeMillis()
-        val session = FocusSession.pomodoro(now, prefs.pomodoroWork, prefs.pomodoroRest, prefs.pomodoroCycles)
+        val session = FocusSession.pomodoro(now, prefs.pomodoroWork, prefs.pomodoroRest, prefs.pomodoroRounds)
         if (prefs.exitRule == ExitRule.PARACHUTE && prefs.parachutes().count == 0 &&
             session.remaining(now) > FocusSession.LONG_MINUTES * FocusSession.MINUTE
         ) {
@@ -745,12 +745,16 @@ class HomeActivity : BaseActivity() {
     /** Rounds, focus and break, changed where the timer is shown. */
     fun choosePomodoro() {
         sheet.custom("Pomodoro", null, close = "Done") { column ->
-            fun row(name: String, choices: List<Int>, unit: String, read: () -> Int, save: (Int) -> Unit) {
+            // A longer focus time or break can leave room for fewer rounds, so every figure is redrawn.
+            val figures = mutableListOf<() -> Unit>()
+            fun row(name: String, choices: () -> List<Int>, unit: String, read: () -> Int, save: (Int) -> Unit) {
                 val value = style.text("${read()}$unit", Type.APP, style.colors.text).apply { gravity = Gravity.CENTER }
+                figures.add { value.text = "${read()}$unit" }
                 fun step(by: Int) {
-                    val at = choices.indexOf(read()).coerceAtLeast(0)
-                    save(choices[(at + by).coerceIn(0, choices.lastIndex)])
-                    value.text = "${read()}$unit"
+                    val list = choices()
+                    val at = list.indexOf(read()).coerceAtLeast(0)
+                    save(list[(at + by).coerceIn(0, list.lastIndex)])
+                    figures.forEach { it() }
                     render()
                 }
                 val line = screen.row().apply { gravity = Gravity.CENTER_VERTICAL }
@@ -762,9 +766,10 @@ class HomeActivity : BaseActivity() {
                     dp(52), dp(52))
                 column.addView(line, MATCH, WRAP)
             }
-            row("Rounds", Prefs.CYCLE_CHOICES, "", { prefs.pomodoroCycles }) { prefs.pomodoroCycles = it }
-            row("Focus", Prefs.WORK_CHOICES, " min", { prefs.pomodoroWork }) { prefs.pomodoroWork = it }
-            row("Break", Prefs.REST_CHOICES, " min", { prefs.pomodoroRest }) { prefs.pomodoroRest = it }
+            val fitting = { (1..FocusSession.maxCycles(prefs.pomodoroWork, prefs.pomodoroRest)).toList() }
+            row("Rounds", fitting, "", { prefs.pomodoroRounds }) { prefs.pomodoroCycles = it }
+            row("Focus", { Prefs.WORK_CHOICES }, " min", { prefs.pomodoroWork }) { prefs.pomodoroWork = it }
+            row("Break", { Prefs.REST_CHOICES }, " min", { prefs.pomodoroRest }) { prefs.pomodoroRest = it }
             column.addView(style.button("Sound: ${prefs.sound.name.lowercase().replaceFirstChar { it.uppercase() }}", Type.BODY) {
                 chooseSound()
             }, MATCH, WRAP)

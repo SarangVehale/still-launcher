@@ -132,6 +132,9 @@ data class FocusSession(
 
         fun start(now: Long, minutes: Int) = FocusSession(now, now + minutes.coerceIn(1, MAX_MINUTES) * MINUTE)
 
+        /** The most rounds that fit whole within the longest block, so that none is cut short. */
+        fun maxCycles(work: Int, rest: Int) = ((MAX_MINUTES + rest) / (work + rest)).coerceIn(1, MAX_CYCLES)
+
         fun pomodoroMinutes(work: Int, rest: Int, cycles: Int) =
             (cycles * work + (cycles - 1) * rest).coerceAtMost(MAX_MINUTES)
 
