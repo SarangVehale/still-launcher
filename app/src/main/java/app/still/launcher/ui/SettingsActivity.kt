@@ -201,8 +201,8 @@ class SettingsActivity : BaseActivity() {
             prefs.dailyLimit = it
             if (it > 0 && !Blocks.usageAllowed(this)) Access.USAGE.request(this)
         }
-        toggle("Ask again from recent apps", prefs.recentsGate,
-            summary = "An app with a wait, opened from recent apps, sends you back to its wait. A launcher cannot remove an app's card from that list.") {
+        toggle("Ask when opened another way", prefs.recentsGate,
+            summary = "An app with a wait, opened from a link, a notification or recent apps, sends you back to its wait.") {
             prefs.recentsGate = it
         }
 

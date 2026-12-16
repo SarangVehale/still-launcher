@@ -9,6 +9,13 @@ the time.
 
 ## [Unreleased]
 
+## [2.13.0]
+
+### Fixed
+- An app with a wait now asks however you reach it: from a link, a notification or recent apps.
+  Before, a link tapped inside another app opened it straight away. After the wait, a minute in
+  another app and back does not ask again; going to the home screen does.
+
 ## [2.12.0] - 2026-12-16
 
 ### Changed

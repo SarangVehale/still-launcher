@@ -132,40 +132,8 @@ class HomeActivity : BaseActivity() {
         }
     }
 
-    /** The app Still opened last, and when: the one thing that may come to the front without a catch. */
-    private var openedPackage = ""
-    private var openedAt = 0L
-
-    /** An app reached from outside Still that has a wait, to be opened again the proper way. */
-    private var caught: AppEntry? = null
-
-    private val watch = Runnable { catchRecents() }
-
-    /**
-     * Soon after Still goes behind, looks at which app came to the front. If it has a wait and Still
-     * did not open it, the person reached it from the recent apps: Still comes back and asks.
-     */
-    private fun catchRecents() {
-        if (!prefs.recentsGate || isLocked() || !Blocks.usageAllowed(this) || resumed) return
-        val now = System.currentTimeMillis()
-        val events = getSystemService(android.app.usage.UsageStatsManager::class.java)
-            .queryEvents(now - 6_000, now) ?: return
-        val event = android.app.usage.UsageEvents.Event()
-        var front = ""
-        while (events.getNextEvent(event)) {
-            @Suppress("DEPRECATION")
-            if (event.eventType == android.app.usage.UsageEvents.Event.MOVE_TO_FOREGROUND) front = event.packageName
-        }
-        if (front.isEmpty() || front == packageName) return
-        if (front == openedPackage && now - openedAt < 15_000) return
-        val app = apps.apps.firstOrNull { it.packageName == front && prefs.hasFriction(it.key) } ?: return
-        caught = app
-        startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
-    }
-
     override fun onStart() {
         super.onStart()
-        handler.removeCallbacks(watch)
         apps.addListener(onAppsChanged)
         widgets.start()
         calendar.start()
@@ -278,10 +246,10 @@ class HomeActivity : BaseActivity() {
         render()
         search?.refresh()
         tick.run()
-        caught?.let { app ->
-            caught = null
-            launch(app)
-        }
+        // An app reached from outside Still comes back here for its wait.
+        val caught = still.watch.take()
+        still.watch.home()
+        caught?.let { launch(it) }
     }
 
     override fun onPause() {
@@ -300,8 +268,6 @@ class HomeActivity : BaseActivity() {
         closeTower()
         // "Block complete" has been on screen once; do not show it again.
         prefs.completedNotice = false
-        handler.postDelayed(watch, 1_200)
-        handler.postDelayed(watch, 2_800)
         apps.removeListener(onAppsChanged)
         widgets.stop()
         calendar.stop()
@@ -569,7 +535,12 @@ class HomeActivity : BaseActivity() {
     fun launchShortcut(app: AppEntry, shortcut: ShortcutInfo) {
         if (blocked(app)) return
         afterPause(app) {
-            if (apps.startShortcut(shortcut, null)) remember(app) else toast("Could not open that shortcut")
+            if (apps.startShortcut(shortcut, null)) {
+                still.watch.opened(app.packageName)
+                remember(app)
+            } else {
+                toast("Could not open that shortcut")
+            }
         }
     }
 
@@ -583,8 +554,7 @@ class HomeActivity : BaseActivity() {
         if (blocked(app)) return
         afterPause(app) {
             if (apps.launch(app, bounds)) {
-                openedPackage = app.packageName
-                openedAt = System.currentTimeMillis()
+                still.watch.opened(app.packageName)
                 remember(app)
             } else {
                 toast("Could not open ${app.label}")

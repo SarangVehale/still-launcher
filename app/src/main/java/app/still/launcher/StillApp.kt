@@ -9,6 +9,7 @@ import android.content.IntentFilter
 import android.content.res.Configuration
 import android.os.Build
 import app.still.launcher.block.Blocks
+import app.still.launcher.block.Watch
 import app.still.launcher.data.AppRepository
 import app.still.launcher.data.IconCache
 import app.still.launcher.data.Prefs
@@ -28,6 +29,9 @@ class StillApp : Application() {
     lateinit var blocks: Blocks
         private set
 
+    lateinit var watch: Watch
+        private set
+
     private var locales = ""
 
     override fun onCreate() {
@@ -42,6 +46,8 @@ class StillApp : Application() {
         apps.start()
         locales = resources.configuration.locales.toLanguageTags()
         watchProfiles()
+        watch = Watch(this)
+        watch.start()
     }
 
     /** Work profiles being added or removed are not reported by the package callback. */
