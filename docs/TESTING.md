@@ -1,6 +1,6 @@
 # Testing
 
-* **Unit tests (113):** search matching and ordering, block and Pomodoro timing, pause and resume, routines,
+* **Unit tests (114):** search matching and ordering, block and Pomodoro timing, pause and resume, routines,
   history, streaks and parachutes, the automatic theme, music apps, the daily tally, calendar
   arrangement, statistics periods, banking-app detection, filtering, key resolution, backup validation and figures.
 * **Manual and scripted checks** (`scripts/ui.py`, driven over adb; its labels predate 1.3.0) on AOSP emulators:
@@ -19,7 +19,9 @@ run on the phone.
 
 **Version 2.15.0** on the foldable emulator: the attempts to get out of a block listed in the security
 review, a reboot during a block, the month calendar with sample days, and 15 rounds on a narrow screen.
-Unit tests cover deeply nested backup files.
+Unit tests cover deeply nested backup files and
+how many rounds fit in 12 hours. The wake receiver's check of the alarm's action was verified by reading
+the code, not by waiting for the alarm in a killed process.
 
 **Version 2.14.0** on the foldable emulator: the recorded Stream sound started with a block, stopped on
 pause, came back on resume and stopped when the block ended. Not checked: how it sounds, and how smooth

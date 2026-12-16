@@ -482,7 +482,7 @@ class HomeScreen(val activity: HomeActivity) {
     private fun idleTimer(content: LinearLayout) {
         val face = face(null, figure = 132f, drawing = !compact && !cover && !tabletop).apply {
             isFocusable = true
-            contentDescription = "Pomodoro, ${prefs.pomodoroWork} minutes, ${prefs.pomodoroCycles} rounds. Tap to change"
+            contentDescription = "Pomodoro, ${prefs.pomodoroWork} minutes, ${prefs.pomodoroRounds} rounds. Tap to change"
             setOnClickListener { activity.choosePomodoro() }
         }
         val slide = SlideControl(activity, style, "Slide to start", Icon.PLAY) { activity.startSession() }
@@ -502,7 +502,7 @@ class HomeScreen(val activity: HomeActivity) {
     private fun showIdle() {
         periodLabel?.text = style.withPoint("pomodoro")
         timeText?.text = String.format(Locale.ROOT, "%02d:00", prefs.pomodoroWork)
-        dots?.show(prefs.pomodoroCycles, 0)
+        dots?.show(prefs.pomodoroRounds, 0)
         bunny?.show(Bunny.Mood.IDLE, 0)
     }
 

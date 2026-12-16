@@ -12,7 +12,8 @@ the time.
 ## [2.15.0]
 
 ### Added
-- Up to 15 rounds, and breaks of up to 55 minutes.
+- Up to 15 rounds, and breaks of up to 55 minutes. A block is at most 12 hours, so long focus times
+  offer fewer rounds; before, the last ones were silently cut off.
 - Stats → Focus → Month is a calendar, with a bunny stamped on each day with five minutes or more of
   focus.
 

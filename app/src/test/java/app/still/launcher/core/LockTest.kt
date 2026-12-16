@@ -24,6 +24,18 @@ class LockTest {
         assertEquals(FocusSession.MAX_MINUTES, FocusSession.pomodoroMinutes(90, 30, 8))
     }
 
+    @Test fun onlyAsManyRoundsAreOfferedAsFitInTheLongestBlock() {
+        assertEquals(12, FocusSession.maxCycles(work = 50, rest = 10))
+        assertEquals(15, FocusSession.maxCycles(work = 25, rest = 5))
+        for (work in listOf(10, 25, 40, 50, 90)) for (rest in listOf(3, 10, 30, 55)) {
+            val most = FocusSession.maxCycles(work, rest)
+            val session = FocusSession.pomodoro(0, work, rest, most)
+            assertEquals("$work/$rest", most, session.rounds)
+            // It ends at the end of a focus time, not part way through one or on a break.
+            assertEquals("$work/$rest", most * (work + rest) - rest, (session.endAt / FocusSession.MINUTE).toInt())
+        }
+    }
+
     @Test fun everySoundMakesNoiseAndSilenceAtZeroVolume() {
         for (sound in Sound.entries - Sound.OFF - Sound.STREAM) {
             val out = ShortArray(22_050)
