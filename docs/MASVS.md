@@ -1,7 +1,7 @@
 # Still against the OWASP MASVS
 
 The [OWASP Mobile Application Security Verification Standard](https://mas.owasp.org/MASVS/) lists 24
-controls for mobile apps. This is a self-assessment of Still 2.15.1 against them, done on 20 December 2026
+controls for mobile apps. This is a self-assessment of Still 2.15.2 against them, done on 20 December 2026
 from the code, the built APK and tests on emulators. It is not a certification or an outside audit. The
 findings behind it are in the [security review](SECURITY_REVIEW.md).
 
@@ -13,7 +13,7 @@ the control applies to.
 | STORAGE-1 | Store sensitive data securely | Met | Settings and history stay in the app's private storage; Android backup is off. A backup file you export is plain JSON, saved where you choose |
 | STORAGE-2 | Do not leak sensitive data | Met | No network. Four error logs, none of which records what you type |
 | CRYPTO-1 | Use strong cryptography properly | N/A | The app encrypts nothing itself |
-| CRYPTO-2 | Manage keys properly | Met | The only key signs releases and has never been in the repository |
+| CRYPTO-2 | Manage keys properly | N/A | The app holds no keys. The release signing key is kept outside the repository |
 | AUTH-1 | Secure sign-in protocols | N/A | No account and no server |
 | AUTH-2 | Secure local authentication | N/A | The app has no lock of its own |
 | AUTH-3 | Extra authentication for sensitive actions | N/A | Ending a block early has its own rule, which is self-control, not authentication |
@@ -21,7 +21,7 @@ the control applies to.
 | NETWORK-2 | Pin the identity of your servers | N/A | No servers |
 | PLATFORM-1 | Use inter-app communication securely | Met | Only the home screen and the notification service are exported, the latter behind Android's bind permission; pending intents are immutable |
 | PLATFORM-2 | Use WebViews securely | N/A | No WebView |
-| PLATFORM-3 | Use the interface securely | Partly | Android 12 and later blocks touches through untrusted overlays. Screenshots are allowed, and your keyboard may learn words typed into the "What for?" box |
+| PLATFORM-3 | Use the interface securely | Met | No passwords or payment details on screen. Android 12 and later blocks touches through untrusted overlays, and the keyboard is asked not to learn from the "What for?" box. Screenshots are allowed |
 | CODE-1 | Require a current Android version | Partly | Targets API 37, but still installs on Android 8, which no longer gets security updates, so that old phones can use it |
 | CODE-2 | Be able to force updates | Not met | With no network there is no way to. Updates come from the store or GitHub |
 | CODE-3 | No components with known vulnerabilities | Met | No runtime libraries; build tools are pinned, checksummed and watched by Dependabot |
@@ -30,7 +30,7 @@ the control applies to.
 | RESILIENCE-2 | Resist modification | Partly | Releases are signed and can be rebuilt from source; the app does not check itself |
 | RESILIENCE-3 | Resist static analysis | Not met | By choice: the source is public |
 | RESILIENCE-4 | Resist debugging while running | Partly | Release builds are not debuggable; there is nothing more |
-| PRIVACY-1 | Ask for no more than needed | Met | Nine permissions, each explained first; calendar, notification access and Do Not Disturb are optional |
+| PRIVACY-1 | Ask for no more than needed | Met | Nine permissions. Each one you have to grant is explained first; calendar, notification access and Do Not Disturb are optional |
 | PRIVACY-2 | Do not identify the user | Met | No identifiers, analytics or network |
 | PRIVACY-3 | Be open about data | Met | [Privacy policy](PRIVACY.md) and an in-app explanation before each permission |
 | PRIVACY-4 | Give the user control | Met | Screen time can be switched off and deleted; preferences can be reset; uninstalling removes everything |

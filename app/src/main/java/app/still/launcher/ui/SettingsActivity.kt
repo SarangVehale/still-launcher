@@ -343,7 +343,7 @@ class SettingsActivity : BaseActivity() {
             isFocusable = true
             contentDescription = "Back"
             setOnClickListener { onBack() }
-        }, dp(44), dp(44))
+        }, dp(TOUCH), dp(TOUCH))
         title = style.text("Settings", Type.TITLE).apply {
             typeface = style.strong
             setPadding(style.inner, dp(20), style.inner, 0)
@@ -614,9 +614,9 @@ class SettingsActivity : BaseActivity() {
                 }
             }
         }
-        control.addView(step("−", -1, "One parachute fewer"), dp(48), dp(36))
+        control.addView(step("−", -1, "One parachute fewer"), dp(TOUCH), dp(TOUCH))
         control.addView(style.text("${prefs.parachutes().count}", Type.BODY).apply { gravity = Gravity.CENTER }, dp(48), WRAP)
-        control.addView(step("+", 1, "One parachute more"), dp(48), dp(36))
+        control.addView(step("+", 1, "One parachute more"), dp(TOUCH), dp(TOUCH))
         row("Parachutes", "", enabled = false, color = style.colors.text, control = control)
     }
 

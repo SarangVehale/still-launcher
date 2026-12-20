@@ -8,6 +8,7 @@ import android.text.Spanned
 import android.text.SpannableString
 import android.annotation.SuppressLint
 import android.text.TextUtils
+import android.graphics.drawable.InsetDrawable
 import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
@@ -138,6 +139,7 @@ class AllowedTab(private val screen: HomeScreen) {
             }
         }
         names.contentDescription = "Choose which apps"
+        names.minimumHeight = activity.dp(TOUCH)
         target.contentDescription = state
         tap(names, pick)
         tap(target) {
@@ -400,14 +402,14 @@ class StatsTab(private val screen: HomeScreen) {
         // Sideways, the chart has the left to itself and everything else stands beside it.
         if (screen.wide) {
             left.addView(hero, screen.share(1f, top = 0))
-            right.addView(views(), screen.fixed(40, top = 0))
-            right.addView(spans, screen.fixed(40))
+            right.addView(views(), screen.fixed(TOUCH, top = 0))
+            right.addView(spans, screen.fixed(TOUCH))
             right.addView(figures, screen.share(1f))
             right.addView(stopped, screen.share(1f))
             why?.let { right.addView(it, screen.share(1f)) }
         } else {
-            content.addView(views(), screen.fixed(40, top = 0))
-            content.addView(spans, screen.fixed(if (screen.compact) 40 else 48))
+            content.addView(views(), screen.fixed(TOUCH, top = 0))
+            content.addView(spans, screen.fixed(TOUCH))
             content.addView(hero, chart())
             content.addView(figures, screen.fixed(height))
             content.addView(stopped, screen.fixed(height))
@@ -420,7 +422,7 @@ class StatsTab(private val screen: HomeScreen) {
         val period = Period(span, minOf(anchor ?: today, today))
         val record = activity.screenTimes
         if (!screen.prefs.screenTime || !record.allowed) {
-            content.addView(views(), screen.fixed(40, top = 0))
+            content.addView(views(), screen.fixed(TOUCH, top = 0))
             val off = !screen.prefs.screenTime
             content.addView(screen.tile(colors.surface) {
                 if (off) activity.openSettings() else Access.USAGE.request(activity)
@@ -441,12 +443,12 @@ class StatsTab(private val screen: HomeScreen) {
         val used = mostUsed(days, period)
         if (screen.wide) {
             left.addView(hero, screen.share(1f, top = 0))
-            right.addView(views(), screen.fixed(40, top = 0))
-            right.addView(spans(), screen.fixed(40))
+            right.addView(views(), screen.fixed(TOUCH, top = 0))
+            right.addView(spans(), screen.fixed(TOUCH))
             right.addView(used, screen.share(1f))
         } else {
-            content.addView(views(), screen.fixed(40, top = 0))
-            content.addView(spans(), screen.fixed(if (screen.compact) 40 else 48))
+            content.addView(views(), screen.fixed(TOUCH, top = 0))
+            content.addView(spans(), screen.fixed(TOUCH))
             content.addView(hero, chart())
             // As tall as its list; the chart takes the rest.
             content.addView(used, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(HomeScreen.GAP) })
@@ -462,7 +464,11 @@ class StatsTab(private val screen: HomeScreen) {
 
     /** The apps used longest in the period, each with a line showing its share of the longest. */
     private fun mostUsed(days: Map<LocalDate, ScreenTime.Day>, period: Period): View {
-        val top = ScreenTime.top(days, period, if (screen.compact || screen.wide) 3 else 5)
+        val top = ScreenTime.top(days, period, when {
+            activity.style.largeText -> 1
+            screen.compact || screen.wide -> 3
+            else -> 5
+        })
         return screen.tile(colors.surface).apply {
             setPadding(0, activity.dp(14), 0, activity.dp(16))
             addView(screen.caption("Most used"))
@@ -516,11 +522,14 @@ class StatsTab(private val screen: HomeScreen) {
     private fun <T> pill(items: List<T>, current: T, title: (T) -> String, pick: (T) -> Unit): View = screen.row().apply {
         background = style.card(colors.surface, activity.dp(24).toFloat())
         val inset = activity.dp(4)
-        setPadding(inset, inset, inset, inset)
+        // The whole height takes the touch; only the highlight is drawn inset.
+        setPadding(inset, 0, inset, 0)
         for (item in items) {
             val selected = item == current
             addView(screen.text(title(item), Type.BODY, if (selected) colors.surface else colors.muted, true).apply {
-                if (selected) background = style.card(colors.text, activity.dp(20).toFloat())
+                activity.style.capped(this, Type.BODY)
+                maxLines = 1
+                if (selected) background = InsetDrawable(style.card(colors.text, activity.dp(20).toFloat()), 0, inset, 0, inset)
                 isSelected = selected
                 isFocusable = true
                 setOnClickListener {
@@ -563,7 +572,7 @@ class StatsTab(private val screen: HomeScreen) {
             addView(arrow("‹", -1, "Earlier"), activity.dp(56), MATCH)
             addView(screen.caption(title(period, today)), LinearLayout.LayoutParams(0, WRAP, 1f))
             addView(arrow("›", 1, "Later"), activity.dp(56), MATCH)
-        }, LinearLayout.LayoutParams(MATCH, activity.dp(44)).apply { topMargin = activity.dp(4) })
+        }, LinearLayout.LayoutParams(MATCH, activity.dp(TOUCH)).apply { topMargin = activity.dp(4) })
 
         tile.addView(screen.text(large(total), if (screen.compact) Type.TITLE else Type.NUMERAL, strong = true)
             .apply { maxLines = 1 }, MATCH, WRAP)
@@ -734,7 +743,7 @@ fun towerView(activity: BaseActivity, onBack: () -> Unit): View {
         isFocusable = true
         contentDescription = "Back"
         setOnClickListener { onBack() }
-    }, activity.dp(44), activity.dp(44))
+    }, activity.dp(TOUCH), activity.dp(TOUCH))
 
     // On its side the tower stands to the left of its numbers.
     val body = style.column()

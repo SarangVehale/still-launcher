@@ -9,6 +9,20 @@ the time.
 
 ## [Unreleased]
 
+## [2.15.2] - 2026-12-20
+
+### Changed
+
+- The explanation before usage access now says that Still checks which app is in front whenever the
+  screen is on, unless you switch that off.
+- Header buttons, the Stats switchers and arrows, Back and the parachute buttons are at least 48 dp
+  tall, so they are easier to hit.
+- The keyboard is asked not to learn from what you type into "What for?".
+
+### Fixed
+
+- At very large text sizes, tab and switcher names were cut off and the Stats chart disappeared.
+
 ## [2.15.1] - 2026-12-16
 
 ### Fixed

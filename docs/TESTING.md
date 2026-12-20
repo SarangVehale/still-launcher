@@ -17,6 +17,20 @@ Store started while paused and not staying in front, resume, and the block endin
 the chime's player started and Do Not Disturb off. Nobody listened for the chime. Breaks were not
 run on the phone.
 
+**Version 2.15.2**, measured against Android's
+[core app quality guidelines](https://developer.android.com/docs/quality-guidelines/core-app-quality)
+on the foldable emulator:
+
+| Area | Result | How |
+|---|---|---|
+| Screen reader labels | Pass | Every touch target on each main screen has a name |
+| Touch targets of 48 dp | Partly | Dock icons are 46 dp wide (60 tall) so that six fit, and the date line is small |
+| Text at twice the size with a large display | Pass | No names cut off; Stats shortens its app list to keep the chart |
+| Killed by Android with Settings, a sheet or a tab open | Pass | Comes back to the home screen; a block's process is kept alive |
+| Fold, unfold and rotate with Settings open | Pass | No crash |
+| Cold start | Pass | 1.5 to 1.8 s, software rendering |
+| Link through the wait | Pass | Rerun on this build |
+
 **Version 2.15.1**, the check before it goes on a phone:
 
 | Area | Result | How |
