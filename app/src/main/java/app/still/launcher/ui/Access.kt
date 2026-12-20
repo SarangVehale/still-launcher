@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -103,6 +104,28 @@ enum class Access(
         }
     }
 
+    /**
+     * Android 13 and later greys out, or refuses, the usage and notification switches for an app
+     * installed from a downloaded file, until restricted settings are allowed by hand.
+     */
+    fun mayBeRestricted(activity: BaseActivity): Boolean {
+        if (Build.VERSION.SDK_INT < 33) return false
+        val source = activity.packageManager.getInstallSourceInfo(activity.packageName).packageSource
+        return source == PackageInstaller.PACKAGE_SOURCE_LOCAL_FILE ||
+            source == PackageInstaller.PACKAGE_SOURCE_DOWNLOADED_FILE
+    }
+
+    /** What to do when the switch is still off after a visit to it. */
+    fun explainRestricted(activity: BaseActivity) {
+        activity.sheet.confirm(
+            "$title is still off",
+            "If Android said this is a restricted setting, it is because Still was installed from a " +
+                "downloaded file. Open Still's app info, press the three dots at the top right and choose " +
+                "Allow restricted settings. Then come back and allow it again.",
+            yes = "Open app info", no = "Not now",
+        ) { activity.open(appInfo(activity)) }
+    }
+
     private fun requestCalendar(activity: BaseActivity) {
         val permission = Manifest.permission.READ_CALENDAR
         // Once Android stops asking, only its own settings can grant it.
@@ -116,6 +139,7 @@ enum class Access(
     }
 
     private fun openSwitch(activity: BaseActivity) {
+        activity.awaitingSwitch = this
         val own = Uri.fromParts("package", activity.packageName, null)
         when (this) {
             USAGE -> activity.open(

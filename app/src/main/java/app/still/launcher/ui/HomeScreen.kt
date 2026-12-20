@@ -542,7 +542,7 @@ class HomeScreen(val activity: HomeActivity) {
         }
         val resting = session.isBreak(System.currentTimeMillis())
         // Skipping the last focus time would end the block; the cross does that, and costs a parachute.
-        if (session.pomodoro && (resting || session.round(System.currentTimeMillis()) < session.rounds)) {
+        if (session.canSkip(System.currentTimeMillis())) {
             add(Icon.SKIP, if (resting) "Skip the break" else "Skip to the break") { activity.changeBlock { skip() } }
         }
         add(Icon.PLAY, "Resume") { activity.changeBlock { resume() } }
@@ -745,12 +745,13 @@ class HomeScreen(val activity: HomeActivity) {
         val resting = session.isBreak(now)
         val name = when {
             session.paused -> "paused"
-            resting -> "break"
+            resting -> if (session.isLong(now)) "long break" else "break"
             session.pomodoro -> "focus"
             // A routine counts down to its end in one stretch.
             else -> "block"
         }
-        if (periodLabel?.text?.endsWith(name) != true) periodLabel?.text = style.withPoint(name)
+        val label = style.withPoint(name)
+        if (periodLabel?.text?.toString() != label.toString()) periodLabel?.text = label
         val done = if (session.pomodoro) session.round(now) - (if (resting) 0 else 1) else 0
         dots?.show(session.rounds, done)
         val mood = when {

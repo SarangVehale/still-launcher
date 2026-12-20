@@ -132,8 +132,11 @@ class SettingsActivity : BaseActivity() {
         choice("Pomodoro break", prefs.pomodoroRest, Prefs.REST_CHOICES, { "$it min" }, enabled = !locked) {
             prefs.pomodoroRest = it
         }
+        choice("Long break", prefs.pomodoroLong, Prefs.LONG_CHOICES, ::longBreak, enabled = !locked) {
+            prefs.pomodoroLong = it
+        }
         choice("Pomodoro rounds", prefs.pomodoroRounds,
-            Prefs.CYCLE_CHOICES.filter { it <= FocusSession.maxCycles(prefs.pomodoroWork, prefs.pomodoroRest) }, { "$it" }, enabled = !locked) {
+            Prefs.CYCLE_CHOICES.filter { it <= FocusSession.maxCycles(prefs.pomodoroWork, prefs.pomodoroRest, prefs.pomodoroLong) }, { "$it" }, enabled = !locked) {
             prefs.pomodoroCycles = it
         }
         toggle("Wait for play after a break", prefs.waitAfterBreak, enabled = !locked,
@@ -333,6 +336,8 @@ class SettingsActivity : BaseActivity() {
         }
         row("Version", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", enabled = false)
     }
+
+    private fun longBreak(minutes: Int) = if (minutes == 0) "Off" else "$minutes min"
 
     private fun name(value: Enum<*>) = value.name.lowercase().replaceFirstChar { it.uppercase() }
 
