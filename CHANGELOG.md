@@ -9,6 +9,13 @@ the time.
 
 ## [Unreleased]
 
+## [2.15.3] - 2026-12-20
+
+### Security
+
+- Still's screens no longer share a task affinity, which another app could copy to slip its own
+  screen into Still's on Android 8 to 10.
+
 ## [2.15.2] - 2026-12-20
 
 ### Changed

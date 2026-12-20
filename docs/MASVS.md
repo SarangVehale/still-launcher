@@ -1,7 +1,7 @@
 # Still against the OWASP MASVS
 
 The [OWASP Mobile Application Security Verification Standard](https://mas.owasp.org/MASVS/) lists 24
-controls for mobile apps. This is a self-assessment of Still 2.15.2 against them, done on 20 December 2026
+controls for mobile apps. This is a self-assessment of Still 2.15.3 against them, done on 20 December 2026
 from the code, the built APK and tests on emulators. It is not a certification or an outside audit. The
 findings behind it are in the [security review](SECURITY_REVIEW.md).
 

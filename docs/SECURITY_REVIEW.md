@@ -1,10 +1,11 @@
-# Security review of 2.15.2
+# Security review of 2.15.3
 
 A review and hands-on test of the app and its build, done on 16 December 2026 and repeated in part on 20 December. It covers what another app
 on the phone, a malicious calendar invite, a damaged backup, the owner trying to get out of a block, or a
 copy of the repository could do. The app has no internet permission, so there is no network side to test.
 It is not an outside audit.
 How it measures up to each OWASP MASVS control is in [MASVS.md](MASVS.md).
+Every Android technique in MITRE ATT&CK is gone through in [ATTACK.md](ATTACK.md).
 
 ## What was checked, and the result
 
@@ -21,7 +22,7 @@ No high or medium severity vulnerability was found.
 | Sounds | Code read | The recorded sound is a file inside the app; nothing from outside is played |
 | Static analysis | CodeQL, security-extended queries | One finding, fixed in 2.15.0: the block's wake receiver acted on any intent sent to it. It was never open to other apps; it now checks the action |
 | Signing | `apksigner verify` | One signer, certificate SHA-256 `36909ad1...c2f6`, the same as the F-Droid recipe's |
-| Reproducible build | Clean clone of `v2.15.2`, compared file by file | All 20 files match the released APK, signature aside |
+| Reproducible build | Clean clone of `v2.15.3`, compared file by file | All 20 files match the released APK, signature aside |
 | Secrets | File names in the whole history | No keystore or `keystore.properties` ever committed |
 | Supply chain | Build files and workflows | No runtime libraries; actions pinned by hash; dependency and Gradle checksums; pull requests run with a read-only token |
 

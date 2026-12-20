@@ -17,6 +17,10 @@ Store started while paused and not staying in front, resume, and the block endin
 the chime's player started and Do Not Disturb off. Nobody listened for the chime. Breaks were not
 run on the phone.
 
+**Version 2.15.3** on Android 17 and 8 emulators, after removing the task affinity: one home screen and
+one task, Settings opens and Home leaves it, a block still turns Settings away, and on Android 17 the link
+wait still opens the linked screen.
+
 **Version 2.15.2**, measured against Android's
 [core app quality guidelines](https://developer.android.com/docs/quality-guidelines/core-app-quality)
 on the foldable emulator:

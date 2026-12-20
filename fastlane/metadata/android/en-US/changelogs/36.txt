@@ -1,0 +1,1 @@
+Closes a way for another app to slip a screen into Still's on older Android.
