@@ -15,9 +15,9 @@ Binaries:
   https://github.com/SarangVehale/still-launcher/releases/download/v%v/still-%v.apk
 
 Builds:
-  - versionName: 2.15.1
-    versionCode: 34
-    commit: 04925be36c519597fbcd2ee9c7133f94e74ea1a9
+  - versionName: 2.15.2
+    versionCode: 35
+    commit: d753b33182b281166890b4318e747c4020b7be5f
     subdir: app
     gradle:
       - yes
@@ -26,5 +26,5 @@ AllowedAPKSigningKeys: 36909ad19bd60b35a029bcec680bf4034c4e5f353b2acc707f5a719c8
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 2.15.1
-CurrentVersionCode: 34
+CurrentVersion: 2.15.2
+CurrentVersionCode: 35
