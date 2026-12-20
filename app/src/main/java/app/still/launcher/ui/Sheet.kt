@@ -135,7 +135,9 @@ class Sheet(private val style: Style, private val host: FrameLayout, private val
                     setHintTextColor(colors.muted)
                     isSingleLine = true
                     filters = arrayOf(android.text.InputFilter.LengthFilter(Friction.MAX_REASON))
-                    imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+                    // What you came for is your business: the keyboard is asked not to learn from it.
+                    imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE or
+                        android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
                     background = style.card(colors.surface)
                     setPadding(style.inner, style.context.dp(16), style.inner, style.context.dp(16))
                     addTextChangedListener(object : android.text.TextWatcher {

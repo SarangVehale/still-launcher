@@ -91,6 +91,11 @@ object Type {
     const val LABEL = 12f
 }
 
+/** The least height, in dp, of a control that is touched: Android's own guidance. */
+const val TOUCH = 48
+
+private const val CAPPED_SCALE = 1.3f
+
 class Style(val context: Context, private val prefs: Prefs) {
     val colors = Colors.of(prefs.look(context.systemDark), prefs.accent)
 
@@ -129,6 +134,18 @@ class Style(val context: Context, private val prefs: Prefs) {
         view.typeface = typeface
         view.setTextColor(color)
         view.includeFontPadding = false
+    }
+
+    /** Whether the phone's text is set so large that bars of a fixed height would cut it off. */
+    val largeText get() = context.resources.configuration.fontScale > CAPPED_SCALE
+
+    /**
+     * For a name in a bar of fixed height: it grows with the phone's text size, but only as far
+     * as still shows the whole word. Text that has room to wrap or scroll is never capped.
+     */
+    fun capped(view: TextView, size: Float) {
+        val scale = minOf(context.resources.configuration.fontScale, CAPPED_SCALE)
+        view.setTextSize(TypedValue.COMPLEX_UNIT_DIP, size * prefs.textSize.scale * scale)
     }
 
     fun text(value: CharSequence, size: Float = Type.BODY, color: Int = colors.text) =

@@ -38,7 +38,9 @@ enum class Access(
         "Still would like to see which app is open, and for how long you use each app.\n\n" +
             "During a focus block, if you open an app you have not allowed, Still sends you back to the " +
             "timer. Outside a block, if you open an app that has a wait from a link or a notification, " +
-            "Still asks first. It also adds up your screen time for the Stats tab and checks your daily limit.\n\n" +
+            "Still asks first. So, unless you switch this off in Settings, it checks which app is in front " +
+            "whenever your screen is on, even while you are not using Still. It also adds up your screen " +
+            "time for the Stats tab and checks your daily limit.\n\n" +
             "This stays on your phone. Nothing is sent anywhere.",
         "The next screen is Android's own switch for Still: turn it on, then press back.",
     ),

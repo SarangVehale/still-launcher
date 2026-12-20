@@ -211,6 +211,7 @@ class HomeScreen(val activity: HomeActivity) {
         }
 
     fun caption(value: String, color: Int = colors.muted) = style.label(value, color).apply {
+        style.capped(this, Type.LABEL)
         gravity = Gravity.CENTER
     }
 
@@ -232,7 +233,7 @@ class HomeScreen(val activity: HomeActivity) {
     private fun tabs(session: FocusSession?, now: Long): View {
         if (tab !in shown()) tab = Tab.HOME
         val frame = frame()
-        frame.addView(topBar(), fixed(40, top = 0))
+        frame.addView(topBar(), fixed(TOUCH, top = 0))
         if (tab == Tab.HOME) notice()?.let { frame.addView(it, fixed(36)) }
         val content = column()
         when (tab) {
@@ -292,6 +293,7 @@ class HomeScreen(val activity: HomeActivity) {
                     addView(IconView(activity, icon, colors.text, 18), activity.dp(28), MATCH)
                     if (label.isNotEmpty()) addView(text(label, Type.BODY, strong = true))
                     setPadding(activity.dp(6), 0, activity.dp(6), 0)
+                    minimumWidth = activity.dp(TOUCH)
                 }, WRAP, MATCH)
             }
             part(Icon.PARACHUTE, "$count", "$count parachutes") { activity.explainParachutes() }
@@ -321,6 +323,7 @@ class HomeScreen(val activity: HomeActivity) {
             cell.addView(icon, activity.dp(52), activity.dp(if (compact) 26 else 30))
             if (!compact) {
                 cell.addView(text(item.title, Type.LABEL, if (selected) colors.text else colors.muted, selected).apply {
+                    style.capped(this, Type.LABEL)
                     maxLines = 1
                     setPadding(0, activity.dp(4), 0, 0)
                 })
@@ -674,12 +677,12 @@ class HomeScreen(val activity: HomeActivity) {
                 frame.addView(below, share(lower))
             }
             else -> {
-                parachutes?.let { frame.addView(it, fixed(36, top = 0)) }
+                parachutes?.let { frame.addView(it, fixed(TOUCH, top = 0)) }
                 frame.addView(face, share(1f, top = 0))
                 frame.addView(below, LinearLayout.LayoutParams(MATCH, WRAP))
             }
         }
-        if (parachutes != null && (book || half)) below.addView(parachutes, 0, fixed(36, top = 0))
+        if (parachutes != null && (book || half)) below.addView(parachutes, 0, fixed(TOUCH, top = 0))
         return frame
     }
 
