@@ -4,6 +4,7 @@ A review and hands-on test of the app and its build, done on 16 December 2026. I
 on the phone, a malicious calendar invite, a damaged backup, the owner trying to get out of a block, or a
 copy of the repository could do. The app has no internet permission, so there is no network side to test.
 It is not an outside audit.
+How it measures up to each OWASP MASVS control is in [MASVS.md](MASVS.md).
 
 ## What was checked, and the result
 
