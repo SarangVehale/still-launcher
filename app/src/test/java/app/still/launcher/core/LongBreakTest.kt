@@ -66,8 +66,30 @@ class LongBreakTest {
 
     @Test fun aFocusTimeDueAfterTheLongBreakWaits() {
         val s = session(8).copy(countedFrom = at(116))
-        assertNull(s.focusDue(at(129)))
-        assertEquals(at(130), s.focusDue(at(131)))
+        assertNull(s.periodDue(at(129)))
+        assertEquals(at(130), s.periodDue(at(131)))
+    }
+
+    @Test fun aBreakDueWaitsAndThePhoneIsOpen() {
+        val due = session().periodDue(at(90))!!
+        assertEquals(at(25), due)
+        val waiting = session().pause(due)
+        assertTrue(waiting.waiting(at(90)) && waiting.isBreak(at(90)) && waiting.isOpen(at(90)))
+        val started = waiting.resume(at(90))
+        assertFalse(started.waiting(at(91)))
+        assertNull(started.periodDue(at(94)))
+        assertEquals(at(95), started.periodDue(at(96)))
+    }
+
+    @Test fun theLastRoundWithoutABreakJustEnds() {
+        val s = session(2).copy(countedFrom = at(31))
+        assertNull(s.periodDue(at(60)))
+        assertTrue(s.isExpired(at(60)))
+    }
+
+    @Test fun skippingWhilePausedLeavesTheNextPeriodWaiting() {
+        val s = session().pause(at(10)).skip(at(10))
+        assertTrue(s.waiting(at(10)) && s.isBreak(at(10)))
     }
 
     @Test fun theLongestBlockCountsTheLongBreaks() {

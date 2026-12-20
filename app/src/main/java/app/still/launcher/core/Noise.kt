@@ -8,6 +8,9 @@ import kotlin.math.sin
  * Focus sounds. All but [Sound.STREAM] are made from random numbers as they play; that one is a
  * public-domain recording carried in the app (see NOTICE).
  */
+/** The end of a round or break: each is a few made notes. */
+enum class ChimeTone { NOTES, BELL, WOOD, RISE }
+
 enum class Sound { OFF, RAIN, WAVES, WHITE, CITY, BROWN, BREEZE, BROOK, CAMPFIRE, HEATER, TICKING, STREAM }
 
 class Noise(private val sound: Sound, private val rate: Int, seed: Int = 1) {

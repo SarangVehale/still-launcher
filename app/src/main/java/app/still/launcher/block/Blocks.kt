@@ -82,6 +82,20 @@ class Blocks(private val app: StillApp) {
     }
 
     private var due = 0L
+    private var repeats = 0
+
+    /** Repeats the end-of-period signal until Still is in front, a call starts or a minute is up. */
+    private val again = object : Runnable {
+        override fun run() {
+            if (repeats-- <= 0 || homeInFront || inCall() || prefs.session() == null) return
+            signal()
+            main.postDelayed(this, REPEAT_MS)
+        }
+    }
+
+    private fun signal() = Chime.signal(
+        app, prefs.chime, prefs.vibrate, if (prefs.silencing) prefs.ringerAtStart else ringerMode(), prefs.chimeTone,
+    )
 
     fun sync() {
         main.removeCallbacks(run)
@@ -90,14 +104,27 @@ class Blocks(private val app: StillApp) {
         val ran = due != 0L && now >= due - 1000
         val session = prefs.session(now)
         due = if (session == null || session.paused) 0L else now + session.periodRemaining(now)
-        if (ran) Chime.signal(app, prefs.chime, prefs.vibrate, if (prefs.silencing) prefs.ringerAtStart else ringerMode())
+        if (ran) {
+            signal()
+            main.removeCallbacks(again)
+            repeats = if (prefs.chimeRepeat) REPEATS else 0
+            if (repeats > 0) main.postDelayed(again, REPEAT_MS)
+        }
         val shut = session != null && !session.isOpen(now)
         if (shut) allowed = allowedPackages()
         silence(shut)
         grayscale?.apply(shut)
-        val sound = if (shut && session?.paused != true) prefs.sound else Sound.OFF
+        val running = session?.takeIf { !it.paused }
+        val resting = running?.isBreak(now) == true
+        val sound = when {
+            running == null -> Sound.OFF
+            resting -> prefs.breakSound
+            shut -> prefs.sound
+            else -> Sound.OFF
+        }
         if (sound != Sound.OFF || noise.isInitialized()) {
-            noise.value.set(sound, session?.let { now + it.periodRemaining(now) } ?: 0)
+            val volume = if (resting) prefs.breakVolume else prefs.soundVolume
+            noise.value.set(sound, running?.let { now + it.periodRemaining(now) } ?: 0, volume, yielding = resting)
         }
         val began = shut && !locked
         locked = shut
@@ -274,6 +301,8 @@ class Blocks(private val app: StillApp) {
 
     companion object {
         private const val CALL_GRACE_MS = 800L
+        private const val REPEAT_MS = 6000L
+        private const val REPEATS = 10
         private val SYSTEM = listOf(
             "android", "com.android.systemui",
             "com.android.phone", "com.android.server.telecom", "com.android.incallui",

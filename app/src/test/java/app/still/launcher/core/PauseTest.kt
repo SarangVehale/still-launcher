@@ -74,13 +74,13 @@ class PauseTest {
 
     @Test
     fun aFocusTimeIsDueOnceABreakRunsOut() {
-        assertEquals(null, rounds.focusDue(at(29)))
-        assertEquals(at(30), rounds.focusDue(at(31)))
+        assertEquals(null, rounds.periodDue(at(24)))
+        assertEquals(at(25), rounds.periodDue(at(31)))
         val waiting = rounds.pause(at(30))
         assertFalse(waiting.isBreak(at(90)))
         assertEquals(25 * MINUTE, waiting.periodRemaining(at(90)))
-        assertEquals(null, waiting.resume(at(40)).focusDue(at(41)))
-        assertEquals(at(70), waiting.resume(at(40)).focusDue(at(71)))
-        assertEquals(null, plain.focusDue(at(31)))
+        assertEquals(null, waiting.resume(at(40)).periodDue(at(41)))
+        assertEquals(at(65), waiting.resume(at(40)).periodDue(at(71)))
+        assertEquals(null, plain.periodDue(at(31)))
     }
 }

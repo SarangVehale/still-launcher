@@ -1,0 +1,4 @@
+A long break after every fourth focus time, and a card when a session ends.
+Breaks and focus times wait for play, unless you set them to start by themselves.
+Break sound, volumes, chime tones and a repeating signal.
+Clearer help when Android restricts a setting.

@@ -736,9 +736,11 @@ class HomeActivity : BaseActivity() {
         sheet.custom("Pomodoro", null, close = "Done") { column ->
             // A longer focus time or break can leave room for fewer rounds, so every figure is redrawn.
             val figures = mutableListOf<() -> Unit>()
-            fun row(name: String, choices: () -> List<Int>, unit: String, read: () -> Int, save: (Int) -> Unit) {
-                val value = style.text("${read()}$unit", Type.APP, style.colors.text).apply { gravity = Gravity.CENTER }
-                figures.add { value.text = "${read()}$unit" }
+            // [off] is what a choice of nothing is called.
+            fun row(name: String, choices: () -> List<Int>, unit: String, read: () -> Int, off: String? = null, save: (Int) -> Unit) {
+                fun shown() = if (read() == 0 && off != null) off else "${read()}$unit"
+                val value = style.text(shown(), Type.APP, style.colors.text).apply { gravity = Gravity.CENTER }
+                figures.add { value.text = shown() }
                 fun step(by: Int) {
                     val list = choices()
                     val at = list.indexOf(read()).coerceAtLeast(0)
@@ -760,7 +762,7 @@ class HomeActivity : BaseActivity() {
             row("Focus", { Prefs.WORK_CHOICES }, " min", { prefs.pomodoroWork }) { prefs.pomodoroWork = it }
             row("Break", { Prefs.REST_CHOICES }, " min", { prefs.pomodoroRest }) { prefs.pomodoroRest = it }
             // After every fourth round; 0 leaves it out.
-            row("Long break", { Prefs.LONG_CHOICES }, " min", { prefs.pomodoroLong }) { prefs.pomodoroLong = it }
+            row("Long break", { Prefs.LONG_CHOICES }, " min", { prefs.pomodoroLong }, off = "Off") { prefs.pomodoroLong = it }
             column.addView(style.button("Sound: ${prefs.sound.name.lowercase().replaceFirstChar { it.uppercase() }}", Type.BODY) {
                 chooseSound()
             }, MATCH, WRAP)

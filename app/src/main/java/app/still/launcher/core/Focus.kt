@@ -76,15 +76,20 @@ data class FocusSession(
     fun canSkip(now: Long) = pomodoro && !isExpired(now) && (isBreak(now) || periodRemaining(now) < remaining(now))
 
     /**
-     * The moment a break ran out and the next focus time should have started, if nobody has
-     * resumed or skipped since. Used when focus times wait for play.
+     * The first break or focus time that should have started since [countedFrom], if it has by
+     * [now]. Used when each one waits for play: the session is paused at that moment.
      */
-    fun focusDue(now: Long): Long? {
+    fun periodDue(now: Long): Long? {
         if (!pomodoro || paused) return null
         val counted = (countedFrom - startAt).coerceAtLeast(0)
-        val next = startAt + startOf(indexAt(counted) + 1)
+        val index = indexAt(counted)
+        val rest = startOf(index) + work * MINUTE
+        val next = startAt + if (counted < rest) rest else startOf(index + 1)
         return next.takeIf { it <= now && it < endAt }
     }
+
+    /** Paused with the whole period still to run: a round or break that has not been started. */
+    fun waiting(now: Long) = pomodoro && paused && periodRemaining(now) == periodLength(now)
 
     /** The full length of the round or break on show; the whole block without Pomodoro. */
     private fun periodLength(now: Long) = when {
