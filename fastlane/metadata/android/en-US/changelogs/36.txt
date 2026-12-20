@@ -1,0 +1,1 @@
+Makes it harder for another app to slip a screen into Still's on Android 8 to 10.
