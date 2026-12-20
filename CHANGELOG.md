@@ -14,7 +14,8 @@ the time.
 ### Security
 
 - Still's screens no longer share a task affinity, which another app could copy to slip its own
-  screen into Still's on Android 8 to 10.
+  screen into Still's on Android 8 to 10. This lessens that attack; only Android 11 and later stop
+  it altogether.
 
 ## [2.15.2] - 2026-12-20
 

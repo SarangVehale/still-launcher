@@ -9,7 +9,7 @@ version 20.1 and asks of each whether Still could be a victim of it, or a tool f
 
 | Technique | Verdict | Why |
 |---|---|---|
-| [T1417](https://attack.mitre.org/techniques/T1417/) Input Capture<br>[T1417.002](https://attack.mitre.org/techniques/T1417/002/) GUI Input Capture | Partly | Task hijacking is closed from 2.15.3. Android 12 and later blocks touches through untrusted overlays; older versions do not. Still has no password or payment fields to imitate |
+| [T1417](https://attack.mitre.org/techniques/T1417/) Input Capture<br>[T1417.002](https://attack.mitre.org/techniques/T1417/002/) GUI Input Capture | Partly | [Task hijacking](https://developer.android.com/privacy-and-security/risks/strandhogg) is fixed by Android itself from Android 11; on Android 8 to 10 it is only partly mitigated, since 2.15.3 by sharing no task affinity. Android 12 and later blocks touches through untrusted overlays; older versions do not. Still has no password or payment fields to imitate |
 | [T1417.001](https://attack.mitre.org/techniques/T1417/001/) Keylogging | Not exposed | Still is not a keyboard, and asks the keyboard not to learn from the "What for?" box |
 | [T1517](https://attack.mitre.org/techniques/T1517/) Access Notifications | Limited by design | With notification access, Still reads which app posted and what kind it is, never the text |
 | [T1636](https://attack.mitre.org/techniques/T1636/) Protected User Data<br>[T1636.001](https://attack.mitre.org/techniques/T1636/001/) Calendar Entries | Limited by design | Calendar access is optional and read-only. Events are shown on the home screen, kept out of backups and not offered to other apps |
@@ -57,5 +57,5 @@ These happen below or outside any one app, and Still can neither cause nor stop 
 ## What is left open
 
 - Overlays on Android 8 to 11 can still cover Still's buttons. Blocking covered touches would break screen filter apps.
-- The release signing key lives on one computer, and `main` can still be force-pushed by the repository's owner.
-- Two-step sign-in on the GitHub account could not be checked from here.
+- On Android 8 to 10, task hijacking cannot be fully prevented by an app.
+- Releases are signed with a single key, so protecting that key and the GitHub account matters most.
