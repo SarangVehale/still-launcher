@@ -13,6 +13,10 @@ maintain other F-Droid apps. Keep releasing in the meantime: the policy looks fo
 * The build recipe: [io.github.sarangvehale.still.yml](io.github.sarangvehale.still.yml).
 * A clean clone of `v2.16.0` builds the same files as the released APK, signature aside (checked
   16 December 2026).
+* **The released `v2.17.0` APK does not pass this check.** It was built over leftover incremental
+  output, and `classes.dex` differs from a clean build by one redundant null check. The other 21
+  files match, and two clean builds match each other (checked 22 December 2026). The release script
+  now builds from nothing. Submit a release made after that change, not 2.17.0.
 
 ## To do on the day
 
