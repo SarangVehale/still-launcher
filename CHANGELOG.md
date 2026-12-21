@@ -9,9 +9,11 @@ the time.
 
 ## [Unreleased]
 
+## [2.17.0] - 2026-12-22
+
 ### Changed
 - The bunny is redrawn: one soft, round shape with a floppy ear, colours and blush, and it breathes,
-  blinks and does something of its own in each scene. It moves about seven times a second.
+  blinks and does something of its own in each scene. It moves about seven times a second, and it is on the calendar's stamps too.
 - Sideways, the Focus tab keeps the bunny, beside the figures.
 
 ### Added
