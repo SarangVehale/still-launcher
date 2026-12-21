@@ -85,7 +85,7 @@ The library in the app, Kotlin's standard library, had none.
 | Actions | All pinned by commit hash, and the repository requires it |
 | Secret scanning and push protection | On. Extra patterns for generic secrets are off |
 | Alerts | No open code, secret or dependency alerts |
-| Website | HTTPS with HSTS; a content security policy that allows no scripts |
+| Website | HTTPS with HSTS; a content security policy that allows no scripts, except one file of the site's own on the home page (`assets/bunny.js`, which animates the bunny and stores and sends nothing) |
 | Signing key | Ignored by Git and never committed. **Kept inside the project folder, readable by other users of the machine, with no backup recorded** |
 
 ## Tried against 2.15.0 on an emulator

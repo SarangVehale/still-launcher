@@ -32,7 +32,7 @@ jobs:
       - name: Build the site
         run: python3 site/build.py _site release-assets
 
-      - name: Check every internal link and that no dash or script slipped in
+      - name: Check every internal link and that no dash or stray script slipped in
         run: python3 site/check.py _site
 
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
