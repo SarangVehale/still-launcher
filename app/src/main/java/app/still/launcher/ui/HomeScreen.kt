@@ -124,6 +124,9 @@ class HomeScreen(val activity: HomeActivity) {
 
     // Parts of the running session that change every second.
     private var timeText: TextView? = null
+
+    /** The timer's figures are on the screen. */
+    val showsTimer get() = timeText != null
     private var periodLabel: TextView? = null
     private var dots: Dots? = null
     private var bunny: Bunny? = null

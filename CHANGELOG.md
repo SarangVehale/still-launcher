@@ -15,6 +15,8 @@ the time.
 - Sideways, the Focus tab keeps the bunny, beside the figures.
 
 ### Added
+- **Keep the screen on**, under Settings, Focus timer, and on to begin with: the screen stays awake
+  while a running timer is on show.
 - **Alarms & reminders**, an optional access on Android 12 and later, so that the end of a round or a
   break is on time on a phone left lying still. Without it, Android may hold the signal back.
 
