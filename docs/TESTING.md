@@ -6,6 +6,20 @@
 * **Manual and scripted checks** (`scripts/ui.py`, driven over adb; its labels predate 1.3.0) on AOSP emulators:
   Android 17 at 1080×2400 and Android 8.0 at 480×800.
 
+**The redrawn bunny and rotation**, after 2.16.0, 21 December 2026:
+
+| Checked | Where | Result |
+|---|---|---|
+| All six scenes, in the light and dark themes | Android 17 emulator | Pass |
+| Focus, Allowed and Stats at both sideways rotations | LG LM-X525 | Pass, no crash |
+| Settings sideways, and the desk clock sideways while unplugged | LG | Pass |
+| Bunny beside the figures on the sideways Focus tab | Emulator | Pass |
+| Processor time a minute on the idle Focus tab, old bunny then new | LG | 4.9 s, 9.1 s |
+
+Not tried: rotation on the Motorola, the desk clock turned while on a charger, and the motion
+watched on a phone at the final frame rate. Processor figures elsewhere in this file that were
+taken with animations off leave the bunny out.
+
 **Version 2.16.0 and the fixes after it**, 21 December 2026:
 
 | Checked | Where | Result |
