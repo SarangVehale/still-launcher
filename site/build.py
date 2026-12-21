@@ -16,6 +16,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import bunny  # noqa: E402
 from md import Converter  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -87,14 +88,18 @@ def fix_url(url, root, source_dir):
 
 # --- page chrome ---
 
-def head(title, description, root, path, image="screenshots/home.png"):
+def head(title, description, root, path, image="screenshots/home.png", home=False):
+    """The home page alone may run one script of the site's own, for the bunny."""
+    scripts = " script-src 'self';" if home else ""
+    extra = (f'\n<link rel="stylesheet" href="{root}assets/home.css">'
+             f'\n<script src="{root}assets/bunny.js" defer></script>') if home else ""
     full = title if title.startswith("Still") else f"{title} | Still"
     return f"""<!doctype html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self'; font-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';{scripts} img-src 'self' data:; style-src 'self'; font-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>{esc(full)}</title>
 <meta name="description" content="{esc(description)}">
@@ -102,7 +107,7 @@ def head(title, description, root, path, image="screenshots/home.png"):
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="{BASE}{path}">
 <link rel="icon" href="{root}assets/icon.png">
-<link rel="stylesheet" href="{root}assets/style.css">
+<link rel="stylesheet" href="{root}assets/style.css">{extra}
 <meta property="og:title" content="{esc(full)}">
 <meta property="og:description" content="{esc(description)}">
 <meta property="og:type" content="website">
@@ -123,7 +128,7 @@ def nav(root, current):
 <a class="brand" href="{root}" aria-label="Still, home"><span class="mark"></span>still</a>
 <nav aria-label="Main">
 {link(root + "#features", "Features", "features")}
-{link(root + "#privacy", "Privacy", "privacy")}
+{link(root + "docs/privacy/", "Privacy", "privacy")}
 {link(root + "docs/", "Docs", "docs")}
 <a class="button small" href="{root}download/">Download</a>
 </nav>
@@ -141,7 +146,7 @@ def footer(root):
 <div><strong>Trust</strong><a href="{root}docs/privacy/">Privacy and permissions</a><a href="{root}docs/security-review/">Security review</a><a href="{root}docs/security-policy/">Report a vulnerability</a></div>
 <div><strong>Project</strong><a href="{REPO}">Source code</a><a href="{REPO}/releases">Releases</a><a href="{REPO}/issues">Issues</a><a href="{REPO}/blob/main/LICENSE">Licence</a></div>
 </div>
-<p class="fine">This site sets no cookies, runs no scripts and loads nothing from other sites. The fonts, Outfit and Space Grotesk, are under the SIL Open Font License 1.1.</p>
+<p class="fine">This site sets no cookies and loads nothing from other sites. The home page runs one small script of its own, which moves the bunny; no other page runs any. The fonts, Outfit and Space Grotesk, are under the SIL Open Font License 1.1.</p>
 </div>
 </footer>
 """
@@ -296,117 +301,57 @@ def build_download(ver, apk, digest, size_kb):
 
 # --- home ---
 
-def tile(icon, title, text):
-    return f'<div class="tile"><span class="icon">{icon}</span><h3>{esc(title)}</h3><p>{text}</p></div>'
+# pose, what the bunny says, heading, one line, screenshot, what the screenshot shows
+MOMENTS = [
+    ("type", "Heads down. I am typing too.", "Slide to start.", "One Pomodoro. While it runs, your home screen is the timer and a small dock.", "assets/home/running.png", "a running focus round"),
+    ("bathe", "Break. Bath time.", "Breaks are yours.", "Everything opens in a break, and held notifications arrive. Skipping it is free.", "assets/home/break.png", "a five minute break"),
+    ("wait", "Five seconds. Still want it?", "Nothing pulls you away.", "Apps you did not allow send you back. Tempting ones make you wait first.", "screenshots/friction.png", "the pause before a tempting app"),
+    ("stats", "Look how much you did.", "See where the time went.", "Screen time, most used apps and focused time, by day, week, month or year.", "screenshots/stats.png", "a week of screen time"),
+]
+REST = [
+    ("Three parachutes", "End a block early when you must."),
+    ("Routines", "Blocks that start on your days."),
+    ("Sounds", "Rain, waves, campfire and more."),
+    ("Desk clock", "Turn it sideways on a charger."),
+    ("Search", "Swipe down. It does sums too."),
+    ("No network permission", "Still cannot send data off your phone."),
+]
+
+
+def moment(pose, say, text, image, shows, extra=""):
+    return (f'<section class="moment wrap{extra}" data-pose="{pose}" data-say="{esc(say)}"><div class="say-text">{text}</div>'
+            f'<figure class="phone"><img src="{image}" alt="Screenshot of Still: {esc(shows)}"></figure></section>')
 
 
 def build_home(ver, size_kb):
     root = ""
-    features = "".join([
-        tile("1", "Focus blocks", "One timer, a Pomodoro: set the rounds, the focus time and the break, then slide to start. During a block, Home shows the timer and a dock with the phone, messages and camera."),
-        tile("2", "Pause and resume", "Stop the clock to step away and carry on where you left off. Skip a break, start a round again or end. The phone stays locked during a pause unless you set it to open."),
-        tile("3", "Phone lock", "While a block runs, opening an app that is not allowed returns you to Still within about a second. The lock uses usage access, not an accessibility service, so payment apps continue to work."),
-        tile("4", "Apps that always open", "Phone, messages and camera always open. Music players and banking apps stay open by default. You can choose which music apps, or turn either off."),
-        tile("5", "Friction", "Apps such as YouTube and Instagram open after a wait that increases with each open that day. Optionally, Still asks what you are opening the app for, and applies a longer wait once a daily limit is passed."),
-        tile("6", "Recent apps", "Apps opened from Still can be kept out of Android's recent apps list, so returning to one means opening it again from Still."),
-        tile("7", "Calendar", "Home lists the next seven days of events from the calendars on the phone, with a Join button for meeting links. Access is read only. A widget from a mail, to-do or other work app can stand in its place."),
-        tile("8", "Statistics", "Stats show screen time and the most used apps by day, week, month or year, and your focus blocks, with those you finished or ended early."),
-        tile("9", "Desk clock and grayscale", "On a charger, a sideways phone shows a full-screen countdown. On Android 15 and later, the screen can turn grey during a block."),
-        tile("10", "Foldables and tablets", "Two columns on wide screens. A half folded Flip or Fold puts the countdown on one side of the hinge and the controls on the other, and a small outer screen has its own layout."),
-        tile("11", "Search", "Swipe down to search your apps, or type a sum such as 1200*15% to see the answer. A swipe up lists everything from A to Z."),
-        tile("12", "Backup", "Save your settings to a file of your choosing and restore them from it. No account is needed."),
-    ])
-    shots = "".join(
-        f'<figure><img src="screenshots/{n}.png" alt="{alt}" loading="lazy"><figcaption>{cap}</figcaption></figure>'
-        for n, alt, cap in [
-            ("home", "Still's Home tab: a block clock, the week's events and the dock", "Home"),
-            ("focus", "The Focus tab with the Pomodoro timer", "Focus"),
-            ("block", "A running block: the timer and a dock of essentials", "A block"),
-            ("paused", "A paused block with resume and start-again buttons", "Paused"),
-            ("stats", "Screen time for a week", "Stats"),
-            ("settings", "Searching Settings for the widget row", "Settings search"),
-            ("widgets", "The widget list, limited to work apps", "Work widgets"),
-            ("unfolded", "Home in two columns on an unfolded screen", "Unfolded"),
-            ("tabletop", "A block on a half folded Flip phone", "Half folded"),
-            ("book", "A block on a half folded Fold phone", "Held like a book"),
-            ("cover", "A block on a small square outer screen", "Outer screen"),
-        ]
-    )
-    perms = [
-        ("Calendar", "Shows your week on Home. Read only."),
-        ("Usage access", "Shows which app opened, for the phone lock and the wait before an app, and how long apps were in front, for screen time and a daily limit."),
-        ("Notification access", "Holds back other apps' notifications during a block. The text of a notification is not read."),
-        ("Do Not Disturb access", "Mutes other sounds during a block and, if enabled, turns the screen grey. Calls, alarms and messages still come through."),
-    ]
-    perm_rows = "".join(f"<li><strong>{esc(a)}</strong><span>{esc(b)}</span></li>" for a, b in perms)
+    download = f'<a class="button" href="download/">Download Still {esc(ver)}</a>'
+    hero = moment("sit", "Hello.", '<h1>A home screen that keeps you company<span class="dot">.</span></h1>'
+                  f'<p>Still is an Android launcher for focus blocks.</p>{download}',
+                  "screenshots/home.png", "the home screen", " first")
+    moments = "".join(moment(pose, say, f"<h2>{esc(title)}</h2><p>{esc(line)}</p>", image, shows)
+                      for pose, say, title, line, image, shows in MOMENTS)
+    moments = moments.replace("<section ", '<section id="features" ', 1)
+    rest = "".join(f"<li><b>{esc(a)}</b>{esc(b)}</li>" for a, b in REST)
+    poses = "".join(f'<div data-name="{name}">{bunny.svg(name)}</div>' for name in bunny.POSES)
     desc = "Still is an Android launcher for timed focus blocks. It has no network access, no analytics and no accessibility service. Free software under the MIT licence."
-    page = head("Still: an Android launcher for timed focus blocks", desc, root, "") + f"""<body>
+    page = head("Still: an Android launcher for timed focus blocks", desc, root, "", home=True) + f"""<body>
 {nav(root, "home")}
 <main>
-<section class="hero">
-<div class="wrap">
-<p class="eyebrow">Android launcher</p>
-<h1>Still: a launcher for timed focus blocks.</h1>
-<p class="lead">Still replaces your home screen. During a focus block it opens only the apps you have allowed. It has no network access, no analytics and no accessibility service.</p>
-<p class="actions"><a class="button" href="download/">Download Still {esc(ver)}</a><a class="button ghost" href="docs/">Read the documentation</a></p>
-<p class="muted">Requires Android 8.0 or later. {size_kb} KB. MIT licence.</p>
-<div class="shots">{shots}</div>
-</div>
+{hero}
+{moments}
+<section class="wrap rest" data-pose="box" data-say="And it all stays here.">
+<ul>{rest}</ul>
+<p><a class="textlink" href="docs/walkthrough/">Walkthrough</a> &nbsp; <a class="textlink" href="docs/guide/">User guide</a> &nbsp; <a class="textlink" href="docs/privacy/">Privacy and permissions</a></p>
 </section>
-
-<section class="facts"><div class="wrap">
-<div><strong>0</strong><span>Network permissions</span></div>
-<div><strong>9</strong><span>Permissions declared, none required to start</span></div>
-<div><strong>{size_kb} KB</strong><span>APK size</span></div>
-<div><strong>MIT</strong><span>Licence. Source on GitHub</span></div>
-</div></section>
-
-<section id="features" class="wrap section">
-<h2>Features</h2>
-<p class="lead">Still has four tabs: Home, Focus, Allowed and Stats. This is a summary of what each part does. The <a href="docs/guide/">user guide</a> has the details.</p>
-<div class="grid4">{features}</div>
+<section class="wrap home-end">
+{bunny.svg("sit")}
+<h2>Ready when you are<span class="dot">.</span></h2>
+<p>Android 8.0 or later. {size_kb} KB. MIT licence.</p>
+{download}
 </section>
-
-<section class="wrap section">
-<h2>Walkthrough</h2>
-<div class="media">
-<video controls preload="metadata" poster="screenshots/home.png" width="270">
-<source src="media/still-walkthrough.mp4" type="video/mp4">
-<a href="media/still-walkthrough.mp4">Watch the walkthrough video</a>
-</video>
-<div class="steps">
-<h3>A typical block</h3>
-<p class="muted">A recording of about a minute and a half: search, Settings, Stats, the wait before an app opens and a block, using sample data.</p>
-<ol>
-<li>On the Allowed tab, choose the apps that stay open.</li>
-<li>On the Focus tab, tap the time to set your Pomodoro, then slide to start.</li>
-<li>Other apps return you to Still until the block ends. Their notifications are held back.</li>
-<li>Afterwards, Stats shows your focused time and the apps that were turned away.</li>
-</ol>
-<p><a class="textlink" href="docs/walkthrough/">Read the walkthrough</a></p>
-</div>
-</div>
-</section>
-
-<section id="privacy" class="wrap section">
-<h2>Privacy and security</h2>
-<p class="lead">Still does not request the INTERNET permission, so it cannot send data off the phone. Each permission below is used only after you grant it.</p>
-<div class="two">
-<ul class="perms">{perm_rows}</ul>
-<div class="tile">
-<h3>Verification</h3>
-<p>The release process runs a script that fails if the APK requests network access, is debuggable, allows backups, or exports a component other than the home screen and the notification listener. The build is reproducible: a clean checkout builds the same files as the release, apart from the signature. The security review lists what was checked and what is accepted.</p>
-<p><a class="textlink" href="docs/privacy/">Privacy and permissions</a> &nbsp; <a class="textlink" href="docs/security-review/">Security review</a></p>
-</div>
-</div>
-</section>
-
-<section class="wrap section">
-<div class="tile cta">
-<div><h2>Install Still {esc(ver)}</h2><p>Keep your current launcher installed while you try Still, so you can switch back.</p></div>
-<a class="button" href="download/">Download</a>
-</div>
-</section>
+<aside id="pal" hidden><div id="say" role="status">Hello.</div><button id="hop" type="button" aria-label="Poke the bunny"><span id="face">{bunny.svg("sit")}</span></button></aside>
+<div id="poses" aria-hidden="true">{poses}</div>
 </main>
 {footer(root)}</body>
 </html>

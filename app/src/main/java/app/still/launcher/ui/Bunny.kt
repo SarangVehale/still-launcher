@@ -48,6 +48,17 @@ class Bunny(context: Context, private val colors: Colors) : View(context) {
         invalidate()
     }
 
+    /** The bunny alone and still, centred on [x], [y] inside a disc of radius [r]: the calendar's stamp. */
+    fun stamp(canvas: Canvas, x: Float, y: Float, r: Float) {
+        // It spans x 29 to 91 and y 24 to 90 of its own box.
+        val scale = r * 1.64f / 66f
+        canvas.save()
+        canvas.translate(x - 60f * scale, y - 57f * scale)
+        canvas.scale(scale, scale)
+        bunny(canvas, 0f, 60f, 90f, 60f, 50f, Eyes.OPEN)
+        canvas.restore()
+    }
+
     override fun onDraw(canvas: Canvas) {
         // Drawn in a 120 by 100 box, then fitted.
         val scale = minOf(width / 120f, height / 100f, context.dp(2).toFloat())

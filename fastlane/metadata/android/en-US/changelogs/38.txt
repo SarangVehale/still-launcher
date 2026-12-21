@@ -1,0 +1,5 @@
+A new, rounder bunny, kept beside the figures when the phone is sideways.
+Keep the screen on while a timer is running.
+Optional Alarms & reminders access, so the end of a round is on time.
+Android's Default apps screen is now shut during a block.
+Repeating signals keep time with the screen off.

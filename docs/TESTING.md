@@ -6,6 +6,17 @@
 * **Manual and scripted checks** (`scripts/ui.py`, driven over adb; its labels predate 1.3.0) on AOSP emulators:
   Android 17 at 1080×2400 and Android 8.0 at 480×800.
 
+**The 2.17.0 release build**, 21 December 2026:
+
+| Checked | Where | Result |
+|---|---|---|
+| End signal with the screen off and deep idle forced, battery reported as unplugged | LG, Android 10 | Delivered at the set second |
+| The same, with Alarms & reminders allowed | Moto Edge 50 Neo, Android 16 | Delivered at the set second, listed as allowed by the permission |
+| Opening Settings during a block | LG | Returned to Still |
+| The bunny on a calendar stamp | LG | Pass |
+
+The chime itself was not listened for, and the phones were on USB.
+
 **The redrawn bunny and rotation**, after 2.16.0, 21 December 2026:
 
 | Checked | Where | Result |

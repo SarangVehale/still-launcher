@@ -13,7 +13,7 @@ No high or medium severity vulnerability was found.
 
 | Area | Check | Result |
 |---|---|---|
-| Permissions and network | `scripts/check-apk.sh` on the released APK | 9 permissions in 2.16.0, 10 with exact alarms added after it, all on the allowlist; no network; not debuggable; no backups |
+| Permissions and network | `scripts/check-apk.sh` on the released APK | 10 permissions in 2.17.0, all on the allowlist; no network; not debuggable; no backups |
 | Exported components | Manifest of the released APK and code read | Only the home screen and the notification service (guarded by Android's bind permission); the wait screen added in 2.15.1 is not exported; no intent from another app can start, pause or end a block, or name an app to open |
 | Pending intents | Code read | All explicit and immutable |
 | Calendar links | Code read and unit tests | Only https links to a short list of meeting hosts |
@@ -85,7 +85,7 @@ The library in the app, Kotlin's standard library, had none.
 | Actions | All pinned by commit hash, and the repository requires it |
 | Secret scanning and push protection | On. Extra patterns for generic secrets are off |
 | Alerts | No open code, secret or dependency alerts |
-| Website | HTTPS with HSTS; a content security policy that allows no scripts |
+| Website | HTTPS with HSTS; a content security policy that allows no scripts, except one file of the site's own on the home page (`assets/bunny.js`, which animates the bunny and stores and sends nothing) |
 | Signing key | Ignored by Git and never committed. **Kept inside the project folder, readable by other users of the machine, with no backup recorded** |
 
 ## Tried against 2.15.0 on an emulator
