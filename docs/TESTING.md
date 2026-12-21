@@ -1,10 +1,27 @@
 # Testing
 
-* **Unit tests (114):** search matching and ordering, block and Pomodoro timing, pause and resume, routines,
+* **Unit tests (131):** search matching and ordering, block and Pomodoro timing, pause and resume, routines,
   history, streaks and parachutes, the automatic theme, music apps, the daily tally, calendar
-  arrangement, statistics periods, banking-app detection, filtering, key resolution, backup validation and figures.
+  arrangement, statistics periods, banking-app detection, filtering, key resolution, backup validation and fuzzing, long breaks, the screens shut during a block, and figures.
 * **Manual and scripted checks** (`scripts/ui.py`, driven over adb; its labels predate 1.3.0) on AOSP emulators:
   Android 17 at 1080×2400 and Android 8.0 at 480×800.
+
+**Version 2.16.0 and the fixes after it**, 21 December 2026:
+
+| Checked | Where | Result |
+|---|---|---|
+| Blocking, long break and session card | Moto Edge 50 Neo, Android 16 | Pass |
+| The same on 32-bit, Android 10 | LG LM-X525 | Pass |
+| End signal with the screen off and idle forced, on USB | Moto | On time |
+| Exact alarm in deep idle | Android 17 emulator | Held back: see the security review |
+| Repeating signal, screen off, at the end of a focus time and of a session | Emulator | 11 signals, 6 seconds apart |
+| Restart during a block | Emulator | The block carried on |
+| Text at twice the size, a tablet size, right-to-left | Emulator | Pass after one fix in the Pomodoro panel; some values sit unevenly right-to-left |
+| Names on the Focus timer settings page | Emulator | Every touch target has one. TalkBack itself not tried |
+| 8,000 random events | Emulator | No crash and no freeze in Still |
+
+Not done for this version: battery drain, sound by ear, picture-in-picture, split screen, a tapped
+notification, widgets, and phones from other makers.
 
 **Versions 2.8.0 to 2.8.2** on an Android 17 foldable emulator: the timer idle, running, paused
 and in a break, waiting for play after a break, the Pomodoro sheet, allowed apps during a block,

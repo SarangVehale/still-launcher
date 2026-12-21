@@ -3,7 +3,7 @@
 [ATT&CK](https://attack.mitre.org/matrices/mobile/android/) is a catalogue of what attackers do, not a list of
 vulnerabilities, so no app can be certified against it. This goes through all 123 Android techniques in
 version 20.1 and asks of each whether Still could be a victim of it, or a tool for it. It was done on
-20 December 2026 by reading the code and manifest and testing on emulators. It is not an outside audit.
+20 December 2026, and gone over again for 2.16.0 on 21 December, by reading the code and manifest and testing on emulators. It is not an outside audit.
 
 ## Techniques that touch something Still does
 
@@ -23,11 +23,11 @@ version 20.1 and asks of each whether Still could be a victim of it, or a tool f
 | [T1624](https://attack.mitre.org/techniques/T1624/) Event Triggered Execution<br>[T1624.001](https://attack.mitre.org/techniques/T1624/001/) Broadcast Receivers | Mitigated | The wake receiver is not exported and checks the action |
 | [T1603](https://attack.mitre.org/techniques/T1603/) Scheduled Task/Job | Limited by design | One alarm, to start and end blocks on time |
 | [T1541](https://attack.mitre.org/techniques/T1541/) Foreground Persistence | Limited by design | A foreground service runs only during a block, with a visible notification |
-| [T1629](https://attack.mitre.org/techniques/T1629/) Impair Defenses<br>[T1629.001](https://attack.mitre.org/techniques/T1629/001/) Prevent Application Removal<br>[T1629.002](https://attack.mitre.org/techniques/T1629/002/) Device Lockout<br>[T1629.003](https://attack.mitre.org/techniques/T1629/003/) Disable or Modify Tools | Limited by design | A block restricts the phone on purpose. Only you or your own routine can start it, it ends by itself within 12 hours, calls stay open and there are ways out. Still is no device administrator, so starting the phone in safe mode stops it (Android's behaviour, not tested here) |
+| [T1629](https://attack.mitre.org/techniques/T1629/) Impair Defenses<br>[T1629.001](https://attack.mitre.org/techniques/T1629/001/) Prevent Application Removal<br>[T1629.002](https://attack.mitre.org/techniques/T1629/002/) Device Lockout<br>[T1629.003](https://attack.mitre.org/techniques/T1629/003/) Disable or Modify Tools | Limited by design | A block restricts the phone on purpose. Only you or your own routine can start it, left alone it ends within 12 hours, calls stay open and there are ways out. Still is no device administrator, so starting the phone in safe mode stops it (Android's behaviour, not tested here) |
 | [T1628](https://attack.mitre.org/techniques/T1628/) Hide Artifacts<br>[T1628.001](https://attack.mitre.org/techniques/T1628/001/) Suppress Application Icon<br>[T1628.002](https://attack.mitre.org/techniques/T1628/002/) User Evasion | Not exposed | Still does not hide itself or its icon |
 | [T1461](https://attack.mitre.org/techniques/T1461/) Lockscreen Bypass | Not exposed | Nothing of Still shows over the lock screen or dismisses it |
 | [T1474](https://attack.mitre.org/techniques/T1474/) Supply Chain Compromise<br>[T1474.001](https://attack.mitre.org/techniques/T1474/001/) Compromise Software Dependencies and Development Tools<br>[T1474.003](https://attack.mitre.org/techniques/T1474/003/) Compromise Software Supply Chain | Partly | No runtime libraries; actions pinned; downloads checksummed; releases signed and rebuildable; code and secret scanning. The signing key and the GitHub account are the points that remain |
-| [T1655](https://attack.mitre.org/techniques/T1655/) Masquerading<br>[T1655.001](https://attack.mitre.org/techniques/T1655/001/) Match Legitimate Name or Location | Partly | Anyone can publish a copy under the same name. The signing certificate's fingerprint is on the website to check against |
+| [T1655](https://attack.mitre.org/techniques/T1655/) Masquerading<br>[T1655.001](https://attack.mitre.org/techniques/T1655/001/) Match Legitimate Name or Location | Partly | Anyone can publish a copy under the same name. The signing certificate's fingerprint is on the website to check against. An unrelated launcher called Still (`com.aispectre.still`) was on Google Play on 21 December 2026, so the name alone does not tell them apart |
 | [T1577](https://attack.mitre.org/techniques/T1577/) Compromise Application Executable<br>[T1645](https://attack.mitre.org/techniques/T1645/) Compromise Client Software Binary | Mitigated | Android refuses an update that is not signed with the same key |
 
 ## Nothing to talk to the network with

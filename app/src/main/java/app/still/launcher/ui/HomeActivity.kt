@@ -752,7 +752,9 @@ class HomeActivity : BaseActivity() {
                 line.addView(style.text(name, Type.BODY), LinearLayout.LayoutParams(0, WRAP, 1f))
                 line.addView(style.button("‹", Type.TITLE) { step(-1) }.apply { contentDescription = "$name less" },
                     dp(52), dp(52))
-                line.addView(value, LinearLayout.LayoutParams(dp(92), WRAP))
+                // At least this wide, so that the arrows do not move, and wider for large text.
+                value.minWidth = dp(92)
+                line.addView(value, WRAP, WRAP)
                 line.addView(style.button("›", Type.TITLE) { step(1) }.apply { contentDescription = "$name more" },
                     dp(52), dp(52))
                 column.addView(line, MATCH, WRAP)

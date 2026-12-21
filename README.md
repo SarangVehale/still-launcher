@@ -158,7 +158,8 @@ then try again.
 
 Opening anything not allowed returns you to Still within about a second. Always usable:
 phone, messages, camera, clock and alarms, keyboards, the "confirm it's you" fingerprint or PIN
-screen, the system's permission and file pickers, and Google sign-in screens. Nothing is
+screen, the system's permission and file pickers, and Google sign-in screens. Android's Default
+apps screen, where another home app can be chosen, is shut. Nothing is
 bounced while a call is in progress. With notification access, an app that is not allowed can
 still show its own call screen while it is ringing you (Zoom, Telegram and the like); without
 it, that screen is sent home.
@@ -169,6 +170,9 @@ to pay while one is switched on, so 1.8 replaced it.
 It is a strong nudge, not a security boundary. Switching off either permission, force-stopping
 Still or safe mode ends it. A website is part of the browser: if the browser is allowed, so is
 youtube.com. Time is counted from the timer.
+
+Still asks for no exact-alarm permission. On a phone left lying still on battery long enough to
+fall into Android's deep idle, the signal at the end of a round can come some minutes late.
 
 ## Installing
 

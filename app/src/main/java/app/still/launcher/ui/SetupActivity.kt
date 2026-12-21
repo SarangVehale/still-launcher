@@ -1,5 +1,6 @@
 package app.still.launcher.ui
 
+import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
 import android.widget.LinearLayout
@@ -53,16 +54,19 @@ class SetupActivity : BaseActivity() {
         group("To begin", Access.HOME, Access.USAGE)
         group("If you like", Access.CALENDAR, Access.NOTIFICATIONS, Access.DO_NOT_DISTURB)
 
-        column.addView(style.text(
-            "If Android says a setting is restricted: tap here, press the three dots at the top right, " +
-                "then choose Allow restricted settings.",
-            Type.LABEL, style.colors.muted,
-        ).apply {
-            setLineSpacing(0f, 1.35f)
-            setPadding(style.inner, dp(14), style.inner, dp(14))
-            isFocusable = true
-            setOnClickListener { open(Access.appInfo(this@SetupActivity)) }
-        })
+        // Android 13 is where restricted settings began.
+        if (Build.VERSION.SDK_INT >= 33) {
+            column.addView(style.text(
+                "If Android says a setting is restricted: tap here, press the three dots at the top right, " +
+                    "then choose Allow restricted settings.",
+                Type.LABEL, style.colors.muted,
+            ).apply {
+                setLineSpacing(0f, 1.35f)
+                setPadding(style.inner, dp(14), style.inner, dp(14))
+                isFocusable = true
+                setOnClickListener { open(Access.appInfo(this@SetupActivity)) }
+            })
+        }
         column.addView(style.text("Privacy policy", Type.LABEL, style.colors.accent).apply {
             setPadding(style.inner, 0, style.inner, dp(14))
             isFocusable = true

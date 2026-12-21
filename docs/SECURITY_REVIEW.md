@@ -1,9 +1,9 @@
-# Security review of 2.15.3
+# Security review of 2.16.0
 
-A review and hands-on test of the app and its build, done on 16 December 2026 and repeated in part on 20 December. It covers what another app
+A review and hands-on test of the app and its build, done on 16 December 2026, repeated in part on 20 December, and extended for 2.16.0 on 21 December. It covers what another app
 on the phone, a malicious calendar invite, a damaged backup, the owner trying to get out of a block, or a
 copy of the repository could do. The app has no internet permission, so there is no network side to test.
-It is not an outside audit.
+It was done by the project itself. **It is not an outside audit or an independent penetration test.**
 How it measures up to each OWASP MASVS control is in [MASVS.md](MASVS.md).
 Every Android technique in MITRE ATT&CK is gone through in [ATTACK.md](ATTACK.md).
 
@@ -22,9 +22,70 @@ No high or medium severity vulnerability was found.
 | Sounds | Code read | The recorded sound is a file inside the app; nothing from outside is played |
 | Static analysis | CodeQL, security-extended queries | One finding, fixed in 2.15.0: the block's wake receiver acted on any intent sent to it. It was never open to other apps; it now checks the action |
 | Signing | `apksigner verify` | One signer, certificate SHA-256 `36909ad1...c2f6`, the same as the F-Droid recipe's |
-| Reproducible build | Clean clone of `v2.15.3`, compared file by file | All 20 files match the released APK, signature aside |
+| Reproducible build | Clean clone of `v2.16.0`, compared file by file | All 20 files match the released APK, signature aside |
 | Secrets | File names in the whole history | No keystore or `keystore.properties` ever committed |
 | Supply chain | Build files and workflows | No runtime libraries; actions pinned by hash; dependency and Gradle checksums; pull requests run with a read-only token |
+
+## Review and penetration test of 2.16.0
+
+The code added in 2.16.0 was read line by line: it adds no permission, component or way in from
+outside. Then, on an Android 17 emulator:
+
+| Attempt | Result |
+|---|---|
+| About 47,000 damaged and hostile backup files against the real list of settings (`BackupFuzzTest`) | Each was refused cleanly or read with values of the right type |
+| Junk data, extras and flags sent to the exported home screen | No crash |
+| Start the lock service from another user | Refused by Android: not exported |
+| During a block: settings, app info, uninstall, usage access, date and time, gallery, recents, assistant, power menu, file picker | Back to Still, or nothing opened that lets the block be left |
+| During a block: Android's Default apps screen | **Stayed open. Fixed** |
+| Restart during a block | The block carried on and settings were still turned away |
+| Still's log lines during a block | No app names, calendar text or other personal data |
+| 8,000 random events | No crash and no freeze in Still |
+
+The shell used by these tests may start activities that are not exported, so for those screens the
+manifest and `scripts/check-apk.sh` are the check.
+
+### Findings
+
+| Finding | Effect | State |
+|---|---|---|
+| Default apps screen open during a block, because the permission controller is let through | The phone's owner could choose another home app and so end the block. No other app or person gains anything, so it has no CVSS score | Fixed after 2.16.0 |
+| Repeating signal timed inside the process, and silent at the end of a session | Repeats stalled on a sleeping phone. A fault, not a security issue | Fixed after 2.16.0 |
+| The exact alarm is held back in deep idle (seen on the emulator) | The end signal can be some minutes late on a phone lying still on battery | Open. An exact-alarm permission would be needed |
+
+### Build tools with published advisories
+
+All 203 components in the dependency verification file were checked against [OSV](https://osv.dev)
+on 21 December 2026. None of those below is inside the APK: they come with the Android Gradle plugin
+and run only while building, on this repository's own files. 9.5.3 was the newest stable plugin.
+
+| Component | Advisory | Severity given |
+|---|---|---|
+| bcprov-jdk18on 1.80.2 | CVE-2026-8763, CVE-2026-13506 | Critical, High |
+| guava 33.4.0 | CVE-2026-102554 | High |
+| jose4j 0.9.5 | CVE-2024-29371 | High |
+| jdom2 2.0.6 | GHSA-2363-cqg2-863c | High |
+| bcpkix-jdk18on 1.80.2 | CVE-2026-5588 | Moderate |
+| commons-lang3 3.16.0 | CVE-2025-48924 | Moderate |
+| httpclient 4.5.6 | CVE-2020-13956 | Moderate |
+| kotlin-gradle-plugin 2.2.10 | CVE-2026-53914 | Moderate |
+
+The library in the app, Kotlin's standard library, had none.
+
+## Repository and release audit, 21 December 2026
+
+| Control | State |
+|---|---|
+| Two-factor sign-in on the owner's account | On, as reported by the owner |
+| Who can write | The owner only; no deploy keys, webhooks or Actions secrets |
+| Workflow token | Read-only by default; first-time contributors need approval to run workflows |
+| Release tags | Cannot be moved or deleted |
+| `main` | Needs passing checks. **Force pushes and deletion are not blocked** |
+| Actions | All pinned by commit hash. The setting that enforces this is off |
+| Secret scanning and push protection | On. Extra patterns for generic secrets are off |
+| Alerts | No open code, secret or dependency alerts |
+| Website | HTTPS with HSTS; a content security policy that allows no scripts |
+| Signing key | Ignored by Git and never committed. **Kept inside the project folder, readable by other users of the machine, with no backup recorded** |
 
 ## Tried against 2.15.0 on an emulator
 
@@ -48,6 +109,8 @@ prevented:
   Still uninstalled, or the clock moved forward to end the block.
 - In Android's safe mode, apps you installed, Still included, do not run.
 - A picture-in-picture window, split screen and a tapped notification were not tried.
+- Left alone, a block ends within 12 hours of the last round or break it started. One that is waiting
+  for play with "Pausing opens the phone" off keeps the phone locked until then, or until it is ended.
 
 Two rules trust what an app says about itself:
 

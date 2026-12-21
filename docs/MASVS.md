@@ -1,7 +1,7 @@
 # Still against the OWASP MASVS
 
 The [OWASP Mobile Application Security Verification Standard](https://mas.owasp.org/MASVS/) lists 24
-controls for mobile apps. This is a self-assessment of Still 2.15.3 against them, done on 20 December 2026
+controls for mobile apps. This is a self-assessment of Still 2.16.0 against them, done on 20 December 2026 and updated on 21 December
 from the code, the built APK and tests on emulators. It is not a certification or an outside audit. The
 findings behind it are in the [security review](SECURITY_REVIEW.md).
 
@@ -24,7 +24,7 @@ the control applies to.
 | PLATFORM-3 | Use the interface securely | Met | No passwords or payment details on screen. Android 12 and later blocks touches through untrusted overlays, and the keyboard is asked not to learn from the "What for?" box. Screenshots are allowed |
 | CODE-1 | Require a current Android version | Partly | Targets API 37, but still installs on Android 8, which no longer gets security updates, so that old phones can use it |
 | CODE-2 | Be able to force updates | Not met | With no network there is no way to. Updates come from the store or GitHub |
-| CODE-3 | No components with known vulnerabilities | Met | No runtime libraries; build tools are pinned, checksummed and watched by Dependabot |
+| CODE-3 | No components with known vulnerabilities | Partly | None in the app. Some build tools that come with the Android Gradle plugin have published advisories, listed in the [security review](SECURITY_REVIEW.md) |
 | CODE-4 | Validate untrusted input | Met | Backup files are size-limited and checked whole; calendar links are limited to known meeting hosts |
 | RESILIENCE-1 | Check the phone has not been tampered with | Not met | By choice, see below |
 | RESILIENCE-2 | Resist modification | Partly | Releases are signed and can be rebuilt from source; the app does not check itself |

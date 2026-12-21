@@ -25,6 +25,7 @@ import android.view.inputmethod.InputMethodManager
 import app.still.launcher.StillApp
 import app.still.launcher.core.AppKey
 import app.still.launcher.core.ConfirmIdentity
+import app.still.launcher.core.DefaultApps
 import app.still.launcher.core.FocusSession
 import app.still.launcher.core.Sound
 import app.still.launcher.core.Tally
@@ -83,14 +84,25 @@ class Blocks(private val app: StillApp) {
 
     private var due = 0L
     private var repeats = 0
+    private var repeatAt = 0L
 
-    /** Repeats the end-of-period signal until Still is in front, a call starts or a minute is up. */
-    private val again = object : Runnable {
-        override fun run() {
-            if (repeats-- <= 0 || homeInFront || inCall() || prefs.session() == null) return
+    /**
+     * Repeats the end-of-period signal until Still is in front, a call starts or a minute is up.
+     * Each repeat is an alarm that wakes the phone. One that Android held back, on a phone left
+     * idle, is dropped with the rest, so that nothing sounds long after its time.
+     */
+    private val again = AlarmManager.OnAlarmListener {
+        if (!homeInFront && !inCall() && SystemClock.elapsedRealtime() - repeatAt < REPEAT_MS) {
             signal()
-            main.postDelayed(this, REPEAT_MS)
+            repeatLater()
         }
+    }
+
+    private fun repeatLater() {
+        if (repeats-- <= 0) return
+        repeatAt = SystemClock.elapsedRealtime() + REPEAT_MS
+        val alarms = app.getSystemService(AlarmManager::class.java)
+        runCatching { alarms.setExact(AlarmManager.ELAPSED_REALTIME_WAKEUP, repeatAt, "still-again", again, main) }
     }
 
     private fun signal() = Chime.signal(
@@ -106,9 +118,9 @@ class Blocks(private val app: StillApp) {
         due = if (session == null || session.paused) 0L else now + session.periodRemaining(now)
         if (ran) {
             signal()
-            main.removeCallbacks(again)
+            app.getSystemService(AlarmManager::class.java).cancel(again)
             repeats = if (prefs.chimeRepeat) REPEATS else 0
-            if (repeats > 0) main.postDelayed(again, REPEAT_MS)
+            repeatLater()
         }
         val shut = session != null && !session.isOpen(now)
         if (shut) allowed = allowedPackages()
@@ -170,7 +182,8 @@ class Blocks(private val app: StillApp) {
         if (!locked) return
         val session = prefs.session()
         if (session == null || session.isOpen(System.currentTimeMillis())) return sync()
-        if (!app.apps.loaded || permits(packageName) || ConfirmIdentity.matches(packageName, activity)) {
+        val free = permits(packageName) && !DefaultApps.matches(packageName, activity)
+        if (!app.apps.loaded || free || ConfirmIdentity.matches(packageName, activity)) {
             visitor = ""
             return
         }

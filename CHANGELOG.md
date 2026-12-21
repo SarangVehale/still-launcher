@@ -9,6 +9,13 @@ the time.
 
 ## [Unreleased]
 
+### Fixed
+- Android's Default apps screen, where another home app can be chosen, stayed open during a block.
+- Repeat until you look now wakes the phone for each repeat, so that they keep time with the screen
+  off, and it also repeats at the end of a session.
+- Large text no longer breaks the figures in the Pomodoro panel.
+- The setup screen mentions restricted settings only on Android 13 and later, which has them.
+
 ## [2.16.0] - 2026-12-21
 
 ### Added
