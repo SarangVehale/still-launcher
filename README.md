@@ -38,7 +38,8 @@ New here? Follow the [walkthrough](docs/WALKTHROUGH.md).
 | **Stats** | A day, week, month or year at a time. **Screen time**: total, bars and the most used apps (needs usage access). **Focus**: focused time, a month calendar with a bunny on each focus day, blocks finished and left early, streak, and which apps were turned away |
 
 Turned sideways, each tab splits into two columns and the tab bar moves to the left. During a
-block, sideways is a full-screen desk clock, which stays on while the phone charges.
+block, sideways is a full-screen desk clock with the bunny beside it, which stays on while the
+phone charges.
 
 The top left button opens your **tower**: one block for each day in a row with at least 5
 focused minutes. Top right are your parachutes and Settings.
@@ -101,7 +102,7 @@ Grotesk and four system faces. Large figures can be blocks, dots or the typeface
 ## Blocks
 
 While a block runs, home shows only the timer: **focus** or **break**, the time, a dot for each
-round, a bunny that works or reads through a focus time and naps, bathes or paints through a
+round, a bunny that writes or types through a focus time and naps, bathes or paints through a
 break, a **pause** button and a dock with
 the phone, messages, camera and search. Swipe left, or search, for your other allowed apps. Search,
 All apps and gestures offer only the allowed apps. The allowed list, the exit rule, restore and

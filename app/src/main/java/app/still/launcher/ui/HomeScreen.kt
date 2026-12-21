@@ -453,12 +453,15 @@ class HomeScreen(val activity: HomeActivity) {
 
     /**
      * What a Pomodoro shows: its name, the time in large thin figures, a dot for each round and,
-     * where there is height for it, the bunny. Before a start, [session] is null.
+     * where there is room for it, the bunny, under them or, sideways, beside them. Before a
+     * start, [session] is null.
      */
     private fun face(session: FocusSession?, figure: Float, drawing: Boolean): LinearLayout = column().apply {
         gravity = Gravity.CENTER
+        val beside = drawing && sideways
+        val figures = if (beside) column().apply { gravity = Gravity.CENTER } else this
         periodLabel = text("", Type.BODY, colors.muted).also {
-            addView(it, LinearLayout.LayoutParams(MATCH, WRAP))
+            figures.addView(it, LinearLayout.LayoutParams(MATCH, WRAP))
         }
         timeText = TextView(activity).apply {
             gravity = Gravity.CENTER
@@ -472,20 +475,28 @@ class HomeScreen(val activity: HomeActivity) {
             // With the bunny under it the figures take a share of the height; alone, they are
             // only as tall as they need, so that the dots stay close.
             val tall = activity.resources.configuration.screenHeightDp * if (desk) 0.6f else 0.28f
-            val params = if (drawing) {
+            val params = if (drawing && !beside) {
                 LinearLayout.LayoutParams(MATCH, 0, 1.3f)
             } else {
                 LinearLayout.LayoutParams(MATCH, activity.dp(minOf(figure * 1.05f, tall).toInt()))
             }
-            addView(it, params)
+            figures.addView(it, params)
         }
-        dots = Dots(activity, colors).also { addView(it, LinearLayout.LayoutParams(MATCH, activity.dp(24))) }
-        if (drawing) bunny = Bunny(activity, colors).also { addView(it, share(1.7f)) }
+        dots = Dots(activity, colors).also { figures.addView(it, LinearLayout.LayoutParams(MATCH, activity.dp(24))) }
+        if (beside) {
+            orientation = LinearLayout.HORIZONTAL
+            addView(figures, LinearLayout.LayoutParams(0, MATCH, 1.6f))
+        }
+        if (drawing) {
+            bunny = Bunny(activity, colors).also {
+                addView(it, if (beside) LinearLayout.LayoutParams(0, MATCH, 1f) else share(1.7f))
+            }
+        }
     }
 
     /** Before a start: the Pomodoro, which a tap changes, and the slide that begins it. */
     private fun idleTimer(content: LinearLayout) {
-        val face = face(null, figure = 132f, drawing = !compact && !cover && !tabletop).apply {
+        val face = face(null, figure = 132f, drawing = (sideways || !compact) && !cover && !tabletop).apply {
             isFocusable = true
             contentDescription = "Pomodoro, ${prefs.pomodoroWork} minutes, ${prefs.pomodoroRounds} rounds. Tap to change"
             setOnClickListener { activity.choosePomodoro() }
@@ -514,7 +525,7 @@ class HomeScreen(val activity: HomeActivity) {
     private fun sessionTab(content: LinearLayout, session: FocusSession?, now: Long) {
         if (session == null) return idleTimer(content)
         // A break, or a pause that opens the phone.
-        content.addView(face(session, figure = 132f, drawing = !compact && !cover), share(1f, top = 0))
+        content.addView(face(session, figure = 132f, drawing = (sideways || !compact) && !cover), share(1f, top = 0))
         content.addView(controls(session), fixed(72))
     }
 
@@ -725,7 +736,7 @@ class HomeScreen(val activity: HomeActivity) {
             setPadding(style.edge, activity.dp(GAP * 2), style.edge, activity.dp(GAP * 2))
         }
         deskView = frame
-        frame.addView(face(session, figure = 260f, drawing = false), share(1f, top = 0))
+        frame.addView(face(session, figure = 260f, drawing = true), share(1f, top = 0))
         val bottom = row().apply { gravity = Gravity.CENTER }
         val facts = statusLine()
         enlarge(facts)

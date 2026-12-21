@@ -9,6 +9,11 @@ the time.
 
 ## [Unreleased]
 
+### Changed
+- The bunny is redrawn: one soft, round shape with a floppy ear, colours and blush, and it breathes,
+  blinks and does something of its own in each scene. It moves about seven times a second.
+- Sideways, the bunny sits beside the figures, on the Focus tab and on the desk clock.
+
 ### Added
 - **Alarms & reminders**, an optional access on Android 12 and later, so that the end of a round or a
   break is on time on a phone left lying still. Without it, Android may hold the signal back.

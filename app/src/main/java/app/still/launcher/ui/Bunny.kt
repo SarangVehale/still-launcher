@@ -12,9 +12,13 @@ import kotlin.math.abs
 import kotlin.math.sin
 
 /**
- * A line-drawn bunny that keeps the timer company: it works or reads while you focus, naps,
- * bathes or paints through a break, and sits when nothing is running. Drawn here frame by frame,
- * a few times a second and only while it is on screen.
+ * A round little bunny with one floppy ear that keeps the timer company: it writes or types while
+ * you focus, naps, bathes or paints through a break, and sits when nothing is running. Drawn here
+ * about seven times a second, only while it is on screen.
+ *
+ * It breathes, blinks and lets the floppy ear lag behind, and each scene has something it does
+ * every few seconds. Its own colours are fixed, like a sticker's; whatever lies on the background
+ * takes the theme's.
  */
 class Bunny(context: Context, private val colors: Colors) : View(context) {
     enum class Mood { IDLE, FOCUS, BREAK }
@@ -49,254 +53,520 @@ class Bunny(context: Context, private val colors: Colors) : View(context) {
         val scale = minOf(width / 120f, height / 100f, context.dp(2).toFloat())
         if (scale < context.dp(1) * 0.6f) return
         val moving = ValueAnimator.areAnimatorsEnabled()
-        val time = SystemClock.uptimeMillis()
-        // A frame with the eyes open stands in when animations are turned off.
-        val frame = if (moving) (time / FRAME_MS).toInt() else 5
+        val now = SystemClock.uptimeMillis()
+        // Seconds, kept small so that a Float holds it finely. A still picture stands in when
+        // animations are off.
+        val t = if (moving) (now % LOOP_MS) / 1000f else STILL_AT
         canvas.translate(width / 2f - 60 * scale, height / 2f - 50 * scale)
         canvas.scale(scale, scale)
-        val since = time - hopFrom
-        if (moving && since < HOP_MS) canvas.translate(0f, -9f * abs(sin(since * 2 * PI / HOP_MS)).toFloat())
+        val since = now - hopFrom
+        if (moving && since < HOP_MS) hop(canvas, since / HOP_MS.toFloat())
         when (mood) {
-            Mood.IDLE -> sit(canvas, frame)
-            Mood.FOCUS -> if (round % 2 == 0) read(canvas, frame) else type(canvas, frame)
+            Mood.IDLE -> sit(canvas, t)
+            Mood.FOCUS -> if (round % 2 == 0) write(canvas, t) else type(canvas, t)
             Mood.BREAK -> when (round % 3) {
-                0 -> nap(canvas, frame)
-                1 -> bathe(canvas, frame)
-                else -> paintPicture(canvas, frame)
+                0 -> nap(canvas, t)
+                1 -> bathe(canvas, t)
+                else -> paintPicture(canvas, t)
             }
         }
-        if (moving) postInvalidateDelayed(if (since < HOP_MS) 40L else FRAME_MS)
+        if (moving) postInvalidateDelayed(if (since < HOP_MS) HOP_FRAME_MS else FRAME_MS)
     }
 
     // --- Scenes ---
 
-    private fun sit(canvas: Canvas, frame: Int) {
-        ground(canvas, 90f)
-        oval(canvas, 40f, 56f, 80f, 90f)
-        oval(canvas, 42f, 82f, 56f, 92f)
-        oval(canvas, 64f, 82f, 78f, 92f)
-        val twitch = if (frame % 29 in 0..1) 8f else 0f
-        head(canvas, 60f, 46f, if (frame % 23 == 0) Eyes.SHUT else Eyes.OPEN, twitch)
-    }
-
-    private fun type(canvas: Canvas, frame: Int) {
-        oval(canvas, 44f, 52f, 84f, 84f)
-        head(canvas, 64f, 42f, if (frame % 27 == 0) Eyes.SHUT else Eyes.OPEN)
-        // Glasses.
-        ring(canvas, 55f, 45f, 6f)
-        ring(canvas, 73f, 45f, 6f)
-        line(canvas, 61f, 45f, 67f, 45f)
-        // The laptop, its lid towards us.
-        shape(colors.accent) {
-            moveTo(46f, 60f); lineTo(84f, 60f); lineTo(80f, 84f); lineTo(50f, 84f); close()
-        }.let { canvas.draw(it, colors.accent) }
-        dot(canvas, 65f, 72f, 2.2f)
-        line(canvas, 8f, 84f, 112f, 84f)
-        val left = if (frame % 4 < 2) 0f else 2f
-        oval(canvas, 36f, 74f + left, 48f, 83f + left)
-        oval(canvas, 82f, 76f - left, 94f, 85f - left)
-        // A glass with a straw.
-        shape(colors.background) { moveTo(16f, 66f); lineTo(30f, 66f); lineTo(27f, 84f); lineTo(19f, 84f); close() }
-            .let { canvas.draw(it, colors.background) }
-        line(canvas, 18f, 72f, 29f, 72f)
-        line(canvas, 25f, 72f, 30f, 56f)
-    }
-
-    private fun read(canvas: Canvas, frame: Int) {
-        ground(canvas, 90f)
-        oval(canvas, 40f, 54f, 80f, 90f)
-        head(canvas, 60f, 42f, if (frame % 31 == 0) Eyes.SHUT else Eyes.DOWN)
-        val book = shape(colors.accent) {
-            moveTo(60f, 66f); quadTo(48f, 58f, 34f, 64f); lineTo(36f, 84f); quadTo(48f, 79f, 60f, 86f)
-            quadTo(72f, 79f, 84f, 84f); lineTo(86f, 64f); quadTo(72f, 58f, 60f, 66f); close()
-        }
-        canvas.draw(book, colors.accent)
-        line(canvas, 60f, 66f, 60f, 86f)
-        line(canvas, 41f, 69f, 53f, 70f)
-        line(canvas, 67f, 70f, 79f, 69f)
-        // Every so often a page goes over.
-        val turn = frame % 40
-        if (turn < 4) {
-            val x = 80f - 13f * turn
-            curve(canvas, 60f, 66f, (60f + x) / 2, 50f, x, 66f)
-        }
-        oval(canvas, 29f, 70f, 40f, 80f)
-        oval(canvas, 80f, 70f, 91f, 80f)
-    }
-
-    private fun nap(canvas: Canvas, frame: Int) {
-        val breath = (sin(frame * 2 * PI / 20) * 1.6).toFloat()
-        ground(canvas, 86f)
-        oval(canvas, 48f, 58f - breath, 100f, 86f)
-        oval(canvas, 90f, 62f, 104f, 76f)
+    private fun sit(canvas: Canvas, t: Float) {
+        // Now and then it looks about, and every so often it bounces for joy.
+        val look = 2.6f * (during(t, 9f, 2f, 1.6f) - during(t, 9f, 4.2f, 1.6f))
+        val joy = t % 11f - 7.5f
+        shadow(canvas, 60f, 91f, 34f)
         canvas.save()
-        canvas.rotate(-14f, 42f, 66f)
-        head(canvas, 42f, 66f, Eyes.SHUT, 0f, lying = true)
+        if (joy in 0f..0.9f) hop(canvas, joy / 0.9f)
+        breathe(canvas, t, 60f, 90f)
+        bunny(canvas, t, 60f, 90f, 60f, 50f, if (joy in 0f..1.6f) Eyes.HAPPY else blink(t), look = look)
+        feet(canvas, 60f, 91f, 13f)
+        curve(canvas, 45f, 70f, 45f, 78f, 52f, 77f, INK)
+        curve(canvas, 75f, 70f, 75f, 78f, 68f, 77f, INK)
         canvas.restore()
-        oval(canvas, 52f, 78f, 66f, 87f)
-        flower(canvas, 16f, 82f)
-        flower(canvas, 108f, 84f)
-        flower(canvas, 78f, 92f)
-        flower(canvas, 30f, 93f)
+        val rise = t % 11f - 8.3f
+        if (rise in 0f..2f) heart(canvas, 22f, 48f - 10f * rise, 3.4f)
+        twinkle(canvas, t, 98f, 40f)
+    }
+
+    private fun write(canvas: Canvas, t: Float) {
+        val beat = t % 10f
+        val rubbing = beat in 6.4f..8.2f
+        // It writes in little bursts, the paw creeping along the line.
+        val busy = !rubbing && beat % 1.7f < 1.2f
+        val scribble = if (busy) sin(t * 10f) * 1.6f else 0f
+        val along = if (rubbing) 0f else (beat % 3.4f) * 1.4f
+        canvas.save()
+        breathe(canvas, t, 60f, 86f)
+        bunny(canvas, t, 60f, 86f, 60f, 48f, if (rubbing) Eyes.SHUT else blink(t), tilt = scribble * 0.5f)
+        canvas.restore()
+        line(canvas, 8f, 84f, 112f, 84f)
+        // The notebook.
+        shape(WHITE) { moveTo(58f, 84f); lineTo(40f, 80f); lineTo(43f, 72f); lineTo(58f, 75f); lineTo(73f, 72f); lineTo(80f, 80f); close() }
+            .let { canvas.draw(it, WHITE) }
+        line(canvas, 58f, 75f, 58f, 84f, INK, 1.3f)
+        line(canvas, 45f, 76f, 54f, 77.5f, PENCIL, 1f)
+        line(canvas, 45f, 79f, 52f, 80f, PENCIL, 1f)
+        line(canvas, 63f, 77.5f, 63f + 3f * along.coerceAtMost(3f), 77.5f - along.coerceAtMost(3f) * 0.5f, PENCIL, 1f)
+        // Every other time round, a page goes over.
+        val turn = (t % 20f - 4f) / 0.6f
+        if (turn in 0f..1f) {
+            val x = 78f - 36f * ease(turn)
+            curve(canvas, 58f, 75f, (58f + x) / 2, 62f, x, 77f, INK)
+        }
+        if (rubbing) {
+            // A paw up to rub one eye.
+            val round = sin(t * 9f) * 1.8f
+            val up = ease(minOf((beat - 6.4f) * 4f, (8.2f - beat) * 4f, 1f))
+            paw(canvas, 40f + 8f * up + round, 80f - 17f * up, 7f, 5.5f, -30f * up)
+        } else {
+            paw(canvas, 40f, 80f, 7f, 5.5f, -12f)
+        }
+        canvas.save()
+        canvas.translate(scribble + along - 2f, scribble * 0.4f)
+        canvas.save()
+        canvas.rotate(28f, 78f, 74f)
+        shape(colors.accent) { moveTo(75.5f, 58f); lineTo(80.5f, 58f); lineTo(80.5f, 76f); lineTo(78f, 81f); lineTo(75.5f, 76f); close() }
+            .let { canvas.draw(it, colors.accent, 1.5f) }
+        line(canvas, 75.5f, 62f, 80.5f, 62f, INK, 1.2f)
+        canvas.restore()
+        paw(canvas, 77f, 78f, 7f, 5.5f, 12f)
+        canvas.restore()
+        drink(canvas, 16f, 84f)
+        box(canvas, 92f, 78f, 114f, 84f, colors.accent)
+        box(canvas, 94f, 72f, 112f, 78f, WHITE)
+    }
+
+    private fun type(canvas: Canvas, t: Float) {
+        val beat = t % 11f
+        // Pleased with itself once in a while.
+        val pleased = beat in 7.5f..9.3f
+        val busy = !pleased && beat % 2.3f < 1.7f
+        val left = if (busy) abs(sin(t * 6f)) * 3f else 0f
+        val right = if (busy) abs(sin(t * 6f + 1.6f)) * 3f else 0f
+        canvas.save()
+        breathe(canvas, t, 62f, 82f)
+        bunny(canvas, t, 62f, 82f, 60f, 49f, if (pleased) Eyes.HAPPY else blink(t))
+        ring(canvas, 50.5f, 57.5f, 6.4f, INK, 1.3f)
+        ring(canvas, 73.5f, 57.5f, 6.4f, INK, 1.3f)
+        curve(canvas, 56.9f, 57f, 62f, 54.5f, 67.1f, 57f, INK, 1.3f)
+        canvas.restore()
+        line(canvas, 8f, 86f, 112f, 86f)
+        // The laptop, its lid towards us.
+        shape(colors.accent) { moveTo(44f, 70.5f); lineTo(80f, 70.5f); lineTo(77.5f, 86f); lineTo(46.5f, 86f); close() }
+            .let { canvas.draw(it, colors.accent) }
+        heart(canvas, 62f, 78f, 2.8f)
+        paw(canvas, 40f, 84f - left, 7f, 5f)
+        paw(canvas, 84f, 84f - right, 7f, 5f)
+        drink(canvas, 18f, 86f)
+        val rise = beat - 7.5f
+        if (rise in 0f..1.8f) heart(canvas, 100f, 52f - 10f * rise, 3.2f)
+    }
+
+    private fun nap(canvas: Canvas, t: Float) {
+        // One slow breath every four seconds, and a bubble that grows and shrinks with it.
+        val breath = wave(t, 4f)
+        shape(CLOUD) {
+            moveTo(18f, 86f)
+            cubicTo(6f, 86f, 8f, 70f, 22f, 72f); cubicTo(22f, 62f, 40f, 60f, 46f, 68f)
+            cubicTo(56f, 58f, 80f, 58f, 86f, 68f); cubicTo(100f, 62f, 116f, 72f, 108f, 80f)
+            cubicTo(116f, 86f, 104f, 92f, 94f, 90f); lineTo(26f, 90f); cubicTo(20f, 92f, 14f, 90f, 18f, 86f); close()
+        }.let { canvas.draw(it, CLOUD) }
+        canvas.save()
+        canvas.scale(1f - 0.02f * breath, 1f + 0.045f * breath, 54f, 82f)
+        canvas.rotate(-9f, 54f, 70f)
+        earUp(canvas, 42f, 52f, -62f + 2f * breath + 9f * flick(t, 7f))
+        earFlop(canvas, 58f, 50f, 6f + 3f * wave(t - 0.5f, 4f))
+        blob(canvas, 54f, 82f, 62f, 36f)
+        face(canvas, 52f, 66f, Eyes.SHUT)
+        canvas.restore()
+        paw(canvas, 42f, 79f, 6.5f, 4.5f)
+        paw(canvas, 66f, 78f, 6.5f, 4.5f)
+        val size = 3.6f + 2.2f * breath
+        oval(canvas, 57f + size * 0.4f, 71f - size * 0.3f, size, size, BUBBLE, 1.1f)
         for (i in 0..2) {
-            val t = (frame + i * 8) % 24 / 24f
-            zed(canvas, 58f + 22f * t + 3f * i, 44f - 34f * t, 3f + 3f * t)
+            val p = (t / 3.6f + i / 3f) % 1f
+            zed(canvas, 80f + 24f * p + 3f * sin(p * 6f), 46f - 34f * p, 3f + 4f * p, fade(p))
         }
     }
 
-    private fun bathe(canvas: Canvas, frame: Int) {
-        val bob = if (frame % 12 < 6) 0f else 1f
-        head(canvas, 60f, 52f + bob, Eyes.HAPPY)
+    private fun bathe(canvas: Canvas, t: Float) {
+        val bob = 1.4f * wave(t, 2.6f)
+        canvas.save()
+        canvas.translate(0f, bob)
+        breathe(canvas, t, 60f, 82f)
+        bunny(canvas, t, 60f, 82f, 54f, 44f, if (t % 9f in 6f..7.4f) blink(t) else Eyes.HAPPY)
         // A folded towel on its head.
-        box(canvas, 50f, 31f + bob, 70f, 40f + bob, colors.accent)
-        // The water hides the rest of the bunny.
-        box(canvas, 18f, 66f, 102f, 82f, colors.background, outline = false)
-        line(canvas, 20f, 66f, 40f, 66f)
-        line(canvas, 80f, 66f, 100f, 66f)
-        curve(canvas, 44f, 70f, 60f, 74f, 76f, 70f)
-        val stones = floatArrayOf(16f, 70f, 20f, 82f, 34f, 88f, 50f, 90f, 68f, 90f, 84f, 88f, 100f, 82f, 104f, 70f)
-        for (i in stones.indices step 2) {
-            oval(canvas, stones[i] - 10f, stones[i + 1] - 6f, stones[i] + 10f, stones[i + 1] + 7f)
+        shape(WHITE) {
+            moveTo(46f, 38f); cubicTo(46f, 30f, 74f, 30f, 74f, 38f); cubicTo(74f, 43f, 46f, 43f, 46f, 38f); close()
+        }.let { canvas.draw(it, WHITE) }
+        line(canvas, 50f, 35f, 51f, 41f, colors.accent, 1.8f)
+        line(canvas, 70f, 35f, 69f, 41f, colors.accent, 1.8f)
+        canvas.restore()
+        shape(WHITE) {
+            moveTo(16f, 70f); lineTo(104f, 70f); cubicTo(104f, 88f, 94f, 92f, 84f, 92f); lineTo(36f, 92f)
+            cubicTo(26f, 92f, 16f, 88f, 16f, 70f); close()
+        }.let { canvas.draw(it, WHITE) }
+        line(canvas, 19f, 80f, 101f, 80f, colors.accent, 2.5f)
+        for (i in FOAM.indices step 3) {
+            val jiggle = 0.7f * wave(t + i * 0.21f, 1.9f)
+            oval(canvas, FOAM[i], FOAM[i + 1] + jiggle, FOAM[i + 2], FOAM[i + 2], FOAM_FILL, 1.4f)
         }
+        paw(canvas, 46f, 70f + bob * 0.5f, 6f, 5f)
+        paw(canvas, 74f, 70f - bob * 0.5f, 6f, 5f)
+        // The duck rocks on the foam.
+        canvas.save()
+        canvas.rotate(9f * wave(t, 1.8f), 93f, 60f)
+        oval(canvas, 93f, 56f, 6f, 5f, YELLOW)
+        oval(canvas, 97f, 50f, 4f, 3.8f, YELLOW)
+        dot(canvas, 98f, 49.5f, 0.8f, INK)
+        shape(colors.accent) { moveTo(100f, 50f); lineTo(104f, 51f); lineTo(100f, 52.5f); close() }
+            .let { canvas.draw(it, colors.accent, 1f) }
+        canvas.restore()
         for (i in 0..2) {
-            val t = (frame + i * 7) % 21 / 21f
-            val x = 24f + 36f * i
-            val y = 46f - 30f * t
-            if (t < 0.85f) curve(canvas, x, y, x + 7f, y - 5f, x, y - 11f)
+            val p = (t / 3f + i * 0.37f) % 1f
+            val x = STEAM[i]
+            val y = 46f - 24f * p
+            curve(canvas, x, y, x + 6f, y - 5f, x, y - 11f, faded(colors.text, fade(p)), 1.4f)
         }
     }
 
-    private fun paintPicture(canvas: Canvas, frame: Int) {
-        ground(canvas, 92f)
-        oval(canvas, 24f, 56f, 60f, 92f)
-        head(canvas, 42f, 46f, if (frame % 25 == 0) Eyes.SHUT else Eyes.OPEN)
-        // The easel and its canvas, which fills stroke by stroke.
-        line(canvas, 78f, 70f, 72f, 92f)
-        line(canvas, 104f, 70f, 110f, 92f)
-        box(canvas, 74f, 36f, 108f, 70f, colors.background)
-        val strokes = frame / 8 % 5
-        if (strokes > 0) curve(canvas, 79f, 62f, 86f, 48f, 92f, 62f, colors.accent)
-        if (strokes > 1) curve(canvas, 89f, 62f, 96f, 52f, 103f, 62f, colors.accent)
-        if (strokes > 2) ring(canvas, 98f, 45f, 4f, colors.accent)
-        if (strokes > 3) line(canvas, 79f, 64f, 103f, 64f, colors.accent)
-        val reach = if (frame % 6 < 3) 0f else 4f
-        line(canvas, 62f, 70f, 76f + reach, 56f - reach)
-        dot(canvas, 76f + reach, 56f - reach, 2.4f, colors.accent)
-        oval(canvas, 56f, 64f, 68f, 74f)
+    private fun paintPicture(canvas: Canvas, t: Float) {
+        // A picture takes twelve seconds, the last three spent admiring it.
+        val beat = t % 12f
+        val done = beat > 9f
+        val dab = if (done) 0f else sin(t * 5.5f)
+        shadow(canvas, 42f, 92f, 30f)
+        // The easel.
+        line(canvas, 80f, 72f, 73f, 92f)
+        line(canvas, 104f, 72f, 111f, 92f)
+        line(canvas, 92f, 72f, 92f, 88f)
+        box(canvas, 72f, 40f, 112f, 72f, WHITE)
+        val grass = ease(((beat - 0.5f) / 2.5f).coerceIn(0f, 1f))
+        if (grass > 0f) curve(canvas, 76f, 68f, 76f + 16f * grass, 68f - 16f * grass, 76f + 32f * grass, 68f, GRASS, 3f)
+        val bloom = ease(((beat - 3.3f) / 2.5f).coerceIn(0f, 1f))
+        if (bloom > 0f) dot(canvas, 92f, 56f, 9f * bloom, BLUSH)
+        val sun = ease(((beat - 6.2f) / 2f).coerceIn(0f, 1f))
+        if (sun > 0f) dot(canvas, 101f, 48f, 4f * sun, YELLOW)
+        canvas.save()
+        breathe(canvas, t, 42f, 90f)
+        bunny(canvas, t, 42f, 90f, 54f, 46f, if (done) Eyes.HAPPY else blink(t), look = if (done) 0f else 2f, tilt = dab)
+        feet(canvas, 42f, 91f, 12f)
+        // A beret.
+        shape(colors.accent) { moveTo(36f, 46f); cubicTo(30f, 36f, 56f, 34f, 52f, 44f); close() }
+            .let { canvas.draw(it, colors.accent, 1.6f) }
+        oval(canvas, 45f, 40f, 2f, 1.6f, colors.accent, 1.2f)
+        canvas.restore()
+        val x = 62f + 2.5f * dab
+        val y = 76f + 3f * (if (done) 0f else sin(t * 3.5f))
+        line(canvas, x, y, x + 14f, y - 14f, INK)
+        canvas.save()
+        canvas.rotate(45f, x + 15f, y - 15f)
+        oval(canvas, x + 15f, y - 15f, 2.6f, 3.4f, colors.accent, 1f)
+        canvas.restore()
+        paw(canvas, x, y, 6f, 5.5f)
+        paw(canvas, 30f, 78f, 5f, 6f, 20f)
+        if (done) {
+            twinkle(canvas, t, 67f, 36f)
+            twinkle(canvas, t + 0.5f, 115f, 34f)
+        }
     }
 
-    // --- The bunny's head ---
+    // --- The bunny ---
 
-    private enum class Eyes { OPEN, DOWN, SHUT, HAPPY }
+    private enum class Eyes { OPEN, SHUT, HAPPY }
 
-    private fun head(canvas: Canvas, x: Float, y: Float, eyes: Eyes, twitch: Float = 0f, lying: Boolean = false) {
-        ear(canvas, x - 10f, y - 14f, if (lying) -55f else -10f)
-        ear(canvas, x + 10f, y - 14f, (if (lying) -25f else 12f) + twitch)
-        // Wider than tall, so that it reads as soft.
-        oval(canvas, x - 23f, y - 18f, x + 23f, y + 17f)
-        val eye = if (eyes == Eyes.DOWN) y + 5f else y + 2f
-        for (side in floatArrayOf(-9f, 9f)) {
+    /** Ears, body and face, standing on [ground]. [look] shifts the face, [tilt] leans the head. */
+    private fun bunny(
+        canvas: Canvas, t: Float, x: Float, ground: Float, width: Float, height: Float, eyes: Eyes,
+        look: Float = 0f, tilt: Float = 0f,
+    ) {
+        val top = ground - height
+        canvas.save()
+        canvas.rotate(tilt, x, ground)
+        earUp(canvas, x - 13f, top + 9f, -8f + 10f * flick(t, 5.3f) - look)
+        // The floppy ear follows the breath a moment late.
+        earFlop(canvas, x + 11f, top + 9f, 5f * wave(t - 0.55f, BREATH) - look + tilt)
+        blob(canvas, x, ground, width, height)
+        face(canvas, x + look, ground - height * 0.5f, eyes)
+        canvas.restore()
+    }
+
+    /** Head and body in one soft shape, a little wider at the bottom. */
+    private fun blob(canvas: Canvas, x: Float, ground: Float, width: Float, height: Float) {
+        val top = ground - height
+        fun px(f: Float) = x + f * width
+        fun py(f: Float) = top + f * height
+        shape(CREAM) {
+            moveTo(px(0f), py(0f))
+            cubicTo(px(0.29f), py(0f), px(0.45f), py(0.19f), px(0.45f), py(0.43f))
+            cubicTo(px(0.45f), py(0.54f), px(0.52f), py(0.63f), px(0.51f), py(0.78f))
+            cubicTo(px(0.50f), py(0.93f), px(0.40f), py(1f), px(0.24f), py(1f))
+            lineTo(px(-0.24f), py(1f))
+            cubicTo(px(-0.40f), py(1f), px(-0.50f), py(0.93f), px(-0.51f), py(0.78f))
+            cubicTo(px(-0.52f), py(0.63f), px(-0.45f), py(0.54f), px(-0.45f), py(0.43f))
+            cubicTo(px(-0.45f), py(0.19f), px(-0.29f), py(0f), px(0f), py(0f))
+            close()
+        }.let { canvas.draw(it, CREAM) }
+    }
+
+    private fun face(canvas: Canvas, x: Float, y: Float, eyes: Eyes) {
+        for (side in SIDES) {
+            val eye = x + side * 11.5f
+            fill(BLUSH and 0x00FFFFFF or (0x8C shl 24))
+            canvas.drawOval(x + side * 17f - 5.2f, y + 1.7f, x + side * 17f + 5.2f, y + 7.9f, paint)
             when (eyes) {
-                Eyes.OPEN, Eyes.DOWN -> dot(canvas, x + side, eye, 1.9f)
-                Eyes.SHUT -> curve(canvas, x + side - 3f, eye, x + side, eye + 2.5f, x + side + 3f, eye)
-                Eyes.HAPPY -> curve(canvas, x + side - 3f, eye + 1f, x + side, eye - 3f, x + side + 3f, eye + 1f)
+                Eyes.OPEN -> {
+                    fill(INK)
+                    canvas.drawOval(eye - 2.3f, y - 2.7f, eye + 2.3f, y + 2.7f, paint)
+                    dot(canvas, eye - 0.7f, y - 1f, 0.8f, WHITE)
+                }
+                Eyes.SHUT -> curve(canvas, eye - 3f, y, eye, y + 2.4f, eye + 3f, y, INK, 1.6f)
+                Eyes.HAPPY -> curve(canvas, eye - 3f, y + 1f, eye, y - 3f, eye + 3f, y + 1f, INK, 1.6f)
             }
         }
-        paint.style = Paint.Style.FILL
-        paint.color = BLUSH
-        canvas.drawOval(x - 19f, y + 4f, x - 11f, y + 9f, paint)
-        canvas.drawOval(x + 11f, y + 4f, x + 19f, y + 9f, paint)
-        curve(canvas, x - 3f, y + 7f, x - 1.5f, y + 9.5f, x, y + 7f)
-        curve(canvas, x, y + 7f, x + 1.5f, y + 9.5f, x + 3f, y + 7f)
+        val mouth = y + 3.6f
+        curve(canvas, x - 3.4f, mouth, x - 1.7f, mouth + 2.8f, x, mouth + 0.4f, INK, 1.3f)
+        curve(canvas, x, mouth + 0.4f, x + 1.7f, mouth + 2.8f, x + 3.4f, mouth, INK, 1.3f)
+        fill(NOSE)
+        canvas.drawOval(x - 1.3f, mouth - 1.2f, x + 1.3f, mouth + 0.6f, paint)
     }
 
-    private fun ear(canvas: Canvas, x: Float, y: Float, angle: Float) {
+    private fun earUp(canvas: Canvas, x: Float, y: Float, angle: Float) {
         canvas.save()
         canvas.rotate(angle, x, y)
-        oval(canvas, x - 6.5f, y - 26f, x + 6.5f, y + 6f)
-        paint.style = Paint.Style.FILL
-        paint.color = BLUSH
-        canvas.drawOval(x - 2.5f, y - 20f, x + 2.5f, y - 4f, paint)
+        shape(CREAM) {
+            moveTo(x - 7f, y + 5f)
+            cubicTo(x - 10f, y - 12f, x - 8f, y - 25f, x, y - 25f)
+            cubicTo(x + 8f, y - 25f, x + 10f, y - 12f, x + 7f, y + 5f)
+        }.let { canvas.draw(it, CREAM) }
+        shape(PINK) {
+            moveTo(x - 3f, y - 3f)
+            cubicTo(x - 5f, y - 13f, x - 4f, y - 20f, x, y - 20f)
+            cubicTo(x + 4f, y - 20f, x + 5f, y - 13f, x + 3f, y - 3f)
+            close()
+        }
+        fill(PINK)
+        canvas.drawPath(path, paint)
         canvas.restore()
     }
+
+    private fun earFlop(canvas: Canvas, x: Float, y: Float, angle: Float) {
+        canvas.save()
+        canvas.rotate(angle, x, y)
+        shape(CREAM) {
+            moveTo(x - 7f, y + 4f)
+            cubicTo(x - 8f, y - 14f, x + 1f, y - 22f, x + 11f, y - 19f)
+            cubicTo(x + 21f, y - 16f, x + 25f, y - 4f, x + 19f, y - 1f)
+            cubicTo(x + 13f, y + 2f, x + 10f, y - 9f, x + 6f, y - 9f)
+            cubicTo(x + 6f, y - 4f, x + 7f, y, x + 7f, y + 4f)
+        }.let { canvas.draw(it, CREAM) }
+        shape(PINK) {
+            moveTo(x + 9f, y - 14f)
+            cubicTo(x + 15f, y - 13f, x + 20f, y - 7f, x + 18f, y - 4f)
+            cubicTo(x + 15f, y - 3f, x + 13f, y - 11f, x + 9f, y - 14f)
+            close()
+        }
+        fill(PINK)
+        canvas.drawPath(path, paint)
+        canvas.restore()
+    }
+
+    private fun paw(canvas: Canvas, x: Float, y: Float, rx: Float, ry: Float, angle: Float = 0f) {
+        canvas.save()
+        canvas.rotate(angle, x, y)
+        oval(canvas, x, y, rx, ry, CREAM)
+        canvas.restore()
+    }
+
+    private fun feet(canvas: Canvas, x: Float, ground: Float, gap: Float) {
+        for (side in SIDES) {
+            oval(canvas, x + side * gap, ground - 2.5f, 8f, 5.5f, CREAM)
+            fill(PINK)
+            canvas.drawOval(x + side * gap - 3.4f, ground - 4.3f, x + side * gap + 3.4f, ground + 0.7f, paint)
+        }
+    }
+
+    // --- Motion ---
+
+    /** A swing between -1 and 1 every [period] seconds. */
+    private fun wave(t: Float, period: Float) = sin(t * 2f * PI.toFloat() / period)
+
+    private fun ease(p: Float) = p * p * (3f - 2f * p)
+
+    /** Rises to 1 and falls back, for [length] seconds from [from] in each [period]. */
+    private fun during(t: Float, period: Float, from: Float, length: Float): Float {
+        val p = (t % period - from) / length
+        return if (p < 0f || p > 1f) 0f else ease(minOf(p * 4f, (1f - p) * 4f, 1f))
+    }
+
+    /** Two quick twitches every [period] seconds. */
+    private fun flick(t: Float, period: Float): Float {
+        val p = t % period
+        return if (p < 0.5f) abs(sin(p * 4f * PI.toFloat())) else 0f
+    }
+
+    /** Eyes shut for a moment every few seconds, and twice in a row every third time. */
+    private fun blink(t: Float): Eyes {
+        val p = t % 10.5f
+        val shut = p in 3.1f..3.28f || p in 6.7f..6.88f || p in 10f..10.16f || p in 10.3f..10.46f
+        return if (shut) Eyes.SHUT else Eyes.OPEN
+    }
+
+    private fun breathe(canvas: Canvas, t: Float, x: Float, ground: Float) {
+        val b = wave(t, BREATH)
+        canvas.scale(1f - 0.012f * b, 1f + 0.024f * b, x, ground)
+    }
+
+    /** A crouch, a stretched leap and a squashed landing, [p] running from 0 to 1. */
+    private fun hop(canvas: Canvas, p: Float) {
+        val (up, squash) = when {
+            p < 0.2f -> 0f to 0.12f * sin(p / 0.2f * PI.toFloat() / 2)
+            p < 0.75f -> sin((p - 0.2f) / 0.55f * PI.toFloat()) * 11f to -0.08f
+            else -> 0f to 0.14f * sin((p - 0.75f) / 0.25f * PI.toFloat())
+        }
+        canvas.translate(0f, -up)
+        canvas.scale(1f + squash * 0.7f, 1f - squash, 60f, 90f)
+    }
+
+    private fun fade(p: Float) = (minOf(p * 5f, (1f - p) * 3f, 1f) * 255).toInt().coerceIn(0, 255)
+
+    private fun faded(color: Int, alpha: Int) = color and 0x00FFFFFF or (alpha shl 24)
 
     // --- Pieces ---
 
-    private fun flower(canvas: Canvas, x: Float, y: Float) {
-        for ((dx, dy) in PETALS) oval(canvas, x + dx - 3f, y + dy - 3f, x + dx + 3f, y + dy + 3f)
-        dot(canvas, x, y, 2f, colors.accent)
+    private fun shadow(canvas: Canvas, x: Float, y: Float, half: Float) {
+        fill(faded(colors.text, 0x1A))
+        canvas.drawOval(x - half, y - 3.2f, x + half, y + 3.2f, paint)
     }
 
-    private fun zed(canvas: Canvas, x: Float, y: Float, size: Float) {
-        line(canvas, x, y, x + size, y)
-        line(canvas, x + size, y, x, y + size)
-        line(canvas, x, y + size, x + size, y + size)
+    private fun drink(canvas: Canvas, x: Float, ground: Float) {
+        shape(WHITE) { moveTo(x - 7f, ground - 17f); lineTo(x + 7f, ground - 17f); lineTo(x + 5f, ground); lineTo(x - 5f, ground); close() }
+            .let { canvas.draw(it, WHITE) }
+        shape(TEA) { moveTo(x - 6f, ground - 11f); lineTo(x + 6f, ground - 11f); lineTo(x + 4.5f, ground - 1f); lineTo(x - 4.5f, ground - 1f); close() }
+        fill(TEA)
+        canvas.drawPath(path, paint)
+        line(canvas, x + 1f, ground - 10f, x + 6f, ground - 27f, INK, 1.8f)
+        line(canvas, x + 6f, ground - 27f, x + 10f, ground - 27f, INK, 1.8f)
+        dot(canvas, x - 1.5f, ground - 5f, 1.2f, INK)
+        dot(canvas, x + 2f, ground - 3f, 1.2f, INK)
     }
 
-    private fun ground(canvas: Canvas, y: Float) = line(canvas, 14f, y, 106f, y)
+    private fun heart(canvas: Canvas, x: Float, y: Float, r: Float) {
+        shape(BLUSH) {
+            moveTo(x, y + r)
+            cubicTo(x - 2 * r, y - r * 0.4f, x - r * 0.6f, y - r * 1.6f, x, y - r * 0.5f)
+            cubicTo(x + r * 0.6f, y - r * 1.6f, x + 2 * r, y - r * 0.4f, x, y + r)
+            close()
+        }.let { canvas.draw(it, BLUSH, 1.2f) }
+    }
 
-    private fun stroke(color: Int) {
+    /** A four-pointed sparkle that swells and shrinks. */
+    private fun twinkle(canvas: Canvas, t: Float, x: Float, y: Float) {
+        val r = 3.4f + 1.4f * wave(t, 1.4f)
+        shape(colors.accent) {
+            moveTo(x, y - r); quadTo(x, y, x + r, y); quadTo(x, y, x, y + r); quadTo(x, y, x - r, y); quadTo(x, y, x, y - r); close()
+        }.let { canvas.draw(it, colors.accent, 0.8f, colors.accent) }
+    }
+
+    private fun zed(canvas: Canvas, x: Float, y: Float, size: Float, alpha: Int) {
+        val color = faded(colors.text, alpha)
+        line(canvas, x, y, x + size, y, color, 1.6f)
+        line(canvas, x + size, y, x, y + size, color, 1.6f)
+        line(canvas, x, y + size, x + size, y + size, color, 1.6f)
+    }
+
+    private fun fill(color: Int) {
+        paint.style = Paint.Style.FILL
+        paint.color = color
+    }
+
+    private fun stroke(color: Int, width: Float) {
         paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 1.5f
+        paint.strokeWidth = width
         paint.color = color
     }
 
     private fun shape(fill: Int, build: Path.() -> Unit): Path = path.apply { reset(); build() }
 
     /** Fills, then outlines, so that what is drawn later covers what came before. */
-    private fun Canvas.draw(shape: Path, fill: Int) {
-        paint.style = Paint.Style.FILL
-        paint.color = fill
+    private fun Canvas.draw(shape: Path, fill: Int, width: Float = LINE, outline: Int = INK) {
+        fill(fill)
         drawPath(shape, paint)
-        stroke(colors.text)
+        stroke(outline, width)
         drawPath(shape, paint)
     }
 
-    private fun oval(canvas: Canvas, left: Float, top: Float, right: Float, bottom: Float) {
-        paint.style = Paint.Style.FILL
-        paint.color = colors.background
-        canvas.drawOval(left, top, right, bottom, paint)
-        stroke(colors.text)
-        canvas.drawOval(left, top, right, bottom, paint)
+    private fun oval(canvas: Canvas, x: Float, y: Float, rx: Float, ry: Float, fill: Int, width: Float = LINE) {
+        fill(fill)
+        canvas.drawOval(x - rx, y - ry, x + rx, y + ry, paint)
+        stroke(INK, width)
+        canvas.drawOval(x - rx, y - ry, x + rx, y + ry, paint)
     }
 
-    private fun box(canvas: Canvas, left: Float, top: Float, right: Float, bottom: Float, fill: Int, outline: Boolean = true) {
-        paint.style = Paint.Style.FILL
-        paint.color = fill
-        canvas.drawRoundRect(left, top, right, bottom, 3f, 3f, paint)
-        if (!outline) return
-        stroke(colors.text)
-        canvas.drawRoundRect(left, top, right, bottom, 3f, 3f, paint)
+    private fun box(canvas: Canvas, left: Float, top: Float, right: Float, bottom: Float, fill: Int) {
+        fill(fill)
+        canvas.drawRoundRect(left, top, right, bottom, 2f, 2f, paint)
+        stroke(INK, LINE)
+        canvas.drawRoundRect(left, top, right, bottom, 2f, 2f, paint)
     }
 
-    private fun line(canvas: Canvas, x1: Float, y1: Float, x2: Float, y2: Float, color: Int = colors.text) {
-        stroke(color)
+    private fun line(canvas: Canvas, x1: Float, y1: Float, x2: Float, y2: Float, color: Int = colors.text, width: Float = LINE) {
+        stroke(color, width)
         canvas.drawLine(x1, y1, x2, y2, paint)
     }
 
-    private fun curve(canvas: Canvas, x1: Float, y1: Float, cx: Float, cy: Float, x2: Float, y2: Float, color: Int = colors.text) {
-        stroke(color)
+    private fun curve(
+        canvas: Canvas, x1: Float, y1: Float, cx: Float, cy: Float, x2: Float, y2: Float,
+        color: Int, width: Float = LINE,
+    ) {
+        stroke(color, width)
         path.reset()
         path.moveTo(x1, y1)
         path.quadTo(cx, cy, x2, y2)
         canvas.drawPath(path, paint)
     }
 
-    private fun ring(canvas: Canvas, x: Float, y: Float, radius: Float, color: Int = colors.text) {
-        stroke(color)
+    private fun ring(canvas: Canvas, x: Float, y: Float, radius: Float, color: Int, width: Float) {
+        stroke(color, width)
         canvas.drawCircle(x, y, radius, paint)
     }
 
-    private fun dot(canvas: Canvas, x: Float, y: Float, radius: Float, color: Int = colors.text) {
-        paint.style = Paint.Style.FILL
-        paint.color = color
+    private fun dot(canvas: Canvas, x: Float, y: Float, radius: Float, color: Int) {
+        fill(color)
         canvas.drawCircle(x, y, radius, paint)
     }
 
     private companion object {
-        const val FRAME_MS = 170L
+        const val FRAME_MS = 130L
+        const val HOP_FRAME_MS = 40L
         const val HOP_MS = 900L
-        const val BLUSH = 0x70FF8FA3
-        val PETALS = listOf(0f to -4f, 4f to -1f, 2f to 3.5f, -2f to 3.5f, -4f to -1f)
+        /** Where the clock wraps: a whole number of most scenes' beats. */
+        const val LOOP_MS = 3_960_000L
+        const val STILL_AT = 1f
+        const val BREATH = 3.2f
+        const val LINE = 2f
+
+        const val INK = 0xFF4A3B38.toInt()
+        const val CREAM = 0xFFFFF9F1.toInt()
+        const val WHITE = 0xFFFFFFFF.toInt()
+        const val PINK = 0xFFFFC2CC.toInt()
+        const val BLUSH = 0xFFFF8FA3.toInt()
+        const val NOSE = 0xFFE8707F.toInt()
+        const val YELLOW = 0xFFFFD95A.toInt()
+        const val TEA = 0xFFF3C9A0.toInt()
+        const val CLOUD = 0xFFDCEBFF.toInt()
+        const val BUBBLE = 0xD9CFEAFF.toInt()
+        const val FOAM_FILL = 0xFFEAF6FF.toInt()
+        const val GRASS = 0xFF8BC47A.toInt()
+        const val PENCIL = 0xFF9B8F8C.toInt()
+
+        val SIDES = floatArrayOf(-1f, 1f)
+        val STEAM = floatArrayOf(16f, 26f, 104f)
+        val FOAM = floatArrayOf(22f, 69f, 7f, 32f, 66f, 8f, 44f, 70f, 6f, 78f, 69f, 7f, 90f, 66f, 8f, 100f, 70f, 5f)
     }
 }
