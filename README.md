@@ -38,7 +38,8 @@ New here? Follow the [walkthrough](docs/WALKTHROUGH.md).
 | **Stats** | A day, week, month or year at a time. **Screen time**: total, bars and the most used apps (needs usage access). **Focus**: focused time, a month calendar with a bunny on each focus day, blocks finished and left early, streak, and which apps were turned away |
 
 Turned sideways, each tab splits into two columns and the tab bar moves to the left. During a
-block, sideways is a full-screen desk clock. While a timer runs and is on show the screen stays
+block, sideways is a full-screen desk clock, which on a charger turns with the phone even with
+rotation locked. While a timer runs and is on show the screen stays
 awake (**Keep the screen on**, under Focus timer).
 
 The top left button opens your **tower**: one block for each day in a row with at least 5
