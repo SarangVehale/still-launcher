@@ -5,12 +5,12 @@ As of 21 December 2026. "Blocks" means it should be done before testers are aske
 | Item | State | Who | Blocks |
 |---|---|---|---|
 | Release the fixes made after 2.16.0 | In review | Maintainer | Yes |
-| Decide on the name: an unrelated [Still launcher](https://play.google.com/store/apps/details?id=com.aispectre.still) is on Google Play. No trademark register was searched | Open | Maintainer | Yes, for Google Play |
+| Name: an unrelated [Still launcher](https://play.google.com/store/apps/details?id=com.aispectre.still) is on Google Play, so the store title is "Still: Focus Launcher". No trademark register was searched | Decided | | No |
 | Back up the signing key off the build machine and restrict who can read it | Open | Maintainer | Yes |
 | Decide whether an end signal that can be up to three quarters of a round late in deep idle is acceptable, or add an exact-alarm permission | Open | Maintainer | Yes |
 | Hear the end signal on a real phone, on battery, lying still | Open | Maintainer | Yes |
 | Google Play: upload the signing key, declarations, data safety form, a current demonstration video | Open | Maintainer | Yes |
-| Block force pushes to and deletion of `main` | Open | Maintainer | No |
+| Block force pushes to and deletion of `main`, and require pinned actions | Done | | No |
 | TalkBack, battery drain, picture-in-picture, split screen, a tapped notification | Not tested | Project | No |
 | Other makers' phones | Only Motorola and LG tried | Closed test | No |
 | Independent audit or penetration test | None | | No |

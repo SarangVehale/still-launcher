@@ -77,8 +77,8 @@ The library in the app, Kotlin's standard library, had none.
 | Who can write | The owner only; no deploy keys, webhooks or Actions secrets |
 | Workflow token | Read-only by default; first-time contributors need approval to run workflows |
 | Release tags | Cannot be moved or deleted |
-| `main` | Needs passing checks. **Force pushes and deletion are not blocked** |
-| Actions | All pinned by commit hash. The setting that enforces this is off |
+| `main` | Needs passing checks; cannot be force pushed or deleted |
+| Actions | All pinned by commit hash, and the repository requires it |
 | Secret scanning and push protection | On. Extra patterns for generic secrets are off |
 | Alerts | No open code, secret or dependency alerts |
 | Website | HTTPS with HSTS; a content security policy that allows no scripts |
