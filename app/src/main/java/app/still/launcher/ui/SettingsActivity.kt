@@ -175,6 +175,8 @@ class SettingsActivity : BaseActivity() {
         parachuteRow(enabled = !locked)
         toggle("Pausing opens the phone", prefs.pauseOpens, enabled = !locked,
             summary = "Pause a block to use any app, then come back and play.") { prefs.pauseOpens = it }
+        toggle("Keep the screen on", prefs.timerAwake,
+            summary = "While the timer runs and is on show. The power button still locks the phone.") { prefs.timerAwake = it }
         toggle("Desk clock on a charger", prefs.deskCharging,
             summary = "During a block on a charger, sideways, the screen stays on as a clock.") { prefs.deskCharging = it }
         if (Build.VERSION.SDK_INT >= 35) {

@@ -1,0 +1,88 @@
+/* The home page: one bunny, four moments with a screenshot each, one short list for the rest. */
+.moment { display: flex; align-items: center; justify-content: center; gap: 90px; padding-top: 44px; padding-bottom: 44px; scroll-margin-top: 64px; }
+.moment.first { min-height: calc(100vh - 65px); }
+.say-text { width: 440px; }
+.say-text h1 { font-size: clamp(2.5rem, 5vw, 3.9rem); line-height: 1; letter-spacing: -.035em; }
+.say-text h2 { font-size: 2.5rem; }
+.say-text p { font-size: 1.25rem; margin: 18px 0 0; }
+.say-text .button { margin-top: 26px; }
+.dot { color: var(--accent); }
+.phone { width: 250px; flex: none; margin: 0; border: 9px solid #141311; border-radius: 40px; overflow: hidden; line-height: 0;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, .2); outline: 1px solid var(--line); }
+.phone img { width: 100%; }
+.rest { max-width: 900px; padding-top: 70px; }
+.rest ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; list-style: none; margin: 0; padding: 0; }
+.rest li { background: var(--surface); border-radius: 22px; padding: 18px 20px; font-size: 1rem; line-height: 1.5; }
+.rest b { display: block; font-size: 1.15rem; }
+.rest > p { text-align: center; margin: 26px 0 0; }
+.home-end { text-align: center; padding-top: 72px; position: relative; z-index: 6; }
+.home-end > .bun { width: 150px; margin: 0 auto; }
+.home-end p { margin: 10px 0 22px; }
+.foot { position: relative; z-index: 6; background: var(--bg); }
+
+#pal { position: fixed; right: max(12px, calc(50vw - 660px)); bottom: 10px; width: 180px; z-index: 10; transition: opacity .3s; }
+#pal[hidden] { display: none; }
+#pal.away { opacity: 0; visibility: hidden; }
+#say { background: var(--surface); border-radius: 18px; padding: 9px 12px; font-weight: 600; font-size: 15px; line-height: 1.4; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, .12); }
+#hop { border: 0; background: none; padding: 0; width: 100%; display: block; cursor: pointer; color: inherit; }
+#face { display: block; }
+#poses { display: none; }
+.bun { display: block; width: 100%; overflow: visible; color: var(--text); }
+
+@keyframes hop { 30% { transform: translateY(-22px) scale(.96, 1.05); } 60% { transform: translateY(0) scale(1.08, .9); } }
+.hop { animation: hop .6s; }
+@keyframes breathe { 50% { transform: scale(.988, 1.026); } }
+.breathe { transform-origin: 60px 90px; animation: breathe 3.2s ease-in-out infinite; }
+@keyframes deep { 50% { transform: scale(.98, 1.045); } }
+.deep { transform-origin: 54px 82px; animation: deep 4s ease-in-out infinite; }
+@keyframes blink { 0%, 30%, 33%, 95%, 98%, 100% { transform: scaleY(1); } 31.5%, 96.5% { transform: scaleY(.1); } }
+.eye { transform-box: fill-box; transform-origin: center; animation: blink 9s infinite; }
+@keyframes ear { 0%, 88%, 94%, 100% { transform: rotate(0); } 91%, 97% { transform: rotate(10deg); } }
+.ear { transform-box: fill-box; transform-origin: 50% 83%; animation: ear 5.3s infinite; }
+@keyframes flop { 50% { transform: rotate(7deg); } }
+.flop { transform-box: fill-box; transform-origin: 24% 85%; animation: flop 3.2s ease-in-out .5s infinite; }
+@keyframes tap { 50% { transform: translateY(-3px); } }
+.tapL { animation: tap .5s infinite; }
+.tapR { animation: tap .5s .25s infinite; }
+@keyframes zed { 0% { opacity: 0; transform: translate(-8px, 10px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -8px); } }
+.zed { animation: zed 3.6s infinite; }
+@keyframes bubble { 50% { transform: scale(1.5); } }
+.bubble { transform-origin: 56px 72px; animation: bubble 4s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(2px); } }
+.bob { animation: bob 2.6s ease-in-out infinite; }
+.foam { animation: bob 1.9s ease-in-out infinite; }
+@keyframes duck { 50% { transform: rotate(12deg); } }
+.duck { transform-origin: 93px 60px; animation: duck 1.8s ease-in-out infinite; }
+@keyframes rise { 0%, 70% { opacity: 0; transform: translateY(8px); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+.rise { animation: rise 7s infinite; }
+@keyframes grain { to { transform: translateY(8px); } }
+.grain { animation: grain .8s linear infinite; }
+.zed.d1 { animation-delay: 1.2s; }
+.zed.d2 { animation-delay: 2.4s; }
+.foam.d1 { animation-delay: .3s; }
+.foam.d2 { animation-delay: .6s; }
+
+@media (max-width: 1180px) {
+  .moment { justify-content: flex-start; gap: 50px; }
+  #pal { width: 140px; }
+}
+@media (max-width: 860px) {
+  .moment { flex-direction: column; justify-content: center; gap: 22px; text-align: center; }
+  .moment.first { min-height: 0; padding-top: 28px; }
+  .say-text { width: auto; max-width: 460px; }
+  .say-text h2 { font-size: 2rem; }
+  .say-text p { font-size: 1.1rem; }
+  .phone { width: 200px; border-width: 7px; border-radius: 32px; }
+  .rest ul { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .rest li { padding: 14px; font-size: .9rem; }
+  .rest b { font-size: 1rem; }
+  /* A fade, so that the bunny does not sit on top of words. */
+  body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 130px; background: linear-gradient(transparent, var(--bg) 75%); z-index: 5; pointer-events: none; }
+  #pal { width: 84px; right: 2px; }
+  #say { position: absolute; right: 0; bottom: 100%; width: 150px; font-size: 12px; opacity: 0; transition: opacity .3s; }
+  #pal.talk #say { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bun *, .hop, #pal, #say { animation: none !important; transition: none !important; }
+  .rise, .zed { opacity: 1; }
+}

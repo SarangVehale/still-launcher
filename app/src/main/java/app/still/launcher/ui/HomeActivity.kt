@@ -360,12 +360,14 @@ class HomeActivity : BaseActivity() {
     }
 
     /**
-     * On a charger during a block the screen turns with the phone, even with rotation locked,
-     * and stays on in the desk view only: a phone lying on a charger upright may go dark.
+     * The screen stays on while a running timer is on show, if wanted. On a charger during a
+     * block it also turns with the phone, even with rotation locked, and the desk view stays on.
      */
     private fun fitDesk() {
-        val on = plugged && prefs.deskCharging && prefs.session(System.currentTimeMillis()) != null
-        if (on && screen.desk) {
+        val session = prefs.session(System.currentTimeMillis())
+        val on = plugged && prefs.deskCharging && session != null
+        val watched = prefs.timerAwake && session != null && !session.paused && screen.showsTimer
+        if (watched || (on && screen.desk)) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         } else {
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

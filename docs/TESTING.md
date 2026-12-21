@@ -6,6 +6,32 @@
 * **Manual and scripted checks** (`scripts/ui.py`, driven over adb; its labels predate 1.3.0) on AOSP emulators:
   Android 17 at 1080×2400 and Android 8.0 at 480×800.
 
+**The 2.17.0 release build**, 21 December 2026:
+
+| Checked | Where | Result |
+|---|---|---|
+| End signal with the screen off and deep idle forced, battery reported as unplugged | LG, Android 10 | Delivered at the set second |
+| The same, with Alarms & reminders allowed | Moto Edge 50 Neo, Android 16 | Delivered at the set second, listed as allowed by the permission |
+| Opening Settings during a block | LG | Returned to Still |
+| The bunny on a calendar stamp | LG | Pass |
+
+The chime itself was not listened for, and the phones were on USB.
+
+**The redrawn bunny and rotation**, after 2.16.0, 21 December 2026:
+
+| Checked | Where | Result |
+|---|---|---|
+| All six scenes, in the light and dark themes | Android 17 emulator | Pass |
+| Focus, Allowed and Stats at both sideways rotations | LG LM-X525 | Pass, no crash |
+| Settings sideways, and the desk clock sideways while unplugged | LG | Pass |
+| Bunny beside the figures on the sideways Focus tab | LG | Pass |
+| Keep the screen on: idle timer, running focus, paused, and the setting off, with a 15 s screen timeout | LG | Sleeps, stays on, sleeps, sleeps |
+| Idle bunny recorded at its final frame rate | LG | Breathes, blinks and hops |
+| Processor time a minute on the idle Focus tab, old bunny then new | LG | 4.9 s, 9.1 s |
+
+Not tried: rotation on the Motorola, and the desk clock turned while on a charger. Processor figures elsewhere in this file that were
+taken with animations off leave the bunny out.
+
 **Version 2.16.0 and the fixes after it**, 21 December 2026:
 
 | Checked | Where | Result |
