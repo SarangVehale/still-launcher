@@ -13,6 +13,8 @@ import android.view.View
  */
 class Stamps(context: Context, private val colors: Colors) : View(context) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }
+    /** Never shown itself: it only lends its drawing. */
+    private val bunny = Bunny(context, colors)
     private var minutes = IntArray(0)
     private var blank = 0
     private var enough = 1
@@ -54,7 +56,10 @@ class Stamps(context: Context, private val colors: Colors) : View(context) {
                 canvas.drawCircle(x, y, radius * 1.15f, paint)
             }
             if (minutes[day] >= enough) {
-                stamp(canvas, x, y, radius)
+                paint.style = Paint.Style.FILL
+                paint.color = colors.accent
+                canvas.drawCircle(x, y, radius, paint)
+                bunny.stamp(canvas, x, y, radius)
             } else {
                 paint.style = Paint.Style.FILL
                 paint.color = colors.muted
@@ -63,20 +68,6 @@ class Stamps(context: Context, private val colors: Colors) : View(context) {
                 canvas.drawText("${day + 1}", x, y + paint.textSize * 0.36f, paint)
             }
         }
-    }
-
-    /** The bunny's face in a disc of the accent colour. */
-    private fun stamp(canvas: Canvas, x: Float, y: Float, r: Float) {
-        paint.style = Paint.Style.FILL
-        paint.color = colors.accent
-        canvas.drawCircle(x, y, r, paint)
-        paint.color = colors.surface
-        canvas.drawOval(x - r * 0.4f, y - r * 0.78f, x - r * 0.08f, y + r * 0.1f, paint)
-        canvas.drawOval(x + r * 0.08f, y - r * 0.78f, x + r * 0.4f, y + r * 0.1f, paint)
-        canvas.drawOval(x - r * 0.62f, y - r * 0.18f, x + r * 0.62f, y + r * 0.68f, paint)
-        paint.color = colors.accent
-        canvas.drawCircle(x - r * 0.26f, y + r * 0.2f, r * 0.09f, paint)
-        canvas.drawCircle(x + r * 0.26f, y + r * 0.2f, r * 0.09f, paint)
     }
 
     @SuppressLint("ClickableViewAccessibility")

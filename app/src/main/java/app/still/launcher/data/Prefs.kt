@@ -215,6 +215,9 @@ class Prefs(context: Context) {
     /** On a charger during a block: turn with the phone, and stay on as a desk clock. */
     var deskCharging by Flag("desk_charging", true)
 
+    /** While the timer runs and is on show, the screen does not go to sleep. */
+    var timerAwake by Flag("timer_awake", true)
+
     /** Brings settings saved by an earlier version, or restored from its backup, up to date. */
     private fun upgrade() {
         if (store.getInt("schema", 1) >= SCHEMA_VERSION) return
@@ -499,6 +502,7 @@ class Prefs(context: Context) {
             put("routines_shown", routinesShown)
             put("allowed_shown", allowedShown)
             put("desk_charging", deskCharging)
+            put("timer_awake", timerAwake)
             put("tally", tallyLines)
             put("accent", accent.name)
             put("clock_style", clockStyle.name)
@@ -665,7 +669,7 @@ class Prefs(context: Context) {
             Field.Keys("bag_0", ALLOWED), Field.Keys("bag_1", ALLOWED), Field.Keys("bag_2", ALLOWED),
             Field.Number("schema", (1..SCHEMA_VERSION).toList()),
             Field.Number("dark_from", HALF_HOURS), Field.Number("light_from", HALF_HOURS),
-            Field.Flag("music"), Field.Flag("pause_opens"), Field.Flag("wait_after_break"), Field.Flag("auto_start"), Field.Flag("chime_repeat"), Field.choice<ChimeTone>("chime_tone"), Field.choice<Sound>("break_sound"), Field.Number("sound_volume", VOLUME_CHOICES), Field.Number("break_volume", VOLUME_CHOICES), Field.Flag("chime"), Field.Flag("vibrate"), Field.Flag("haptics"), Field.Flag("recents_gate"), Field.Keys("banking_off", 100), Field.Keys("music_apps", 100), Field.Flag("banking"), Field.Flag("plain_icons"), Field.Flag("routines_shown"), Field.Flag("allowed_shown"), Field.Flag("desk_charging"), Field.Keys("tally", Tally.MAX_ENTRIES),
+            Field.Flag("music"), Field.Flag("pause_opens"), Field.Flag("wait_after_break"), Field.Flag("auto_start"), Field.Flag("chime_repeat"), Field.choice<ChimeTone>("chime_tone"), Field.choice<Sound>("break_sound"), Field.Number("sound_volume", VOLUME_CHOICES), Field.Number("break_volume", VOLUME_CHOICES), Field.Flag("chime"), Field.Flag("vibrate"), Field.Flag("haptics"), Field.Flag("recents_gate"), Field.Keys("banking_off", 100), Field.Keys("music_apps", 100), Field.Flag("banking"), Field.Flag("plain_icons"), Field.Flag("routines_shown"), Field.Flag("allowed_shown"), Field.Flag("desk_charging"), Field.Flag("timer_awake"), Field.Keys("tally", Tally.MAX_ENTRIES),
             Field.Number("minutes", (1..FocusSession.MAX_MINUTES).toList()),
             Field.Number("custom_end", (0..1439).toList()),
             Field.Flag("pomodoro"), Field.Flag("until"), Field.choice<ExitRule>("exit_rule"),

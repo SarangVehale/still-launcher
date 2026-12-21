@@ -1,5 +1,6 @@
 package app.still.launcher.ui
 
+import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
 import android.widget.LinearLayout
@@ -51,18 +52,21 @@ class SetupActivity : BaseActivity() {
             setPadding(style.inner, dp(8), style.inner, dp(8))
         })
         group("To begin", Access.HOME, Access.USAGE)
-        group("If you like", Access.CALENDAR, Access.NOTIFICATIONS, Access.DO_NOT_DISTURB)
+        group("If you like", Access.CALENDAR, Access.NOTIFICATIONS, Access.DO_NOT_DISTURB, Access.ALARMS)
 
-        column.addView(style.text(
-            "If Android says a setting is restricted: tap here, press the three dots at the top right, " +
-                "then choose Allow restricted settings.",
-            Type.LABEL, style.colors.muted,
-        ).apply {
-            setLineSpacing(0f, 1.35f)
-            setPadding(style.inner, dp(14), style.inner, dp(14))
-            isFocusable = true
-            setOnClickListener { open(Access.appInfo(this@SetupActivity)) }
-        })
+        // Android 13 is where restricted settings began.
+        if (Build.VERSION.SDK_INT >= 33) {
+            column.addView(style.text(
+                "If Android says a setting is restricted: tap here, press the three dots at the top right, " +
+                    "then choose Allow restricted settings.",
+                Type.LABEL, style.colors.muted,
+            ).apply {
+                setLineSpacing(0f, 1.35f)
+                setPadding(style.inner, dp(14), style.inner, dp(14))
+                isFocusable = true
+                setOnClickListener { open(Access.appInfo(this@SetupActivity)) }
+            })
+        }
         column.addView(style.text("Privacy policy", Type.LABEL, style.colors.accent).apply {
             setPadding(style.inner, 0, style.inner, dp(14))
             isFocusable = true
@@ -76,7 +80,7 @@ class SetupActivity : BaseActivity() {
 
     private fun group(title: String, vararg steps: Access) {
         column.addView(style.label(title).apply { setPadding(style.inner, dp(18), style.inner, dp(8)) })
-        for (step in steps) {
+        for (step in steps.filter { it.offered }) {
             column.addView(tile(step), LinearLayout.LayoutParams(MATCH, WRAP).apply { bottomMargin = dp(6) })
         }
     }

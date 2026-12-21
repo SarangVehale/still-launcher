@@ -1,10 +1,60 @@
 # Testing
 
-* **Unit tests (114):** search matching and ordering, block and Pomodoro timing, pause and resume, routines,
+* **Unit tests (131):** search matching and ordering, block and Pomodoro timing, pause and resume, routines,
   history, streaks and parachutes, the automatic theme, music apps, the daily tally, calendar
-  arrangement, statistics periods, banking-app detection, filtering, key resolution, backup validation and figures.
+  arrangement, statistics periods, banking-app detection, filtering, key resolution, backup validation and fuzzing, long breaks, the screens shut during a block, and figures.
 * **Manual and scripted checks** (`scripts/ui.py`, driven over adb; its labels predate 1.3.0) on AOSP emulators:
   Android 17 at 1080×2400 and Android 8.0 at 480×800.
+
+**The 2.17.0 release build**, 21 December 2026:
+
+| Checked | Where | Result |
+|---|---|---|
+| End signal with the screen off and deep idle forced, battery reported as unplugged | LG, Android 10 | Delivered at the set second |
+| The same, with Alarms & reminders allowed | Moto Edge 50 Neo, Android 16 | Delivered at the set second, listed as allowed by the permission |
+| Opening Settings during a block | LG | Returned to Still |
+| The bunny on a calendar stamp | LG | Pass |
+
+The chime itself was not listened for, and the phones were on USB.
+
+**The redrawn bunny and rotation**, after 2.16.0, 21 December 2026:
+
+| Checked | Where | Result |
+|---|---|---|
+| All six scenes, in the light and dark themes | Android 17 emulator | Pass |
+| Focus, Allowed and Stats at both sideways rotations | LG LM-X525 | Pass, no crash |
+| Settings sideways, and the desk clock sideways while unplugged | LG | Pass |
+| Bunny beside the figures on the sideways Focus tab | LG | Pass |
+| Keep the screen on: idle timer, running focus, paused, and the setting off, with a 15 s screen timeout | LG | Sleeps, stays on, sleeps, sleeps |
+| Idle bunny recorded at its final frame rate | LG | Breathes, blinks and hops |
+| Processor time a minute on the idle Focus tab, old bunny then new | LG | 4.9 s, 9.1 s |
+
+Not tried: rotation on the Motorola, and the desk clock turned while on a charger. Processor figures elsewhere in this file that were
+taken with animations off leave the bunny out.
+
+**Version 2.16.0 and the fixes after it**, 21 December 2026:
+
+| Checked | Where | Result |
+|---|---|---|
+| Blocking, long break and session card | Moto Edge 50 Neo, Android 16 | Pass |
+| The same on 32-bit, Android 10 | LG LM-X525 | Pass |
+| End signal with the screen off and idle forced, on USB | Moto | On time |
+| Alarms in forced deep idle without Alarms & reminders | Android 17 emulator | The exact one is held back; the backup may come up to three quarters of the wait late |
+| The same with it allowed | Emulator | An exact alarm, not held back; the chime on time and once. The emulator never suspends, so this does not show a sleeping phone |
+| Allowing it during a block, and taking it away during a break | Emulator | The pending alarm changed at once; the block was kept |
+| Alarm and Default apps screen on Android 10 | LG | Exact alarm set; the screen is shut after a second fix |
+| Repeating signal, screen off, at the end of a focus time and of a session | Emulator | 11 signals, 6 seconds apart |
+| Restart during a block | Emulator | The block carried on |
+| Text at twice the size, a tablet size, right-to-left | Emulator | Pass after one fix in the Pomodoro panel; some values sit unevenly right-to-left |
+| Names on the Focus timer settings page | Emulator | Every touch target has one. TalkBack itself not tried |
+| Settings opened beside Still, and in a freeform window, during a block | Emulator | Back to Still |
+| Tapped notification, floating video window and split screen, with a local test app | Emulator | Back to Still; the floating window stays until tapped |
+| Adding a widget, keeping it over a restart, removing its app | Emulator | Pass |
+| Processor time in 60 s: home with no block, running timer, home during a block, screen off during a block | Emulator, software rendering, animations off | 0.02 s, 1.0 s, 0.9 s, 0 s |
+| 8,000 random events | Emulator | No crash and no freeze in Still |
+
+Not done for this version: battery drain and the end signal on a phone on battery, sound by ear,
+widgets from real apps, TalkBack and phones from other makers.
 
 **Versions 2.8.0 to 2.8.2** on an Android 17 foldable emulator: the timer idle, running, paused
 and in a break, waiting for play after a break, the Pomodoro sheet, allowed apps during a block,

@@ -175,6 +175,8 @@ class SettingsActivity : BaseActivity() {
         parachuteRow(enabled = !locked)
         toggle("Pausing opens the phone", prefs.pauseOpens, enabled = !locked,
             summary = "Pause a block to use any app, then come back and play.") { prefs.pauseOpens = it }
+        toggle("Keep the screen on", prefs.timerAwake,
+            summary = "While the timer runs and is on show. The power button still locks the phone.") { prefs.timerAwake = it }
         toggle("Desk clock on a charger", prefs.deskCharging,
             summary = "During a block on a charger, sideways, the screen stays on as a clock.") { prefs.deskCharging = it }
         if (Build.VERSION.SDK_INT >= 35) {
@@ -208,7 +210,7 @@ class SettingsActivity : BaseActivity() {
 
         section("Permissions")
         note("Every one is optional, and Still says why before it asks. Allowed ones can only be taken back in Android's settings.")
-        for (access in Access.entries) {
+        for (access in Access.offered()) {
             val on = access.granted(this)
             row(access.title, if (on) "Allowed. ${access.why}" else "Not allowed. ${access.why}",
                 enabled = !locked || !on) { access.request(this) }
@@ -432,7 +434,7 @@ class SettingsActivity : BaseActivity() {
         "During a block" -> Icon.BAG to
             "Music ${if (prefs.music) "on" else "off"}, banking ${if (prefs.banking) "on" else "off"}, notifications ${if (prefs.silence) "hidden" else "shown"}"
         "Permissions" -> Icon.SHIELD to
-            "${Access.entries.count { it.granted(this) }} of ${Access.entries.size} allowed, all optional"
+            "${Access.offered().count { it.granted(this) }} of ${Access.offered().size} allowed, all optional"
         "Friction and screen time" -> Icon.STATS to
             if (prefs.dailyLimit == 0) "Waits before distracting apps" else "Daily limit ${prefs.dailyLimit} min"
         "Appearance" -> Icon.SUN to "${name(prefs.theme)} theme, ${name(prefs.accent).lowercase()} accent"

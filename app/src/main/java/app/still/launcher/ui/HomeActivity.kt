@@ -360,12 +360,14 @@ class HomeActivity : BaseActivity() {
     }
 
     /**
-     * On a charger during a block the screen turns with the phone, even with rotation locked,
-     * and stays on in the desk view only: a phone lying on a charger upright may go dark.
+     * The screen stays on while a running timer is on show, if wanted. On a charger during a
+     * block it also turns with the phone, even with rotation locked, and the desk view stays on.
      */
     private fun fitDesk() {
-        val on = plugged && prefs.deskCharging && prefs.session(System.currentTimeMillis()) != null
-        if (on && screen.desk) {
+        val session = prefs.session(System.currentTimeMillis())
+        val on = plugged && prefs.deskCharging && session != null
+        val watched = prefs.timerAwake && session != null && !session.paused && screen.showsTimer
+        if (watched || (on && screen.desk)) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         } else {
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -752,7 +754,9 @@ class HomeActivity : BaseActivity() {
                 line.addView(style.text(name, Type.BODY), LinearLayout.LayoutParams(0, WRAP, 1f))
                 line.addView(style.button("‹", Type.TITLE) { step(-1) }.apply { contentDescription = "$name less" },
                     dp(52), dp(52))
-                line.addView(value, LinearLayout.LayoutParams(dp(92), WRAP))
+                // At least this wide, so that the arrows do not move, and wider for large text.
+                value.minWidth = dp(92)
+                line.addView(value, WRAP, WRAP)
                 line.addView(style.button("›", Type.TITLE) { step(1) }.apply { contentDescription = "$name more" },
                     dp(52), dp(52))
                 column.addView(line, MATCH, WRAP)

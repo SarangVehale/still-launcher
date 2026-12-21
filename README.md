@@ -38,7 +38,9 @@ New here? Follow the [walkthrough](docs/WALKTHROUGH.md).
 | **Stats** | A day, week, month or year at a time. **Screen time**: total, bars and the most used apps (needs usage access). **Focus**: focused time, a month calendar with a bunny on each focus day, blocks finished and left early, streak, and which apps were turned away |
 
 Turned sideways, each tab splits into two columns and the tab bar moves to the left. During a
-block, sideways is a full-screen desk clock, which stays on while the phone charges.
+block, sideways is a full-screen desk clock, which on a charger turns with the phone even with
+rotation locked. While a timer runs and is on show the screen stays
+awake (**Keep the screen on**, under Focus timer).
 
 The top left button opens your **tower**: one block for each day in a row with at least 5
 focused minutes. Top right are your parachutes and Settings.
@@ -101,7 +103,7 @@ Grotesk and four system faces. Large figures can be blocks, dots or the typeface
 ## Blocks
 
 While a block runs, home shows only the timer: **focus** or **break**, the time, a dot for each
-round, a bunny that works or reads through a focus time and naps, bathes or paints through a
+round, a bunny that writes or types through a focus time and naps, bathes or paints through a
 break, a **pause** button and a dock with
 the phone, messages, camera and search. Swipe left, or search, for your other allowed apps. Search,
 All apps and gestures offer only the allowed apps. The allowed list, the exit rule, restore and
@@ -158,7 +160,8 @@ then try again.
 
 Opening anything not allowed returns you to Still within about a second. Always usable:
 phone, messages, camera, clock and alarms, keyboards, the "confirm it's you" fingerprint or PIN
-screen, the system's permission and file pickers, and Google sign-in screens. Nothing is
+screen, the system's permission and file pickers, and Google sign-in screens. Android's Default
+apps screen, where another home app can be chosen, is shut. Nothing is
 bounced while a call is in progress. With notification access, an app that is not allowed can
 still show its own call screen while it is ringing you (Zoom, Telegram and the like); without
 it, that screen is sent home.
@@ -169,6 +172,10 @@ to pay while one is switched on, so 1.8 replaced it.
 It is a strong nudge, not a security boundary. Switching off either permission, force-stopping
 Still or safe mode ends it. A website is part of the browser: if the browser is allowed, so is
 youtube.com. Time is counted from the timer.
+
+On Android 12 and later, allow **Alarms & reminders** (optional) so that the end of a round is on
+time on a phone left lying still. Without it the signal can come late: at worst by about three
+quarters of the round. In deep idle it sounds once, even with Repeat until you look on.
 
 ## Installing
 

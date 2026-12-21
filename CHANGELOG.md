@@ -9,6 +9,26 @@ the time.
 
 ## [Unreleased]
 
+## [2.17.0] - 2026-12-22
+
+### Changed
+- The bunny is redrawn: one soft, round shape with a floppy ear, colours and blush, and it breathes,
+  blinks and does something of its own in each scene. It moves about seven times a second, and it is on the calendar's stamps too.
+- Sideways, the Focus tab keeps the bunny, beside the figures.
+
+### Added
+- **Keep the screen on**, under Settings, Focus timer, and on to begin with: the screen stays awake
+  while a running timer is on show.
+- **Alarms & reminders**, an optional access on Android 12 and later, so that the end of a round or a
+  break is on time on a phone left lying still. Without it, Android may hold the signal back.
+
+### Fixed
+- Android's Default apps screen, where another home app can be chosen, stayed open during a block.
+- Repeat until you look now wakes the phone for each repeat, so that they keep time with the screen
+  off, and it also repeats at the end of a session. In Android's deep idle the signal sounds once.
+- Large text no longer breaks the figures in the Pomodoro panel.
+- The setup screen mentions restricted settings only on Android 13 and later, which has them.
+
 ## [2.16.0] - 2026-12-21
 
 ### Added

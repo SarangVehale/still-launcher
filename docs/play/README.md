@@ -81,12 +81,10 @@ of active apps, not in the notification shade. If Google asks for a notification
 If deferred or interrupted: apps the user chose to shut out stay open, so the block does nothing.
 No other foreground service type fits watching the front app.
 
-**Exact alarms.** Not requested. Still declares neither `USE_EXACT_ALARM` nor
-`SCHEDULE_EXACT_ALARM`, so there is no declaration to make. While a block runs, the lock service
-keeps the process alive and an alarm with a listener (which needs no permission) ends each period
-at the second; an idle-safe alarm backs it up if the process is lost. With the phone asleep and in
-deep idle, that backup can be a few minutes late, and the state shown is always worked out from the
-clock when the screen turns on.
+**Exact alarms.** Still declares `SCHEDULE_EXACT_ALARM`, which the user switches on under Alarms &
+reminders, and not the restricted `USE_EXACT_ALARM`. [Play's page](https://support.google.com/googleplay/android-developer/answer/16558241)
+points apps that do not qualify for the restricted one to this permission; no declaration form was
+found for it. Without it, the signal at the end of a round can be late on a phone in deep idle.
 
 **Usage access, notification access, Do Not Disturb access, calendar.** No declaration form was
 found for these in the pages read. If the Console asks, the in-app disclosures in

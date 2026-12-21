@@ -25,6 +25,7 @@ import android.view.inputmethod.InputMethodManager
 import app.still.launcher.StillApp
 import app.still.launcher.core.AppKey
 import app.still.launcher.core.ConfirmIdentity
+import app.still.launcher.core.DefaultApps
 import app.still.launcher.core.FocusSession
 import app.still.launcher.core.Sound
 import app.still.launcher.core.Tally
@@ -83,14 +84,25 @@ class Blocks(private val app: StillApp) {
 
     private var due = 0L
     private var repeats = 0
+    private var repeatAt = 0L
 
-    /** Repeats the end-of-period signal until Still is in front, a call starts or a minute is up. */
-    private val again = object : Runnable {
-        override fun run() {
-            if (repeats-- <= 0 || homeInFront || inCall() || prefs.session() == null) return
+    /**
+     * Repeats the end-of-period signal until Still is in front, a call starts or a minute is up.
+     * Each repeat is an alarm that wakes the phone. One that Android held back, on a phone left
+     * idle, is dropped with the rest, so that nothing sounds long after its time.
+     */
+    private val again = AlarmManager.OnAlarmListener {
+        if (!homeInFront && !inCall() && SystemClock.elapsedRealtime() - repeatAt < REPEAT_MS) {
             signal()
-            main.postDelayed(this, REPEAT_MS)
+            repeatLater()
         }
+    }
+
+    private fun repeatLater() {
+        if (repeats-- <= 0) return
+        repeatAt = SystemClock.elapsedRealtime() + REPEAT_MS
+        val alarms = app.getSystemService(AlarmManager::class.java)
+        runCatching { alarms.setExact(AlarmManager.ELAPSED_REALTIME_WAKEUP, repeatAt, "still-again", again, main) }
     }
 
     private fun signal() = Chime.signal(
@@ -106,9 +118,9 @@ class Blocks(private val app: StillApp) {
         due = if (session == null || session.paused) 0L else now + session.periodRemaining(now)
         if (ran) {
             signal()
-            main.removeCallbacks(again)
+            app.getSystemService(AlarmManager::class.java).cancel(again)
             repeats = if (prefs.chimeRepeat) REPEATS else 0
-            if (repeats > 0) main.postDelayed(again, REPEAT_MS)
+            repeatLater()
         }
         val shut = session != null && !session.isOpen(now)
         if (shut) allowed = allowedPackages()
@@ -151,11 +163,14 @@ class Blocks(private val app: StillApp) {
             alarms.cancel(wake)
         } else {
             main.postDelayed(run, (next - now).coerceAtLeast(500))
-            // Still asks for no exact-alarm permission. Two alarms share the work: one that Android
-            // may hold back a few minutes with the phone idle but that survives this process going,
-            // and, while this process lives (it does during a block, held up by the lock service),
-            // an alarm with a listener, which is exact and needs no permission.
-            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, wake)
+            // Two alarms share the work. One survives this process going, and is on time on a phone
+            // left idle only if "Alarms & reminders" is allowed; otherwise Android may hold it back.
+            // The other, with a listener, is exact while this process lives (it does during a block,
+            // held up by the lock service) and needs no permission, but waits out deep idle.
+            val exactly = exactTiming(app) && runCatching {
+                alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, wake)
+            }.isSuccess
+            if (!exactly) alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, wake)
             runCatching { alarms.setExact(AlarmManager.RTC_WAKEUP, next, "still-sync", exact, main) }
         }
     }
@@ -170,7 +185,8 @@ class Blocks(private val app: StillApp) {
         if (!locked) return
         val session = prefs.session()
         if (session == null || session.isOpen(System.currentTimeMillis())) return sync()
-        if (!app.apps.loaded || permits(packageName) || ConfirmIdentity.matches(packageName, activity)) {
+        val free = permits(packageName) && !DefaultApps.matches(packageName, activity)
+        if (!app.apps.loaded || free || ConfirmIdentity.matches(packageName, activity)) {
             visitor = ""
             return
         }
@@ -313,6 +329,10 @@ class Blocks(private val app: StillApp) {
             "com.google.android.photopicker", "com.android.credentialmanager", "com.google.android.gms",
         )
 
+        /** Android 12 began asking before an app may set an alarm for an exact time. */
+        fun exactTiming(context: Context) = Build.VERSION.SDK_INT < 31 ||
+            context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+
         /** Usage access tells Still which app opened. */
         @Suppress("DEPRECATION")
         fun usageAllowed(context: Context): Boolean {
@@ -351,6 +371,8 @@ class SyncReceiver : BroadcastReceiver() {
             Intent.ACTION_MY_PACKAGE_REPLACED,
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
+            // Sent when "Alarms & reminders" is allowed, so that a pending alarm is set exactly.
+            "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED",
         )
     }
 }

@@ -20,6 +20,7 @@ feature it powers missing.
 | Usage access | Phone lock, the wait before an app, screen time in Stats, daily limit | Which app has come to the front, checked while a block runs, and outside blocks while the screen is on so that an app with a wait asks however it was opened (Settings → **Ask when opened another way** switches that off). For screen time: how long each app was in front and when, read when you open Stats or return home, added up by day and hour and kept on this phone (not in backups; Settings → Friction and screen time switches it off and deletes it). For a daily limit: one app's time today, when you open it |
 | Home app | Launcher and phone lock | Being your home app is what lets Still come to the front |
 | Notification access | "Only allowed apps may notify" | Which app posted, and the notification's category and flags. Its title and text are not read. Also used to pause playing media at the start of a block |
+| Alarms & reminders (Android 12 and later) | The end of a round or a break on time | Nothing. It only lets Still name an exact time for its own alarm |
 | Do Not Disturb access | Quiet during blocks, and grey in blocks | Adds Still's own rules; calls, messages, alarms and media still come through. The grey rule only changes the screen's colour |
 
 ## Permissions granted at install
