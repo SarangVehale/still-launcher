@@ -14,6 +14,7 @@ import app.still.launcher.core.Friction
 import app.still.launcher.core.History
 import app.still.launcher.core.Parachutes
 import app.still.launcher.core.Routine
+import app.still.launcher.core.ChimeTone
 import app.still.launcher.core.Sound
 import app.still.launcher.core.Tally
 import app.still.launcher.core.ThemeClock
@@ -159,9 +160,13 @@ class Prefs(context: Context) {
     var pauseOpens by Flag("pause_opens", true)
 
     /** After a break the next focus time waits, paused, until play is tapped. */
-    var waitAfterBreak by Flag("wait_after_break", false)
+    /** Whether the next break or focus time starts by itself rather than waiting for play. */
+    var autoStart by Flag("auto_start", false)
 
     var chime by Flag("chime", true)
+    var chimeTone by Choice("chime_tone", ChimeTone.NOTES, ChimeTone.entries)
+    /** The signal repeats until Still is looked at, for about a minute. */
+    var chimeRepeat by Flag("chime_repeat", false)
 
     /**
      * An app that has a wait before it opens, but is reached from the list of recent apps, sends
@@ -244,11 +249,16 @@ class Prefs(context: Context) {
     var exitRule by Choice("exit_rule", ExitRule.PARACHUTE, ExitRule.entries)
     var pomodoroWork by Count("pomo_work", FocusSession.POMODORO_WORK, WORK_CHOICES)
     var pomodoroRest by Count("pomo_rest", FocusSession.POMODORO_REST, REST_CHOICES)
+    /** The break after every fourth round; 0 for none. */
+    var pomodoroLong by Count("pomo_long", FocusSession.POMODORO_LONG_REST, LONG_CHOICES)
     var pomodoroCycles by Count("pomo_cycles", FocusSession.POMODORO_CYCLES, CYCLE_CHOICES)
     /** The rounds a block will really have: the chosen number, or as many as fit. */
-    val pomodoroRounds get() = minOf(pomodoroCycles, FocusSession.maxCycles(pomodoroWork, pomodoroRest))
+    val pomodoroRounds get() = minOf(pomodoroCycles, FocusSession.maxCycles(pomodoroWork, pomodoroRest, pomodoroLong))
     var silence by Flag("silence", true)
     var sound by Choice("sound", Sound.OFF, Sound.entries)
+    var breakSound by Choice("break_sound", Sound.OFF, Sound.entries)
+    var soundVolume by Count("sound_volume", 100, VOLUME_CHOICES)
+    var breakVolume by Count("break_volume", 100, VOLUME_CHOICES)
     /** True while Do Not Disturb is on because Still turned it on. Not part of backups. */
     var silencing by Flag("silencing", false)
     /** Whether the phone was on silent or vibrate when Still turned Do Not Disturb on. */
@@ -330,13 +340,13 @@ class Prefs(context: Context) {
                 start, store.getLong("focus_end", 0),
                 store.getInt("focus_work", 0), store.getInt("focus_rest", 0),
                 store.getLong("focus_paused", 0), store.getLong("focus_counted", start),
-                openWhenPaused = pauseOpens,
+                openWhenPaused = pauseOpens, longRest = store.getInt("focus_long", 0),
             )
             if (session.paused && now - session.pausedAt > FocusSession.MAX_PAUSE) {
                 finish(session, session.pausedAt)
                 return dueRoutine(now)
             }
-            val due = if (waitAfterBreak) session.focusDue(now) else null
+            val due = if (autoStart) null else session.periodDue(now)
             if (due != null) {
                 record(session.focused(due))
                 val waiting = session.pause(due)
@@ -377,6 +387,7 @@ class Prefs(context: Context) {
             .putLong("focus_end", session.endAt)
             .putInt("focus_work", session.work)
             .putInt("focus_rest", session.rest)
+            .putInt("focus_long", session.longRest)
             .putBoolean("focus_routine", routine)
             .remove("focus_paused")
             .remove("focus_counted")
@@ -444,7 +455,7 @@ class Prefs(context: Context) {
         saveParachutes(parachutes().earn(History.streak(History.byDay(hours), today)))
         store.edit()
             .remove("focus_active").remove("focus_start").remove("focus_end")
-            .remove("focus_work").remove("focus_rest").remove("focus_routine").remove("extensions")
+            .remove("focus_work").remove("focus_rest").remove("focus_long").remove("focus_routine").remove("extensions")
             .remove("focus_paused").remove("focus_counted")
             .apply()
         onBlockChange()
@@ -471,7 +482,12 @@ class Prefs(context: Context) {
             put("schema", SCHEMA_VERSION)
             put("music", music)
             put("pause_opens", pauseOpens)
-            put("wait_after_break", waitAfterBreak)
+            put("auto_start", autoStart)
+            put("chime_tone", chimeTone.name)
+            put("chime_repeat", chimeRepeat)
+            put("break_sound", breakSound.name)
+            put("sound_volume", soundVolume)
+            put("break_volume", breakVolume)
             put("chime", chime)
             put("vibrate", vibrate)
             put("haptics", haptics)
@@ -517,6 +533,7 @@ class Prefs(context: Context) {
             put("exit_rule", exitRule.name)
             put("pomo_work", pomodoroWork)
             put("pomo_rest", pomodoroRest)
+            put("pomo_long", pomodoroLong)
             put("pomo_cycles", pomodoroCycles)
             put("silence", silence)
             put("sound", sound.name)
@@ -626,6 +643,8 @@ class Prefs(context: Context) {
         private const val MAX_KEYS = 2000
         val WORK_CHOICES = listOf(10, 15, 20, 25, 30, 40, 45, 50, 60, 75, 90)
         val REST_CHOICES = listOf(3, 5, 10, 15, 20, 30, 35, 40, 45, 50, 55)
+        val VOLUME_CHOICES = (10..100 step 10).toList()
+        val LONG_CHOICES = listOf(0, 10, 15, 20, 25, 30)
         val CYCLE_CHOICES = (1..FocusSession.MAX_CYCLES).toList()
 
         val SCHEMA: List<Field> = listOf(
@@ -646,11 +665,11 @@ class Prefs(context: Context) {
             Field.Keys("bag_0", ALLOWED), Field.Keys("bag_1", ALLOWED), Field.Keys("bag_2", ALLOWED),
             Field.Number("schema", (1..SCHEMA_VERSION).toList()),
             Field.Number("dark_from", HALF_HOURS), Field.Number("light_from", HALF_HOURS),
-            Field.Flag("music"), Field.Flag("pause_opens"), Field.Flag("wait_after_break"), Field.Flag("chime"), Field.Flag("vibrate"), Field.Flag("haptics"), Field.Flag("recents_gate"), Field.Keys("banking_off", 100), Field.Keys("music_apps", 100), Field.Flag("banking"), Field.Flag("plain_icons"), Field.Flag("routines_shown"), Field.Flag("allowed_shown"), Field.Flag("desk_charging"), Field.Keys("tally", Tally.MAX_ENTRIES),
+            Field.Flag("music"), Field.Flag("pause_opens"), Field.Flag("wait_after_break"), Field.Flag("auto_start"), Field.Flag("chime_repeat"), Field.choice<ChimeTone>("chime_tone"), Field.choice<Sound>("break_sound"), Field.Number("sound_volume", VOLUME_CHOICES), Field.Number("break_volume", VOLUME_CHOICES), Field.Flag("chime"), Field.Flag("vibrate"), Field.Flag("haptics"), Field.Flag("recents_gate"), Field.Keys("banking_off", 100), Field.Keys("music_apps", 100), Field.Flag("banking"), Field.Flag("plain_icons"), Field.Flag("routines_shown"), Field.Flag("allowed_shown"), Field.Flag("desk_charging"), Field.Keys("tally", Tally.MAX_ENTRIES),
             Field.Number("minutes", (1..FocusSession.MAX_MINUTES).toList()),
             Field.Number("custom_end", (0..1439).toList()),
             Field.Flag("pomodoro"), Field.Flag("until"), Field.choice<ExitRule>("exit_rule"),
-            Field.Number("pomo_work", WORK_CHOICES), Field.Number("pomo_rest", REST_CHOICES),
+            Field.Number("pomo_work", WORK_CHOICES), Field.Number("pomo_rest", REST_CHOICES), Field.Number("pomo_long", LONG_CHOICES),
             Field.Number("pomo_cycles", CYCLE_CHOICES),
             Field.Flag("silence"), Field.choice<Sound>("sound"),
             Field.Text("routine_0") { Routine.decode(it) != null },

@@ -19,6 +19,7 @@ class NoisePlayer(private val context: Context) {
     @Volatile private var until = 0L
     @Volatile private var current: Any? = null
     @Volatile private var ducked = false
+    @Volatile private var level = 1f
 
     private val attributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -31,9 +32,11 @@ class NoisePlayer(private val context: Context) {
         .setOnAudioFocusChangeListener { ducked = it < 0 }
         .build()
 
-    fun set(sound: Sound?, end: Long) {
-        val wanted = sound ?: Sound.OFF
+    /** [percent] scales the loudness. A [yielding] sound does not start over your own music. */
+    fun set(sound: Sound, end: Long, percent: Int, yielding: Boolean) {
+        val wanted = if (yielding && current == null && audio.isMusicActive) Sound.OFF else sound
         until = end
+        level = percent / 100f
         if (wanted == playing && (wanted == Sound.OFF || current != null)) return
         playing = wanted
         current = null
@@ -61,7 +64,7 @@ class NoisePlayer(private val context: Context) {
             while (current === token) {
                 val left = until - System.currentTimeMillis()
                 if (left <= 0) break
-                val target = if (ducked) 0f else (left / 60_000f).coerceAtMost(1f)
+                val target = if (ducked) 0f else (left / 60_000f).coerceAtMost(1f) * level
                 volume += (target - volume) * 0.2f
                 player.setVolume(volume, volume)
                 Thread.sleep(100)
@@ -89,7 +92,7 @@ class NoisePlayer(private val context: Context) {
             while (current === token) {
                 val left = until - System.currentTimeMillis()
                 if (left <= 0) break
-                val target = if (ducked) 0f else (left / 60_000f).coerceAtMost(1f)
+                val target = if (ducked) 0f else (left / 60_000f).coerceAtMost(1f) * level
                 volume += (target - volume) * 0.2f
                 noise.fill(buffer, volume)
                 if (track.write(buffer, 0, buffer.size) < 0) break

@@ -16,6 +16,8 @@ import android.widget.Toast
 import app.still.launcher.BuildConfig
 import app.still.launcher.block.Blocks
 import app.still.launcher.data.Prefs
+import app.still.launcher.block.Chime
+import app.still.launcher.core.ChimeTone
 import app.still.launcher.core.Sound
 import app.still.launcher.core.Accent
 import app.still.launcher.core.AppEntry
@@ -132,17 +134,40 @@ class SettingsActivity : BaseActivity() {
         choice("Pomodoro break", prefs.pomodoroRest, Prefs.REST_CHOICES, { "$it min" }, enabled = !locked) {
             prefs.pomodoroRest = it
         }
+        choice("Long break", prefs.pomodoroLong, Prefs.LONG_CHOICES, ::longBreak, enabled = !locked) {
+            prefs.pomodoroLong = it
+        }
         choice("Pomodoro rounds", prefs.pomodoroRounds,
-            Prefs.CYCLE_CHOICES.filter { it <= FocusSession.maxCycles(prefs.pomodoroWork, prefs.pomodoroRest) }, { "$it" }, enabled = !locked) {
+            Prefs.CYCLE_CHOICES.filter { it <= FocusSession.maxCycles(prefs.pomodoroWork, prefs.pomodoroRest, prefs.pomodoroLong) }, { "$it" }, enabled = !locked) {
             prefs.pomodoroCycles = it
         }
-        toggle("Wait for play after a break", prefs.waitAfterBreak, enabled = !locked,
-            summary = "The next focus time starts paused, until you tap play.") { prefs.waitAfterBreak = it }
-        choice("Sound", prefs.sound, Sound.entries, ::name) {
+        toggle("Start the next one by itself", prefs.autoStart, enabled = !locked,
+            summary = "Off: each break and focus time waits until you tap play.") { prefs.autoStart = it }
+        choice("Focus sound", prefs.sound, Sound.entries, ::name) {
             prefs.sound = it
             still.blocks.sync()
         }
-        toggle("Chime when a round ends", prefs.chime, summary = "Two soft notes at the media volume.") { prefs.chime = it }
+        choice("Focus sound volume", prefs.soundVolume, Prefs.VOLUME_CHOICES, { "$it%" }) {
+            prefs.soundVolume = it
+            still.blocks.sync()
+        }
+        choice("Break sound", prefs.breakSound, Sound.entries, ::name) {
+            prefs.breakSound = it
+            still.blocks.sync()
+        }
+        choice("Break sound volume", prefs.breakVolume, Prefs.VOLUME_CHOICES, { "$it%" }) {
+            prefs.breakVolume = it
+            still.blocks.sync()
+        }
+        toggle("Chime when a round ends", prefs.chime, summary = "A few soft notes at the media volume.") { prefs.chime = it }
+        choice("Chime tone", prefs.chimeTone, ChimeTone.entries, ::name) {
+            prefs.chimeTone = it
+            Chime.play(it)
+        }
+        toggle("Repeat until you look", prefs.chimeRepeat,
+            summary = "Sounds and buzzes again every few seconds, for up to a minute, until Still is opened.") {
+            prefs.chimeRepeat = it
+        }
         toggle("Buzz when a round ends", prefs.vibrate, summary = "A short vibration. Silent phones stay silent.") { prefs.vibrate = it }
         choice("Ending early", prefs.exitRule, ExitRule.entries, {
             if (it == ExitRule.PARACHUTE) "Costs a parachute" else "Free"
@@ -333,6 +358,8 @@ class SettingsActivity : BaseActivity() {
         }
         row("Version", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", enabled = false)
     }
+
+    private fun longBreak(minutes: Int) = if (minutes == 0) "Off" else "$minutes min"
 
     private fun name(value: Enum<*>) = value.name.lowercase().replaceFirstChar { it.uppercase() }
 

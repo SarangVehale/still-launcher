@@ -125,9 +125,10 @@ reset are locked.
   links and are named like one. Shops and chat apps that can also take payments do not count.
   The Allowed tab names what was found; add any other app by hand. A bank's one-time-password
   page may open in your browser, so allow the browser if you pay by card during blocks.
-* **Pomodoro**: rounds, focus and break are changed by tapping the time on the Focus tab, or in
-  Settings. Everything is open in a break. **Wait for play after a break** holds each new focus time
-  until you tap play. A chime at the media volume marks the end of each focus time and break,
+* **Pomodoro**: rounds, focus, break and long break are changed by tapping the time on the Focus
+  tab, or in Settings. A long break follows every fourth focus time. Everything is open in a break.
+  Each break and focus time waits until you tap play, unless **Start the next one by itself** is on.
+  A chime at the media volume marks the end of each focus time and break,
   unless the phone was on silent or vibrate.
 * **Sound**: rain, waves, white or brown noise, city, breeze, brook, campfire, heater or a ticking
   timer, generated as it plays, and a recorded stream (public domain, see `NOTICE`); fades over the

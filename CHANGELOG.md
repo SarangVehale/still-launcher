@@ -9,6 +9,23 @@ the time.
 
 ## [Unreleased]
 
+## [2.16.0] - 2026-12-21
+
+### Added
+- A long break of 15 minutes after every fourth focus time. Settings can change it or turn it off.
+- A card when a session has run its full time.
+- A separate break sound, and a volume for each sound.
+- Four chime tones, and an option to repeat the signal until Still is opened, for up to a minute.
+
+### Changed
+- Each break and focus time now waits until you tap play. Settings, Start the next one by itself,
+  turns this off. It replaces Wait for play after a break.
+
+### Fixed
+- After a switch in Android's settings stays off, Still now says how to allow restricted settings,
+  which Android asks of apps installed from a downloaded file. This used to be said only on the
+  first-run screen.
+
 ## [2.15.3] - 2026-12-20
 
 ### Security

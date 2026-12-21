@@ -32,6 +32,17 @@ abstract class BaseActivity : Activity() {
     lateinit var sheet: Sheet
         private set
 
+    /** The switch in Android's settings that was just opened, until the screen is back in front. */
+    var awaitingSwitch: Access? = null
+
+    override fun onResume() {
+        super.onResume()
+        val asked = awaitingSwitch ?: return
+        awaitingSwitch = null
+        // Posted, so that it comes after whatever the screen redraws as it comes back.
+        if (!asked.granted(this) && asked.mayBeRestricted(this)) root.post { asked.explainRestricted(this) }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         style = Style(this, prefs)

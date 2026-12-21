@@ -339,7 +339,9 @@ class HomeScreen(val activity: HomeActivity) {
     /** One thing still to set up, above the clock so that nothing moves around inside it. */
     private fun notice(): View? {
         val (words, action) = when {
-            prefs.session()?.paused == true -> "Block paused: tap to resume" to { show(Tab.SESSION) }
+            prefs.session()?.paused == true -> "Block paused: tap to resume".let {
+                if (prefs.session()?.waiting(System.currentTimeMillis()) == true) "Waiting: tap to start" else it
+            } to { show(Tab.SESSION) }
             !activity.isDefaultHome -> "Set Still as your home app" to activity::requestDefault
             !Blocks.usageAllowed(activity) -> "Phone lock: allow usage access" to activity::openLockSettings
             else -> return null
@@ -542,12 +544,13 @@ class HomeScreen(val activity: HomeActivity) {
         }
         val resting = session.isBreak(System.currentTimeMillis())
         // Skipping the last focus time would end the block; the cross does that, and costs a parachute.
-        if (session.pomodoro && (resting || session.round(System.currentTimeMillis()) < session.rounds)) {
+        if (session.canSkip(System.currentTimeMillis())) {
             add(Icon.SKIP, if (resting) "Skip the break" else "Skip to the break") { activity.changeBlock { skip() } }
         }
-        add(Icon.PLAY, "Resume") { activity.changeBlock { resume() } }
+        val waiting = session.waiting(System.currentTimeMillis())
+        add(Icon.PLAY, if (waiting) "Start" else "Resume") { activity.changeBlock { resume() } }
         // A routine ends at its set time; starting it again would push that back.
-        if (session.pomodoro) {
+        if (session.pomodoro && !waiting) {
             add(Icon.RESTART, "Start this round again") { activity.changeBlock { restartPeriod() } }
         }
         add(Icon.CLOSE, "End the block") { activity.requestLeave() }
@@ -743,18 +746,20 @@ class HomeScreen(val activity: HomeActivity) {
         }
         if (view.text.toString() != value) view.text = value
         val resting = session.isBreak(now)
+        val waiting = session.waiting(now)
         val name = when {
-            session.paused -> "paused"
-            resting -> "break"
+            session.paused && !waiting -> "paused"
+            resting -> if (session.isLong(now)) "long break" else "break"
             session.pomodoro -> "focus"
             // A routine counts down to its end in one stretch.
             else -> "block"
         }
-        if (periodLabel?.text?.endsWith(name) != true) periodLabel?.text = style.withPoint(name)
+        val label = style.withPoint(name)
+        if (periodLabel?.text?.toString() != label.toString()) periodLabel?.text = label
         val done = if (session.pomodoro) session.round(now) - (if (resting) 0 else 1) else 0
         dots?.show(session.rounds, done)
         val mood = when {
-            session.paused -> Bunny.Mood.IDLE
+            session.paused && !waiting -> Bunny.Mood.IDLE
             resting -> Bunny.Mood.BREAK
             else -> Bunny.Mood.FOCUS
         }
