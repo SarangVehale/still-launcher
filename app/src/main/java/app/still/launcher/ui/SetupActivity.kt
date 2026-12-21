@@ -52,7 +52,7 @@ class SetupActivity : BaseActivity() {
             setPadding(style.inner, dp(8), style.inner, dp(8))
         })
         group("To begin", Access.HOME, Access.USAGE)
-        group("If you like", Access.CALENDAR, Access.NOTIFICATIONS, Access.DO_NOT_DISTURB)
+        group("If you like", Access.CALENDAR, Access.NOTIFICATIONS, Access.DO_NOT_DISTURB, Access.ALARMS)
 
         // Android 13 is where restricted settings began.
         if (Build.VERSION.SDK_INT >= 33) {
@@ -80,7 +80,7 @@ class SetupActivity : BaseActivity() {
 
     private fun group(title: String, vararg steps: Access) {
         column.addView(style.label(title).apply { setPadding(style.inner, dp(18), style.inner, dp(8)) })
-        for (step in steps) {
+        for (step in steps.filter { it.offered }) {
             column.addView(tile(step), LinearLayout.LayoutParams(MATCH, WRAP).apply { bottomMargin = dp(6) })
         }
     }

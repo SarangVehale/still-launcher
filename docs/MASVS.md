@@ -30,7 +30,7 @@ the control applies to.
 | RESILIENCE-2 | Resist modification | Partly | Releases are signed and can be rebuilt from source; the app does not check itself |
 | RESILIENCE-3 | Resist static analysis | Not met | By choice: the source is public |
 | RESILIENCE-4 | Resist debugging while running | Partly | Release builds are not debuggable; there is nothing more |
-| PRIVACY-1 | Ask for no more than needed | Met | Nine permissions. Each one you have to grant is explained first; calendar, notification access and Do Not Disturb are optional |
+| PRIVACY-1 | Ask for no more than needed | Met | Ten permissions. Each one you have to grant is explained first; calendar, notification access, Do Not Disturb and exact alarms are optional |
 | PRIVACY-2 | Do not identify the user | Met | No identifiers, analytics or network |
 | PRIVACY-3 | Be open about data | Met | [Privacy policy](PRIVACY.md) and an in-app explanation before each permission |
 | PRIVACY-4 | Give the user control | Met | Screen time can be switched off and deleted; preferences can be reset; uninstalling removes everything |
@@ -46,5 +46,5 @@ the security review), and hardening the app against its own owner would not chan
 - [Play's sensitive permissions policy](https://support.google.com/googleplay/android-developer/answer/9888170),
   [package visibility](https://support.google.com/googleplay/android-developer/answer/10158779) and
   [foreground services](https://support.google.com/googleplay/android-developer/answer/13392821): no
-  `QUERY_ALL_PACKAGES`, no exact-alarm permission, and the special-use service needs the declaration and video
+  `QUERY_ALL_PACKAGES`, only the user-granted exact-alarm permission, and the special-use service needs the declaration and video
   described in [the Play notes](play/README.md).

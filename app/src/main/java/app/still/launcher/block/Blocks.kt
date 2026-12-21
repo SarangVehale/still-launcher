@@ -163,11 +163,14 @@ class Blocks(private val app: StillApp) {
             alarms.cancel(wake)
         } else {
             main.postDelayed(run, (next - now).coerceAtLeast(500))
-            // Still asks for no exact-alarm permission. Two alarms share the work: one that Android
-            // may hold back a few minutes with the phone idle but that survives this process going,
-            // and, while this process lives (it does during a block, held up by the lock service),
-            // an alarm with a listener, which is exact and needs no permission.
-            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, wake)
+            // Two alarms share the work. One survives this process going, and is on time on a phone
+            // left idle only if "Alarms & reminders" is allowed; otherwise Android may hold it back.
+            // The other, with a listener, is exact while this process lives (it does during a block,
+            // held up by the lock service) and needs no permission, but waits out deep idle.
+            val exactly = exactTiming(app) && runCatching {
+                alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, wake)
+            }.isSuccess
+            if (!exactly) alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, wake)
             runCatching { alarms.setExact(AlarmManager.RTC_WAKEUP, next, "still-sync", exact, main) }
         }
     }
@@ -326,6 +329,10 @@ class Blocks(private val app: StillApp) {
             "com.google.android.photopicker", "com.android.credentialmanager", "com.google.android.gms",
         )
 
+        /** Android 12 began asking before an app may set an alarm for an exact time. */
+        fun exactTiming(context: Context) = Build.VERSION.SDK_INT < 31 ||
+            context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+
         /** Usage access tells Still which app opened. */
         @Suppress("DEPRECATION")
         fun usageAllowed(context: Context): Boolean {
@@ -364,6 +371,8 @@ class SyncReceiver : BroadcastReceiver() {
             Intent.ACTION_MY_PACKAGE_REPLACED,
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
+            // Sent when "Alarms & reminders" is allowed, so that a pending alarm is set exactly.
+            "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED",
         )
     }
 }

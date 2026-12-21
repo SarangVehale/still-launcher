@@ -171,9 +171,9 @@ It is a strong nudge, not a security boundary. Switching off either permission, 
 Still or safe mode ends it. A website is part of the browser: if the browser is allowed, so is
 youtube.com. Time is counted from the timer.
 
-Still asks for no exact-alarm permission. On a phone left lying still on battery long enough to
-fall into Android's deep idle, the signal at the end of a round can come late: at worst by about
-three quarters of the round.
+On Android 12 and later, allow **Alarms & reminders** (optional) so that the end of a round is on
+time on a phone left lying still. Without it the signal can come late: at worst by about three
+quarters of the round. In deep idle it sounds once, even with Repeat until you look on.
 
 ## Installing
 

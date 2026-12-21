@@ -9,10 +9,14 @@ the time.
 
 ## [Unreleased]
 
+### Added
+- **Alarms & reminders**, an optional access on Android 12 and later, so that the end of a round or a
+  break is on time on a phone left lying still. Without it, Android may hold the signal back.
+
 ### Fixed
 - Android's Default apps screen, where another home app can be chosen, stayed open during a block.
 - Repeat until you look now wakes the phone for each repeat, so that they keep time with the screen
-  off, and it also repeats at the end of a session.
+  off, and it also repeats at the end of a session. In Android's deep idle the signal sounds once.
 - Large text no longer breaks the figures in the Pomodoro panel.
 - The setup screen mentions restricted settings only on Android 13 and later, which has them.
 

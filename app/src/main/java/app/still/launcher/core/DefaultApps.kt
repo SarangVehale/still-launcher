@@ -8,5 +8,6 @@ package app.still.launcher.core
 object DefaultApps {
     fun matches(packageName: String, activity: String) =
         packageName.endsWith(".permissioncontroller") &&
-            activity.startsWith("com.android.permissioncontroller.role.ui.DefaultApp")
+            // Android 10 kept the same screens under the package installer's class names.
+            activity.substringAfter(".role.ui.", "").startsWith("DefaultApp")
 }

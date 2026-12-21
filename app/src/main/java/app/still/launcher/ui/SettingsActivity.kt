@@ -208,7 +208,7 @@ class SettingsActivity : BaseActivity() {
 
         section("Permissions")
         note("Every one is optional, and Still says why before it asks. Allowed ones can only be taken back in Android's settings.")
-        for (access in Access.entries) {
+        for (access in Access.offered()) {
             val on = access.granted(this)
             row(access.title, if (on) "Allowed. ${access.why}" else "Not allowed. ${access.why}",
                 enabled = !locked || !on) { access.request(this) }
@@ -432,7 +432,7 @@ class SettingsActivity : BaseActivity() {
         "During a block" -> Icon.BAG to
             "Music ${if (prefs.music) "on" else "off"}, banking ${if (prefs.banking) "on" else "off"}, notifications ${if (prefs.silence) "hidden" else "shown"}"
         "Permissions" -> Icon.SHIELD to
-            "${Access.entries.count { it.granted(this) }} of ${Access.entries.size} allowed, all optional"
+            "${Access.offered().count { it.granted(this) }} of ${Access.offered().size} allowed, all optional"
         "Friction and screen time" -> Icon.STATS to
             if (prefs.dailyLimit == 0) "Waits before distracting apps" else "Daily limit ${prefs.dailyLimit} min"
         "Appearance" -> Icon.SUN to "${name(prefs.theme)} theme, ${name(prefs.accent).lowercase()} accent"

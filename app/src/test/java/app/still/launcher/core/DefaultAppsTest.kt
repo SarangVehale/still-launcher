@@ -13,6 +13,11 @@ class DefaultAppsTest {
         }
     }
 
+    @Test fun andTheirNamesOnAndroid10() {
+        val activity = "com.android.packageinstaller.role.ui.DefaultAppActivity"
+        assertTrue(DefaultApps.matches("com.google.android.permissioncontroller", activity))
+    }
+
     @Test fun permissionQuestionsStayOpen() {
         val ask = "com.android.permissioncontroller.permission.ui.GrantPermissionsActivity"
         assertFalse(DefaultApps.matches("com.android.permissioncontroller", ask))

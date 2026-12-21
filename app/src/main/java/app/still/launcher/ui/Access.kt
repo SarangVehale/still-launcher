@@ -16,8 +16,8 @@ import app.still.launcher.block.NotificationGuard
 /**
  * What Android can let Still use, and how each is asked for. Before anything that reads
  * something, Still says what it reads, what for and where it stays, and waits for a yes. The
- * home app and the calendar then have Android's own pop-ups; the other three are switches that
- * only Android's settings can show.
+ * home app and the calendar then have Android's own pop-ups; the others are switches that only
+ * Android's settings can show.
  */
 enum class Access(
     val title: String,
@@ -69,7 +69,18 @@ enum class Access(
             "the block ends. It can also turn the screen grey for that time.\n\n" +
             "Calls, messages, alarms and music still come through. Still reads none of them.",
         "The next screen is Android's own switch for Still: turn it on, then press back.",
+    ),
+    ALARMS(
+        "Alarms & reminders",
+        "So the end of a round or a break sounds on time, even with the phone left lying still.",
+        "Still would like to set alarms for an exact time, so that the end of a focus time or a break " +
+            "is not held back while your phone rests.\n\n" +
+            "It is used only for the timer and your routines. It reads nothing.",
+        "The next screen is Android's own switch for Still: turn it on, then press back.",
     );
+
+    /** Whether this Android version has the thing to ask for. */
+    val offered get() = this != ALARMS || Build.VERSION.SDK_INT >= 31
 
     fun granted(activity: BaseActivity): Boolean = when (this) {
         HOME -> DefaultHome.isDefault(activity)
@@ -78,6 +89,7 @@ enum class Access(
         NOTIFICATIONS -> Blocks.notificationAccess(activity)
         DO_NOT_DISTURB ->
             activity.getSystemService(NotificationManager::class.java).isNotificationPolicyAccessGranted
+        ALARMS -> Blocks.exactTiming(activity)
     }
 
     fun request(activity: BaseActivity) {
@@ -109,7 +121,8 @@ enum class Access(
      * installed from a downloaded file, until restricted settings are allowed by hand.
      */
     fun mayBeRestricted(activity: BaseActivity): Boolean {
-        if (Build.VERSION.SDK_INT < 33) return false
+        // Android does not restrict the alarm switch.
+        if (Build.VERSION.SDK_INT < 33 || this == ALARMS) return false
         val source = activity.packageManager.getInstallSourceInfo(activity.packageName).packageSource
         return source == PackageInstaller.PACKAGE_SOURCE_LOCAL_FILE ||
             source == PackageInstaller.PACKAGE_SOURCE_DOWNLOADED_FILE
@@ -162,12 +175,17 @@ enum class Access(
                 Intent("android.settings.NOTIFICATION_POLICY_ACCESS_DETAIL_SETTINGS", own),
                 Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS),
             )
+            ALARMS -> if (Build.VERSION.SDK_INT >= 31) {
+                activity.open(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, own), appInfo(activity))
+            }
             else -> Unit
         }
     }
 
     companion object {
         const val CALENDAR_REQUEST = 51
+
+        fun offered() = entries.filter { it.offered }
 
         fun appInfo(activity: BaseActivity) =
             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", activity.packageName, null))

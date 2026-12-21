@@ -13,7 +13,7 @@ No high or medium severity vulnerability was found.
 
 | Area | Check | Result |
 |---|---|---|
-| Permissions and network | `scripts/check-apk.sh` on the released APK | 9 permissions, all on the allowlist; no network; not debuggable; no backups |
+| Permissions and network | `scripts/check-apk.sh` on the released APK | 9 permissions in 2.16.0, 10 with exact alarms added after it, all on the allowlist; no network; not debuggable; no backups |
 | Exported components | Manifest of the released APK and code read | Only the home screen and the notification service (guarded by Android's bind permission); the wait screen added in 2.15.1 is not exported; no intent from another app can start, pause or end a block, or name an app to open |
 | Pending intents | Code read | All explicit and immutable |
 | Calendar links | Code read and unit tests | Only https links to a short list of meeting hosts |
@@ -37,7 +37,10 @@ outside. Then, on an Android 17 emulator:
 | Junk data, extras and flags sent to the exported home screen | No crash |
 | Open the settings, wait or setup screen, or start the lock service, from another user | Refused by Android: not exported |
 | During a block: settings, app info, uninstall, usage access, date and time, gallery, recents, assistant, power menu, file picker | Back to Still, or nothing opened that lets the block be left |
-| During a block: Android's Default apps screen | **Stayed open. Fixed** |
+| During a block: Android's Default apps screen | **Stayed open. Fixed**, and fixed again for Android 10, which names the screen differently |
+| During a block: a tapped notification from a blocked app, and its floating video window tapped | Back to Still |
+| A split screen set up in a break, then a focus time starting by itself | Both halves closed |
+| Alarms & reminders taken away during a break | Android restarts Still; the block and its alarms were kept |
 | Restart during a block | The block carried on and settings were still turned away |
 | Still's log lines during a block | No app names, calendar text or other personal data |
 | 8,000 random events | No crash and no freeze in Still |
@@ -46,9 +49,10 @@ outside. Then, on an Android 17 emulator:
 
 | Finding | Effect | State |
 |---|---|---|
+| A floating video window from a blocked app stays on screen in a block | It can be watched until it is tapped; with notification access its player is paused. No app can close another's window | Open |
 | Default apps screen open during a block, because the permission controller is let through | The phone's owner could choose another home app and so end the block. No other app or person gains anything, so it has no CVSS score | Fixed after 2.16.0 |
 | Repeating signal timed inside the process, and silent at the end of a session | Repeats stalled on a sleeping phone. A fault, not a security issue | Fixed after 2.16.0 |
-| The exact alarm is held back in deep idle (seen on the emulator) | A backup alarm that works in deep idle has a window of about three quarters of the wait, so on a phone lying still on battery the end signal can, at worst, come that much late: nearly 19 minutes for a 25-minute focus time. The one test on a phone, on USB, was on time | Open. An exact-alarm permission would be needed |
+| The exact alarm is held back in deep idle (seen on the emulator) | The end signal could be late on a phone lying still on battery, at worst by three quarters of the wait | Fixed after 2.16.0 for those who allow Alarms & reminders: Android lists the alarm as exact and not held back. Not yet heard on a phone on battery |
 
 ### Build tools with published advisories
 
@@ -105,7 +109,7 @@ prevented:
 - During a pause or a break the phone is open, so usage access can be taken away, another home app chosen,
   Still uninstalled, or the clock moved forward to end the block.
 - In Android's safe mode, apps you installed, Still included, do not run.
-- A picture-in-picture window, split screen and a tapped notification were not tried.
+- A floating (picture-in-picture) window opened before a block stays on screen until it is tapped.
 - Left alone, a block ends within 12 hours of the last round or break it started. One that is waiting
   for play with "Pausing opens the phone" off keeps the phone locked until then, or until it is ended.
 

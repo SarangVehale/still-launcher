@@ -14,6 +14,7 @@ android.permission.FOREGROUND_SERVICE_SPECIAL_USE
 android.permission.PACKAGE_USAGE_STATS
 android.permission.READ_CALENDAR
 android.permission.RECEIVE_BOOT_COMPLETED
+android.permission.SCHEDULE_EXACT_ALARM
 android.permission.SET_WALLPAPER
 android.permission.VIBRATE'
 
