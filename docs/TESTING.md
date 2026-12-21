@@ -18,10 +18,13 @@
 | Restart during a block | Emulator | The block carried on |
 | Text at twice the size, a tablet size, right-to-left | Emulator | Pass after one fix in the Pomodoro panel; some values sit unevenly right-to-left |
 | Names on the Focus timer settings page | Emulator | Every touch target has one. TalkBack itself not tried |
+| Settings opened beside Still, and in a freeform window, during a block | Emulator | Back to Still |
+| Processor time in 60 s: home with no block, running timer, home during a block, screen off during a block | Emulator, software rendering | 0.02 s, 1.0 s, 0.9 s, 0 s |
 | 8,000 random events | Emulator | No crash and no freeze in Still |
 
-Not done for this version: battery drain, sound by ear, picture-in-picture, split screen, a tapped
-notification, widgets, and phones from other makers.
+Not done for this version: battery drain on a phone, sound by ear, picture-in-picture, a split screen
+set up before a block starts, a tapped notification (the emulator posted none), widgets, TalkBack and
+phones from other makers.
 
 **Versions 2.8.0 to 2.8.2** on an Android 17 foldable emulator: the timer idle, running, paused
 and in a break, waiting for play after a break, the Pomodoro sheet, allowed apps during a block,

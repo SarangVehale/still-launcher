@@ -11,7 +11,7 @@ As of 21 December 2026. "Blocks" means it should be done before testers are aske
 | Hear the end signal on a real phone, on battery, lying still | Open | Maintainer | Yes |
 | Google Play: upload the signing key, declarations, data safety form, a current demonstration video | Open | Maintainer | Yes |
 | Block force pushes to and deletion of `main`, and require pinned actions | Done | | No |
-| TalkBack, battery drain, picture-in-picture, split screen, a tapped notification | Not tested | Project | No |
+| TalkBack, battery drain, picture-in-picture, a split screen set up beforehand, a tapped notification, widgets | Not tested | Project | No |
 | Other makers' phones | Only Motorola and LG tried | Closed test | No |
 | Independent audit or penetration test | None | | No |
 | Languages other than English | None; right-to-left mirrors, with some values unevenly placed | | No |
