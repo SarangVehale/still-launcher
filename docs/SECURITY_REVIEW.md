@@ -35,15 +35,12 @@ outside. Then, on an Android 17 emulator:
 |---|---|
 | About 47,000 damaged and hostile backup files against the real list of settings (`BackupFuzzTest`) | Each was refused cleanly or read with values of the right type |
 | Junk data, extras and flags sent to the exported home screen | No crash |
-| Start the lock service from another user | Refused by Android: not exported |
+| Open the settings, wait or setup screen, or start the lock service, from another user | Refused by Android: not exported |
 | During a block: settings, app info, uninstall, usage access, date and time, gallery, recents, assistant, power menu, file picker | Back to Still, or nothing opened that lets the block be left |
 | During a block: Android's Default apps screen | **Stayed open. Fixed** |
 | Restart during a block | The block carried on and settings were still turned away |
 | Still's log lines during a block | No app names, calendar text or other personal data |
 | 8,000 random events | No crash and no freeze in Still |
-
-The shell used by these tests may start activities that are not exported, so for those screens the
-manifest and `scripts/check-apk.sh` are the check.
 
 ### Findings
 
@@ -51,7 +48,7 @@ manifest and `scripts/check-apk.sh` are the check.
 |---|---|---|
 | Default apps screen open during a block, because the permission controller is let through | The phone's owner could choose another home app and so end the block. No other app or person gains anything, so it has no CVSS score | Fixed after 2.16.0 |
 | Repeating signal timed inside the process, and silent at the end of a session | Repeats stalled on a sleeping phone. A fault, not a security issue | Fixed after 2.16.0 |
-| The exact alarm is held back in deep idle (seen on the emulator) | The end signal can be some minutes late on a phone lying still on battery | Open. An exact-alarm permission would be needed |
+| The exact alarm is held back in deep idle (seen on the emulator) | A backup alarm that works in deep idle has a window of about three quarters of the wait, so on a phone lying still on battery the end signal can, at worst, come that much late: nearly 19 minutes for a 25-minute focus time. The one test on a phone, on USB, was on time | Open. An exact-alarm permission would be needed |
 
 ### Build tools with published advisories
 

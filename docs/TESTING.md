@@ -13,7 +13,7 @@
 | Blocking, long break and session card | Moto Edge 50 Neo, Android 16 | Pass |
 | The same on 32-bit, Android 10 | LG LM-X525 | Pass |
 | End signal with the screen off and idle forced, on USB | Moto | On time |
-| Exact alarm in deep idle | Android 17 emulator | Held back: see the security review |
+| Alarms in forced deep idle | Android 17 emulator | The exact one is held back; the backup is not, but may come up to three quarters of the wait late |
 | Repeating signal, screen off, at the end of a focus time and of a session | Emulator | 11 signals, 6 seconds apart |
 | Restart during a block | Emulator | The block carried on |
 | Text at twice the size, a tablet size, right-to-left | Emulator | Pass after one fix in the Pomodoro panel; some values sit unevenly right-to-left |

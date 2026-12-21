@@ -172,7 +172,8 @@ Still or safe mode ends it. A website is part of the browser: if the browser is 
 youtube.com. Time is counted from the timer.
 
 Still asks for no exact-alarm permission. On a phone left lying still on battery long enough to
-fall into Android's deep idle, the signal at the end of a round can come some minutes late.
+fall into Android's deep idle, the signal at the end of a round can come late: at worst by about
+three quarters of the round.
 
 ## Installing
 

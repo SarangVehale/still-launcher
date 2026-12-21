@@ -7,7 +7,7 @@ As of 21 December 2026. "Blocks" means it should be done before testers are aske
 | Release the fixes made after 2.16.0 | In review | Maintainer | Yes |
 | Decide on the name: an unrelated [Still launcher](https://play.google.com/store/apps/details?id=com.aispectre.still) is on Google Play. No trademark register was searched | Open | Maintainer | Yes, for Google Play |
 | Back up the signing key off the build machine and restrict who can read it | Open | Maintainer | Yes |
-| Decide whether a late end signal in deep idle is acceptable, or add an exact-alarm permission | Open | Maintainer | Yes |
+| Decide whether an end signal that can be up to three quarters of a round late in deep idle is acceptable, or add an exact-alarm permission | Open | Maintainer | Yes |
 | Hear the end signal on a real phone, on battery, lying still | Open | Maintainer | Yes |
 | Google Play: upload the signing key, declarations, data safety form, a current demonstration video | Open | Maintainer | Yes |
 | Block force pushes to and deletion of `main` | Open | Maintainer | No |
