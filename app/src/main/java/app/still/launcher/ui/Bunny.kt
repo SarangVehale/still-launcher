@@ -263,7 +263,7 @@ class Bunny(context: Context, private val colors: Colors) : View(context) {
         canvas.restore()
         val x = 62f + 2.5f * dab
         val y = 76f + 3f * (if (done) 0f else sin(t * 3.5f))
-        line(canvas, x, y, x + 14f, y - 14f, INK)
+        line(canvas, x, y, x + 14f, y - 14f)
         canvas.save()
         canvas.rotate(45f, x + 15f, y - 15f)
         oval(canvas, x + 15f, y - 15f, 2.6f, 3.4f, colors.accent, 1f)
@@ -450,8 +450,10 @@ class Bunny(context: Context, private val colors: Colors) : View(context) {
         shape(TEA) { moveTo(x - 6f, ground - 11f); lineTo(x + 6f, ground - 11f); lineTo(x + 4.5f, ground - 1f); lineTo(x - 4.5f, ground - 1f); close() }
         fill(TEA)
         canvas.drawPath(path, paint)
-        line(canvas, x + 1f, ground - 10f, x + 6f, ground - 27f, INK, 1.8f)
-        line(canvas, x + 6f, ground - 27f, x + 10f, ground - 27f, INK, 1.8f)
+        // The straw is ink in the glass and the theme's colour above it, where it meets the background.
+        line(canvas, x + 1f, ground - 10f, x + 3f, ground - 17f, INK, 1.8f)
+        line(canvas, x + 3f, ground - 17f, x + 6f, ground - 27f, colors.text, 1.8f)
+        line(canvas, x + 6f, ground - 27f, x + 10f, ground - 27f, colors.text, 1.8f)
         dot(canvas, x - 1.5f, ground - 5f, 1.2f, INK)
         dot(canvas, x + 2f, ground - 3f, 1.2f, INK)
     }

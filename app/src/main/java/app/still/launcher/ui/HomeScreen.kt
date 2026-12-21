@@ -736,7 +736,7 @@ class HomeScreen(val activity: HomeActivity) {
             setPadding(style.edge, activity.dp(GAP * 2), style.edge, activity.dp(GAP * 2))
         }
         deskView = frame
-        frame.addView(face(session, figure = 260f, drawing = true), share(1f, top = 0))
+        frame.addView(face(session, figure = 260f, drawing = false), share(1f, top = 0))
         val bottom = row().apply { gravity = Gravity.CENTER }
         val facts = statusLine()
         enlarge(facts)

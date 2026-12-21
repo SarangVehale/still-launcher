@@ -38,8 +38,7 @@ New here? Follow the [walkthrough](docs/WALKTHROUGH.md).
 | **Stats** | A day, week, month or year at a time. **Screen time**: total, bars and the most used apps (needs usage access). **Focus**: focused time, a month calendar with a bunny on each focus day, blocks finished and left early, streak, and which apps were turned away |
 
 Turned sideways, each tab splits into two columns and the tab bar moves to the left. During a
-block, sideways is a full-screen desk clock with the bunny beside it, which stays on while the
-phone charges.
+block, sideways is a full-screen desk clock, which stays on while the phone charges.
 
 The top left button opens your **tower**: one block for each day in a row with at least 5
 focused minutes. Top right are your parachutes and Settings.
