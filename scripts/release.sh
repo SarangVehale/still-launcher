@@ -18,7 +18,8 @@ git rev-parse -q --verify "refs/tags/$tag" >/dev/null && { echo "$tag already ex
 notes=$(awk -v v="[$version]" '$1=="##" {on = ($2==v); next} on' CHANGELOG.md)
 [[ -n ${notes//[$'\n ']/} ]] || { echo "CHANGELOG.md has no section for $version." >&2; exit 1; }
 
-./gradlew testDebugUnitTest lintRelease assembleRelease bundleRelease
+# From nothing: leftover incremental output once made an APK that a clean clone could not rebuild.
+./gradlew --no-build-cache clean testDebugUnitTest lintRelease assembleRelease bundleRelease
 scripts/check-apk.sh app/build/outputs/apk/release/app-release.apk
 mkdir -p dist
 cp app/build/outputs/apk/release/app-release.apk "$apk"
