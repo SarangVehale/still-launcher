@@ -65,3 +65,7 @@ fun label(value: Enum<*>): String {
     }
     return str(id)
 }
+
+/** What a list of allowed apps is called on screen. */
+fun listTitle(prefs: app.still.launcher.data.Prefs, slot: Int): String =
+    if (slot == 0) str(R.string.default_list) else prefs.listName(slot)

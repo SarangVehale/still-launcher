@@ -73,7 +73,8 @@ class Bunny(context: Context, private val colors: Colors) : View(context) {
         val since = now - hopFrom
         if (moving && since < HOP_MS) hop(canvas, since / HOP_MS.toFloat())
         when (mood) {
-            Mood.IDLE -> sit(canvas, t)
+            // Late at night it is asleep, which says what the hour says.
+            Mood.IDLE -> if (lateNight()) nap(canvas, t) else sit(canvas, t)
             Mood.FOCUS -> if (round % 2 == 0) write(canvas, t) else type(canvas, t)
             Mood.BREAK -> when (round % 3) {
                 0 -> nap(canvas, t)
@@ -83,6 +84,8 @@ class Bunny(context: Context, private val colors: Colors) : View(context) {
         }
         if (moving) postInvalidateDelayed(if (since < HOP_MS) HOP_FRAME_MS else FRAME_MS)
     }
+
+    private fun lateNight() = java.time.LocalTime.now().hour.let { it >= 23 || it < 5 }
 
     // --- Scenes ---
 

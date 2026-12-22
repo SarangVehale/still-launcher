@@ -190,17 +190,17 @@ class AppRepository(private val context: Context, private val prefs: Prefs, priv
     private fun seedAllowed(list: List<AppEntry>) {
         val earlier = AppKey.resolveAll(prefs.legacyApps + prefs.legacyEssentials, list)
         val covered = always.mapTo(HashSet()) { it.key }
-        prefs.allowed = (earlier + essentials(list)).map { it.key }.distinct().filterNot { it in covered }
+        prefs.defaultAllowed = (earlier + essentials(list)).map { it.key }.distinct().filterNot { it in covered }
         prefs.essentialsAdded = true
     }
 
     /** Once, for a phone that had its allowed apps before the everyday ones were added. */
     private fun addEssentials(list: List<AppEntry>) {
         val covered = always.mapTo(HashSet()) { it.key }
-        val have = prefs.allowed
+        val have = prefs.defaultAllowed
         val missing = essentials(list).map { it.key }.filterNot { it in covered || it in have }
         prefs.essentialsAdded = true
-        if (missing.isNotEmpty()) prefs.allowed = have + missing
+        if (missing.isNotEmpty()) prefs.defaultAllowed = have + missing
     }
 
     /** The clock, a calculator, mail (Gmail and Outlook, whichever are there) and maps. */
@@ -219,7 +219,7 @@ class AppRepository(private val context: Context, private val prefs: Prefs, priv
     /** Home starts with what was pinned before, or the everyday and allowed apps. */
     private fun seedFavorites(list: List<AppEntry>) {
         val pinned = AppKey.resolveAll(prefs.legacyApps, list)
-        val start = pinned.ifEmpty { (always + AppKey.resolveAll(prefs.allowed, list)).distinct() }
+        val start = pinned.ifEmpty { (always + AppKey.resolveAll(prefs.defaultAllowed, list)).distinct() }
         prefs.favorites = start.take(Prefs.FAVORITES).map { it.key }
     }
 
