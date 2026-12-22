@@ -16,7 +16,7 @@ What the request would say, from this repository:
 | Network | No `INTERNET` permission; checked on every build by `scripts/check-apk.sh` |
 | Permissions | 10, each optional and explained in the app before Android asks; see `docs/SECURITY_REVIEW.md` |
 | Trackers, ads, analytics | None |
-| Reproducible build | From 2.17.1, a clean clone of the tag rebuilds the published APK exactly, apart from the signature (see `docs/fdroid/README.md`) |
+| Reproducible build | From 2.17.1 (checked again for 2.18.0), a clean clone of the tag rebuilds the published APK exactly, apart from the signature (see `docs/fdroid/README.md`) |
 | Anti-features | None expected: no ads, no tracking, no non-free network services or dependencies |
 
 The build already leaves out the dependency-metadata block (`dependenciesInfo` in

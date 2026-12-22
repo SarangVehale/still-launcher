@@ -22,7 +22,7 @@ No high or medium severity vulnerability was found.
 | Sounds | Code read | The recorded sound is a file inside the app; nothing from outside is played |
 | Static analysis | CodeQL, security-extended queries | One finding, fixed in 2.15.0: the block's wake receiver acted on any intent sent to it. It was never open to other apps; it now checks the action |
 | Signing | `apksigner verify` | One signer, certificate SHA-256 `36909ad1...c2f6`, the same as the F-Droid recipe's |
-| Reproducible build | Clean clone of `v2.16.0`, compared file by file | All 20 files match the released APK, signature aside. For `v2.17.0` (22 December) 21 of 22 match: the released `classes.dex` holds one redundant null check, left by building over incremental output. The release script now builds from nothing, and `v2.17.1` (22 December) matches in all 22 files |
+| Reproducible build | Clean clone of `v2.16.0`, compared file by file | All 20 files match the released APK, signature aside. For `v2.17.0` (22 December) 21 of 22 match: the released `classes.dex` holds one redundant null check, left by building over incremental output. The release script now builds from nothing, and `v2.17.1` (22 December) matches in all 22 files. `v2.18.0` (22 December) matches in all 25 files, and two clean builds of its commit matched each other |
 | Secrets | File names in the whole history | No keystore or `keystore.properties` ever committed |
 | Supply chain | Build files and workflows | No runtime libraries; actions pinned by hash; dependency and Gradle checksums; pull requests run with a read-only token |
 

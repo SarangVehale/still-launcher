@@ -16,7 +16,9 @@ maintain other F-Droid apps. Keep releasing in the meantime: the policy looks fo
 * The released `v2.17.0` APK does not pass this check. It was built over leftover incremental
   output, and `classes.dex` differs from a clean build by one redundant null check. The release
   script now builds from nothing, and the released `v2.17.1` APK matches a clean clone of its tag
-  in all 22 files, signature aside (checked 22 December 2026). Submit 2.17.1 or later, not 2.17.0.
+  in all 22 files, signature aside (checked 22 December 2026). The released `v2.18.0` APK matches a clean
+  clone of its tag in all 25 files, signature aside, and two clean builds of that commit matched each other
+  (checked 22 December 2026). Submit 2.18.0 or later, not 2.17.0.
 
 ## To do on the day
 
