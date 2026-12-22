@@ -109,6 +109,9 @@ class Blocks(private val app: StillApp) {
         app, prefs.chime, prefs.vibrate, if (prefs.silencing) prefs.ringerAtStart else ringerMode(), prefs.chimeTone,
     )
 
+    /** Told after every sync, so that the home screen on show follows a change made from the tile. */
+    var watcher: (() -> Unit)? = null
+
     fun sync() {
         main.removeCallbacks(run)
         val now = System.currentTimeMillis()
@@ -173,6 +176,7 @@ class Blocks(private val app: StillApp) {
             if (!exactly) alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, wake)
             runCatching { alarms.setExact(AlarmManager.RTC_WAKEUP, next, "still-sync", exact, main) }
         }
+        watcher?.invoke()
     }
 
     private val exact = AlarmManager.OnAlarmListener { sync() }

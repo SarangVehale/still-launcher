@@ -37,6 +37,7 @@ import android.widget.LinearLayout
 import android.widget.Toast
 import app.still.launcher.R
 import app.still.launcher.block.Blocks
+import app.still.launcher.block.Press
 import app.still.launcher.core.AppEntry
 import app.still.launcher.core.AppKey
 import app.still.launcher.core.Event
@@ -235,6 +236,7 @@ class HomeActivity : BaseActivity() {
         resumed = true
         hinge.start()
         still.blocks.homeInFront = true
+        still.blocks.watcher = { tick.run() }
         if (prefs.setupResume) {
             prefs.setupResume = false
             openSetup()
@@ -253,6 +255,7 @@ class HomeActivity : BaseActivity() {
         resumed = false
         hinge.stop()
         still.blocks.homeInFront = false
+        still.blocks.watcher = null
         still.watch.away()
         handler.removeCallbacks(tick)
         syncBatteryReceiver(wanted = false)
@@ -649,13 +652,7 @@ class HomeActivity : BaseActivity() {
     // --- Sessions ---
 
     fun startSession() {
-        val now = System.currentTimeMillis()
-        val session = FocusSession.pomodoro(
-            now, prefs.pomodoroWork, prefs.pomodoroRest, prefs.pomodoroRounds, prefs.pomodoroLong,
-        )
-        if (prefs.exitRule == ExitRule.PARACHUTE && prefs.parachutes().count == 0 &&
-            session.remaining(now) > FocusSession.LONG_MINUTES * FocusSession.MINUTE
-        ) {
+        if (!Press.start(prefs)) {
             sheet.show(
                 str(R.string.parachute_needed),
                 emptyList(),
@@ -664,7 +661,6 @@ class HomeActivity : BaseActivity() {
             render()
             return
         }
-        prefs.begin(session)
         render()
         tick.run()
     }

@@ -94,7 +94,30 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
+
+        <!-- The launcher shortcut that starts, pauses or resumes the block. Only the launcher can start it. -->
+        <activity
+            android:name=".ui.PressActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <!-- The Quick Settings tile. Android is the only caller. -->
+        <service
+            android:name=".block.FocusTile"
+            android:exported="true"
+            android:icon="@drawable/ic_tile"
+            android:label="@string/focus"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
 
         <activity
             android:name=".ui.SettingsActivity"

@@ -465,4 +465,6 @@
         <item quantity="one">Turned away %d time</item>
         <item quantity="other">Turned away %d times</item>
     </plurals>
+    <string name="shortcut_short">Start or pause</string>
+    <string name="shortcut_long">Start, pause or resume the block</string>
 </resources>
