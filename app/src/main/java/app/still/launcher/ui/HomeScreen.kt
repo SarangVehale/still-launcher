@@ -30,6 +30,7 @@ import app.still.launcher.core.Sound
 import app.still.launcher.data.Prefs
 import app.still.launcher.plural
 import app.still.launcher.str
+import app.still.launcher.tracking
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.Date
@@ -442,8 +443,13 @@ class HomeScreen(val activity: HomeActivity) {
     val agendaExpires get() = if (activity.widgets.current() == null) agenda.expires else Long.MAX_VALUE
 
     fun updateClock() {
-        val pattern = if (DateFormat.is24HourFormat(activity)) "HH:mm" else "h:mm"
-        clock?.text = DateFormat.format(pattern, System.currentTimeMillis()).toString()
+        // Plain digits whatever the language: the figures are drawn from them, and have no others.
+        val now = java.time.LocalTime.now()
+        clock?.text = if (DateFormat.is24HourFormat(activity)) {
+            String.format(Locale.ROOT, "%02d:%02d", now.hour, now.minute)
+        } else {
+            String.format(Locale.ROOT, "%d:%02d", (now.hour + 11) % 12 + 1, now.minute)
+        }
     }
 
     // --- Status line ---
@@ -459,7 +465,7 @@ class HomeScreen(val activity: HomeActivity) {
         }
         fun add(view: TextView) {
             view.typeface = style.strong
-            view.letterSpacing = 0.12f
+            view.letterSpacing = tracking(0.12f)
             view.isAllCaps = true
             line.addView(view)
         }

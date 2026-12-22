@@ -25,6 +25,7 @@ import app.still.launcher.core.Tally
 import app.still.launcher.data.Prefs
 import app.still.launcher.plural
 import app.still.launcher.str
+import app.still.launcher.tracking
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -698,7 +699,7 @@ class StatsTab(private val screen: HomeScreen) {
             tile.addView(screen.text("$value", Type.APP, strong = true))
             tile.addView(screen.caption(name).apply {
                 maxLines = 1
-                letterSpacing = 0.06f
+                letterSpacing = tracking(0.06f)
                 setPadding(0, activity.dp(4), 0, 0)
             })
             tile.contentDescription = if (onClick == null) "$name $value" else str(R.string.streak_open_tower, value)

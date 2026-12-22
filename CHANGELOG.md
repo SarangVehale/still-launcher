@@ -25,8 +25,12 @@ the time.
 - Labels for blocks ("Thesis", "Email"), chosen in the Pomodoro panel. Stats shows the focus time under each
   label for the period on show. Nothing else uses them, and they stay on the phone.
 - The bunny sleeps on the Focus tab between 11 pm and 5 am.
+- Hindi, Marathi and Japanese. Still follows the phone's language; on Android 13 and later it can also be set
+  per app in Android's settings. Not yet read through by a native reader.
 
 ### Changed
+- Small capitals are set without letter spacing in Hindi, Marathi and Japanese, and the clock always uses
+  0 to 9, whatever the language.
 - The home screen now follows a block that the tile pauses or resumes while Still is open.
 - Every word on screen now comes from the app's string resources, ready to be translated. Nothing looks
   different in English, apart from spoken descriptions that now say "1 parachute" and "Tower of 1 block".
