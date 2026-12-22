@@ -1,10 +1,10 @@
 # Readiness for a wider launch
 
-As of 21 December 2026. "Blocks" means it should be done before testers are asked for their time.
+As of 22 December 2026. "Blocks" means it should be done before testers are asked for their time.
 
 | Item | State | Who | Blocks |
 |---|---|---|---|
-| Release the fixes made after 2.16.0 | In review | Maintainer | Yes |
+| Release the fixes made after 2.16.0 | Done: 2.17.0 | | No |
 | Name: an unrelated [Still launcher](https://play.google.com/store/apps/details?id=com.aispectre.still) is on Google Play, so the store title is "Still: Focus Launcher". No trademark register was searched | Decided | | No |
 | Back up the signing key off the build machine and restrict who can read it | Open | Maintainer | Yes |
 | Optional exact alarm for the end signal | Done. Delivered on time in forced idle on Android 10 and 16 | | No |
