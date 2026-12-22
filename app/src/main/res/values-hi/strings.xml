@@ -461,6 +461,11 @@
     <string name="new_label">नया लेबल</string>
     <string name="what_is_this_block_for">यह ब्लॉक किसलिए है? आँकड़े आपका फ़ोकस समय इसके तहत जोड़ते हैं।</string>
     <string name="by_label">लेबल के अनुसार</string>
+    <string name="status_pomodoro">पोमोडोरो</string>
+    <string name="status_paused">रुका हुआ</string>
+    <string name="status_break">ब्रेक</string>
+    <string name="status_focus">फ़ोकस</string>
+    <string name="status_block">ब्लॉक</string>
     <plurals name="opened_today">
         <item quantity="one">आज %d बार खोला गया।</item>
         <item quantity="other">आज %d बार खोला गया।</item>
