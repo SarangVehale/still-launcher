@@ -9,7 +9,13 @@ the time.
 
 ## [Unreleased]
 
+### Added
+- A Quick Settings tile that starts the block, pauses it and picks it up again, and a launcher shortcut
+  (long-press Still's icon in another launcher) that does the same. Neither can end a block, which still
+  costs a parachute and is done in the app. A block that would need a parachute you do not have opens Still.
+
 ### Changed
+- The home screen now follows a block that the tile pauses or resumes while Still is open.
 - Every word on screen now comes from the app's string resources, ready to be translated. Nothing looks
   different in English, apart from spoken descriptions that now say "1 parachute" and "Tower of 1 block".
 

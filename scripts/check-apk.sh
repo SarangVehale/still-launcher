@@ -34,7 +34,7 @@ grep -q 'usesCleartextTraffic(0x[0-9a-f]*)=true' <<<"$manifest" && problem "clea
 
 # Exported entry points: the home screen, and the notification service Android itself binds.
 exported=$(awk '/E: (activity|service|receiver|provider) /{name=""} /A: .*:name\(/{n=$0; sub(/.*="/,"",n); sub(/".*/,"",n); name=n} /exported\(0x[0-9a-f]*\)=true/{print name}' <<<"$manifest" | sort | tr '\n' ' ')
-[[ $exported == "app.still.launcher.block.NotificationGuard app.still.launcher.ui.HomeActivity " ]] \
+[[ $exported == "app.still.launcher.block.FocusTile app.still.launcher.block.NotificationGuard app.still.launcher.ui.HomeActivity " ]] \
   || problem "exported components changed: $exported"
 
 [[ $fail -eq 0 ]] && echo "APK checks passed: $(wc -w <<<"$found") permissions, no network, not debuggable, no backups."

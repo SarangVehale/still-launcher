@@ -18,6 +18,8 @@
 | Every control on Focus, Allowed and Stats has a name and is at least 48 dp | Moto | Pass, measured again for 2.17.1 from the views' real bounds |
 | Dock, Join button and setup note on Home at 48 dp (2.17.1) | Moto, LG | Pass; the note still opens the timer |
 | Words moved into string resources: the text of the Focus tab, the Pomodoro panel, the parachute sheet, every Settings section, Allowed, Stats and a block (running, paused, break, ending), before and after | LG | Identical, apart from a count that my own test blocks changed |
+| Quick Settings tile pressed from another app: started a block (Settings was sent back to Still), paused, resumed and paused again; the open Still followed each change; the block was ended during a break | LG (Android 10) | Pass. `cmd statusbar click-tile` reaches the tile only while Quick Settings is listening, so later presses were not delivered; a press by hand with the panel open, and the Android 12+ background start of the lock service, are still to be checked on the Moto |
+| Launcher shortcut registered (`dumpsys shortcut`) | LG | Present; not pressed, as it can only be started by a launcher |
 | The dock in a running block | LG | Pass for names. An earlier note here gave its icons as 33 dp tall; that was a clipped reading, and the tabs are 62 dp and the dock 56 dp tall |
 
 The chime itself was not listened for, and the phones were on USB. A phone on silent plays nothing by design, and on the LG Do Not Disturb hides the ringer mode, so the chime was not tried there. Not tried: the desk clock turning with the phone on a charger (it follows the motion sensor, which adb cannot set), TalkBack, and battery drain.
