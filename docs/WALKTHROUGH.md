@@ -56,11 +56,15 @@ off in Settings → **Friction and stats**.
 Add the apps you need while working. Phone, messages and camera always open; music apps and
 banking apps stay open unless you switch that off.
 
+For work that needs other apps, make another list: **New list** at the top of the tab, for example Study or Writing. It starts as a copy of the default. Choose a list here or in the Pomodoro panel before a block; a running block keeps the list it began with, and lists cannot be changed during one.
+
 ## 5. Start a block
 <img src="screenshots/focus.png" width="260" alt="The Focus tab with the Pomodoro">
 
 There is one timer, a Pomodoro. Tap the time to change the number of rounds, the focus time and the
-break. Then **Slide to start**.
+break. **Label** names the block (Stats then shows focus time by label) and **List** picks its allowed apps. Then **Slide to start**.
+
+You can also start, pause and resume a block from Still's Quick Settings tile, or from the launcher shortcut (touch and hold Still's icon in another launcher). Neither can end a block. **Scheduled blocks** in the panel opens the Routines tab, where a block can start by itself on set days and times; on Android 12 and later that needs Alarms & reminders allowed.
 
 ## 6. During a block
 <img src="screenshots/block.png" width="260" alt="A running block"> <img src="screenshots/paused.png" width="260" alt="A paused block">
@@ -105,6 +109,8 @@ Type a few letters, or a sum such as `1200*15%`.
 
 Settings has six sections: Blocks, Friction and stats, Appearance, Home screen, Search and gestures, and
 System. Type in the box at the top to find a setting without opening them.
+
+Still is in English, Hindi, Marathi and Japanese and follows the phone's language. On Android 13 and later, Android's Settings → Apps → Still → Language changes it for Still alone.
 
 ## 11. Flip and Fold phones
 

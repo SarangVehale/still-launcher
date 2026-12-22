@@ -4,7 +4,7 @@ As of 22 December 2026. "Blocks" means it should be done before testers are aske
 
 | Item | State | Who | Blocks |
 |---|---|---|---|
-| Release the fixes made after 2.16.0 | Done: 2.17.1, which also rebuilds exactly from its tag | | No |
+| Release the fixes made after 2.16.0 | Done: 2.17.1 and then 2.18.0, which rebuild exactly from their tags | | No |
 | Name: an unrelated [Still launcher](https://play.google.com/store/apps/details?id=com.aispectre.still) is on Google Play, so the store title is "Still: Focus Launcher". No trademark register was searched | Decided | | No |
 | Back up the signing key off the build machine and restrict who can read it | Open | Maintainer | Yes |
 | Optional exact alarm for the end signal | Done. Delivered on time in forced idle on Android 10 and 16 | | No |
