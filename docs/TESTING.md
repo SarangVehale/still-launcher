@@ -23,6 +23,10 @@
 | Pomodoro panel's Scheduled blocks entry turns the Routines tab on and opens it | LG | Pass |
 | Launcher shortcut registered (`dumpsys shortcut`) | LG | Present; not pressed, as it can only be started by a launcher |
 | The dock in a running block | LG | Pass for names. An earlier note here gave its icons as 33 dp tall; that was a clipped reading, and the tabs are 62 dp and the dock 56 dp tall |
+| A second list of allowed apps ("Study", Calculator removed): a block started with it turned Calculator away and let Maps through; the list could not be switched, added or deleted while the block was paused or at the break; deleting it restored the default | LG (Android 10) | Pass. A list given to a routine, and lists on the Moto, were not tried |
+| A label ("thesis") on a block: a 3-minute block showed "thesis 3 min" under By label in Stats Focus; a block of about 80 seconds counted as 0 minutes and showed nothing | LG | Pass; the label stays in Still's saved names, which have no way to remove one |
+| Hindi, Marathi and Japanese, forced with a throwaway build that was not committed: Focus, the Pomodoro panel, Allowed and Stats Focus in all three, Settings and one subpage in Marathi | LG | Read cleanly after two fixes (the block status word was still English; Devanagari vowel signs under weekday letters were cut off). The Moto's per-app language setting was not tried, as it was locked, and the translations have not been read by a native reader |
+| A tablet-sized screen, made by the LG reporting 1440x2560 at 320 dpi (720 dp wide): Focus, Allowed, Stats Focus and Settings upright, and Focus, Allowed and Stats Focus sideways; then reset | LG | Readable and uncut, in the two-column layout; some Stats tiles stretch tall with space around the text. Not a test on a tablet or a Chromebook |
 
 The chime itself was not listened for, and the phones were on USB. A phone on silent plays nothing by design, and on the LG Do Not Disturb hides the ringer mode, so the chime was not tried there. Not tried: the desk clock turning with the phone on a charger (it follows the motion sensor, which adb cannot set), TalkBack, and battery drain.
 

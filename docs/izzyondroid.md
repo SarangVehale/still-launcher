@@ -3,9 +3,7 @@
 [IzzyOnDroid](https://izzyondroid.org/docs/general/AppInclusionPolicy/) takes apps from their
 own releases, so Still's signed APKs on GitHub can be used as they are. Requests are made as
 public issues on [Codeberg](https://codeberg.org/IzzyOnDroid/repodata/issues), with the
-template there. The submitter has to be the developer and answers the questions, including
-the one about how large language models were used in the project, so that part is not filled
-in here.
+template there. The submitter has to be the developer and answers the questions.
 
 What the request would say, from this repository:
 
