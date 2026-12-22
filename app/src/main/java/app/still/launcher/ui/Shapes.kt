@@ -10,6 +10,7 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
+import app.still.launcher.tracking
 import kotlin.math.max
 
 /** An on/off switch: a pill with a square knob that sits left or right. */
@@ -110,7 +111,7 @@ class SlideControl(
         paint.typeface = style.strong
         paint.textAlign = Paint.Align.CENTER
         paint.textSize = context.dp(12).toFloat()
-        paint.letterSpacing = 0.16f
+        paint.letterSpacing = tracking(0.16f)
         canvas.drawText(caption.uppercase(), width / 2f + thumb / 3, height / 2 + paint.textSize * 0.35f, paint)
 
         paint.color = colors.text

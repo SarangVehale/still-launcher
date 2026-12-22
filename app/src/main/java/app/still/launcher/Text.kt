@@ -10,3 +10,10 @@ fun str(id: Int, vararg args: Any): String =
 
 fun plural(id: Int, count: Int, vararg args: Any): String =
     StillApp.instance.resources.getQuantityString(id, count, *args)
+
+/**
+ * Letter spacing for small capitals. Scripts that join their letters (Devanagari) or have no
+ * capitals (Japanese) are set without it, as spacing breaks the joins.
+ */
+fun tracking(base: Float): Float =
+    if (java.util.Locale.getDefault().language in setOf("hi", "mr", "ja")) 0f else base

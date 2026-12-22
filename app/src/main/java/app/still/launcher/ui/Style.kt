@@ -20,6 +20,7 @@ import app.still.launcher.core.Accent
 import app.still.launcher.core.Theme
 import app.still.launcher.core.Typeface
 import app.still.launcher.data.Prefs
+import app.still.launcher.tracking
 
 /**
  * Colours by role. Every screen draws only from these.
@@ -157,7 +158,7 @@ class Style(val context: Context, private val prefs: Prefs) {
     /** Small spaced capitals used for captions, section names and screen titles. */
     fun label(value: String, color: Int = colors.muted) = text(value.uppercase(), Type.LABEL, color).apply {
         typeface = strong
-        letterSpacing = 0.16f
+        letterSpacing = tracking(0.16f)
         if (android.os.Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
     }
 
@@ -218,7 +219,7 @@ class Style(val context: Context, private val prefs: Prefs) {
     fun action(value: String, color: Int = colors.muted, onClick: () -> Unit) =
         button(value.uppercase(), Type.LABEL, color, onClick).apply {
             typeface = strong
-            letterSpacing = 0.16f
+            letterSpacing = tracking(0.16f)
             contentDescription = value
         }
 
