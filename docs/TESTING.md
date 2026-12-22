@@ -15,8 +15,9 @@
 | Opening Settings during a block | LG | Returned to Still |
 | The bunny on a calendar stamp | LG | Pass |
 | Focus, Allowed, Stats and Settings at both sideways rotations | Moto | No crash, nothing off screen; Focus shows the bunny beside the figures |
-| Every control on Focus, Allowed and Stats has a name and is at least 48 dp | Moto | Pass |
-| The dock in a running block | LG | Pass for names; its icons are 33 dp tall, under Material's 48 dp and over WCAG's 24 px |
+| Every control on Focus, Allowed and Stats has a name and is at least 48 dp | Moto | Pass, measured again for 2.17.1 from the views' real bounds |
+| Dock, Join button and setup note on Home at 48 dp (2.17.1) | Moto, LG | Pass; the note still opens the timer |
+| The dock in a running block | LG | Pass for names. An earlier note here gave its icons as 33 dp tall; that was a clipped reading, and the tabs are 62 dp and the dock 56 dp tall |
 
 The chime itself was not listened for, and the phones were on USB. A phone on silent plays nothing by design, and on the LG Do Not Disturb hides the ringer mode, so the chime was not tried there. Not tried: the desk clock turning with the phone on a charger (it follows the motion sensor, which adb cannot set), TalkBack, and battery drain.
 
@@ -81,7 +82,7 @@ on the foldable emulator:
 | Area | Result | How |
 |---|---|---|
 | Screen reader labels | Pass | Every touch target on each main screen has a name |
-| Touch targets of 48 dp | Partly | Dock icons are 46 dp wide (60 tall) so that six fit, and the date line is small |
+| Touch targets of 48 dp | Partly | Measured on both phones for 2.17.1 from the views' real bounds. Under 48 dp: the date line, the "+" that adds an event, and the dock on a phone under 700 dp tall (40 dp wide) |
 | Text at twice the size with a large display | Pass | No names cut off; Stats shortens its app list to keep the chart |
 | Killed by Android with Settings, a sheet or a tab open | Pass | Comes back to the home screen; a block's process is kept alive |
 | Fold, unfold and rotate with Settings open | Pass | No crash |

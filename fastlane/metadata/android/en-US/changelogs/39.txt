@@ -1,0 +1,2 @@
+Bigger touch targets for the dock, the Join button and the setup note on Home.
+Built from nothing, so a clean build gives the same APK.

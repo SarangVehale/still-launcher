@@ -9,6 +9,13 @@ the time.
 
 ## [Unreleased]
 
+## [2.17.1] - 2026-12-22
+
+### Changed
+Bigger touch targets: the dock's icons, the Join button on an event and the setup note on Home
+are now 48 dp.
+This release is built from nothing, so a clean build of it gives the same APK.
+
 ## [2.17.0] - 2026-12-22
 
 ### Changed

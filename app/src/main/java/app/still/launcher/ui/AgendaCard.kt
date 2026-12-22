@@ -115,20 +115,28 @@ class AgendaCard(private val screen: HomeScreen) {
 
         val link = event.link
         if (link != null) {
-            addView(join(link, event, next), LinearLayout.LayoutParams(activity.dp(64), activity.dp(34)).apply {
-                marginStart = activity.dp(10)
+            addView(join(link, event, next), LinearLayout.LayoutParams(activity.dp(72), activity.dp(48)).apply {
+                marginStart = activity.dp(6)
             })
         }
     }
 
-    /** Every meeting's button is the same size; the next one's is filled with the accent. */
-    private fun join(link: String, event: Event, next: Boolean) =
-        screen.text("Join", Type.LABEL, if (next) colors.onAccent else colors.text, strong = true).apply {
+    /**
+     * Every meeting's button is the same size; the next one's is filled with the accent. The
+     * button is 64 by 34 dp, inside a 72 by 48 dp touch target.
+     */
+    private fun join(link: String, event: Event, next: Boolean): View {
+        val pill = screen.text("Join", Type.LABEL, if (next) colors.onAccent else colors.text, strong = true).apply {
             background = style.pressable(if (next) colors.accent else colors.background, activity.dp(17).toFloat())
+            isDuplicateParentStateEnabled = true
+        }
+        return FrameLayout(activity).apply {
             isFocusable = true
             contentDescription = "Join ${event.title}"
             setOnClickListener { activity.openLink(link) }
+            addView(pill, FrameLayout.LayoutParams(activity.dp(64), activity.dp(34), Gravity.CENTER))
         }
+    }
 
     private fun times(event: Event, now: Long): String {
         if (event.allDay) return "All day"

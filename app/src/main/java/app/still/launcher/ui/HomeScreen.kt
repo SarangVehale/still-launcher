@@ -237,7 +237,7 @@ class HomeScreen(val activity: HomeActivity) {
         if (tab !in shown()) tab = Tab.HOME
         val frame = frame()
         frame.addView(topBar(), fixed(TOUCH, top = 0))
-        if (tab == Tab.HOME) notice()?.let { frame.addView(it, fixed(36)) }
+        if (tab == Tab.HOME) notice()?.let { frame.addView(it, fixed(48, top = 0)) }
         val content = column()
         when (tab) {
             Tab.HOME -> homeTab(content)
@@ -349,10 +349,16 @@ class HomeScreen(val activity: HomeActivity) {
             !Blocks.usageAllowed(activity) -> "Phone lock: allow usage access" to activity::openLockSettings
             else -> return null
         }
-        return text(style.withPoint(words), Type.LABEL).apply {
+        // The pill stays 36 dp tall; the touch target around it is the full 48.
+        val pill = text(style.withPoint(words), Type.LABEL).apply {
             background = style.pressable(colors.surface, activity.dp(18).toFloat())
+            isDuplicateParentStateEnabled = true
+        }
+        return FrameLayout(activity).apply {
             isFocusable = true
+            contentDescription = words
             setOnClickListener { action() }
+            addView(pill, FrameLayout.LayoutParams(MATCH, activity.dp(36), Gravity.CENTER))
         }
     }
 
@@ -584,7 +590,7 @@ class HomeScreen(val activity: HomeActivity) {
         val chosen = if (home) AppKey.resolveAll(prefs.favorites, apps) else always.drop(1)
         val shown = chosen.distinct().filter { it.key != phone?.key }
         val side = activity.dp(if (compact) 30 else 34)
-        val cell = activity.dp(if (compact) 40 else 46)
+        val cell = activity.dp(if (compact) 40 else 48)
 
         val icons = row().apply { gravity = Gravity.CENTER_VERTICAL }
         icons.addView(IconView(activity, Icon.SEARCH, colors.text, 20).apply {
