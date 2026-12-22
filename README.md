@@ -221,6 +221,7 @@ Signing and releases: [docs/RELEASING.md](docs/RELEASING.md).
 | [Releasing](docs/RELEASING.md) | Branches, versions, signing |
 | [Contributing](CONTRIBUTING.md) | Setting up and project rules |
 | [F-Droid](docs/fdroid/README.md) | Submission recipe and timing |
+| [Other phones and tablets](docs/DEVICES.md) | Battery settings that keep a block on time, a tester checklist, large screens |
 
 ## Licence
 
