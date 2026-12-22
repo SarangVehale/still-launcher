@@ -14,8 +14,11 @@
 | The same, with Alarms & reminders allowed | Moto Edge 50 Neo, Android 16 | Delivered at the set second, listed as allowed by the permission |
 | Opening Settings during a block | LG | Returned to Still |
 | The bunny on a calendar stamp | LG | Pass |
+| Focus, Allowed, Stats and Settings at both sideways rotations | Moto | No crash, nothing off screen; Focus shows the bunny beside the figures |
+| Every control on Focus, Allowed and Stats has a name and is at least 48 dp | Moto | Pass |
+| The dock in a running block | LG | Pass for names; its icons are 33 dp tall, under Material's 48 dp and over WCAG's 24 px |
 
-The chime itself was not listened for, and the phones were on USB.
+The chime itself was not listened for, and the phones were on USB. A phone on silent plays nothing by design, and on the LG Do Not Disturb hides the ringer mode, so the chime was not tried there. Not tried: the desk clock turning with the phone on a charger (it follows the motion sensor, which adb cannot set), TalkBack, and battery drain.
 
 **The redrawn bunny and rotation**, after 2.16.0, 21 December 2026:
 
@@ -29,7 +32,7 @@ The chime itself was not listened for, and the phones were on USB.
 | Idle bunny recorded at its final frame rate | LG | Breathes, blinks and hops |
 | Processor time a minute on the idle Focus tab, old bunny then new | LG | 4.9 s, 9.1 s |
 
-Not tried: rotation on the Motorola, and the desk clock turned while on a charger. Processor figures elsewhere in this file that were
+Rotation on the Motorola was tried after 2.17.0 (see above); the desk clock turned while on a charger was not. Processor figures elsewhere in this file that were
 taken with animations off leave the bunny out.
 
 **Version 2.16.0 and the fixes after it**, 21 December 2026:
