@@ -1,0 +1,4 @@
+Start, pause and resume a block from a Quick Settings tile or the launcher shortcut.
+Separate lists of allowed apps for blocks that need other apps, and labels that show focus time by label in Stats.
+Hindi, Marathi and Japanese.
+The bunny sleeps at night.

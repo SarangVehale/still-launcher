@@ -9,6 +9,8 @@ the time.
 
 ## [Unreleased]
 
+## [2.18.0] - 2026-12-22
+
 ### Added
 - A Quick Settings tile that starts the block, pauses it and picks it up again, and a launcher shortcut
   (long-press Still's icon in another launcher) that does the same. Neither can end a block, which still

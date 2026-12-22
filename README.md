@@ -33,14 +33,18 @@ New here? Follow the [walkthrough](docs/WALKTHROUGH.md).
 |---|---|
 | **Home** | The time (tap for alarms), date (tap for calendar), battery and next alarm; your calendar for the coming week; a dock with search, up to seven apps and the phone |
 | **Focus** | One Pomodoro: large figures, a dot for each round and **Slide to start**. Tap the time to change rounds, focus and break |
-| **Allowed** | Can be hidden in Settings. The apps that stay open during a block, switches for music (tap its name to choose which apps) and for banking apps, and the three always allowed (phone, messages, camera) |
-| **Routines** | Off unless switched on in Settings. Three blocks that start by themselves: days, start and end |
+| **Allowed** | Can be hidden in Settings. The apps that stay open during a block, switches for music (tap its name to choose which apps) and for banking apps, and the three always allowed (phone, messages, camera). Up to three more lists (Study, Writing) can be made beside the default and chosen before a block |
+| **Routines** | Off unless switched on in Settings (the Pomodoro panel's Scheduled blocks entry does it). Three blocks that start by themselves: days, start, end and which list of allowed apps |
 | **Stats** | A day, week, month or year at a time. **Screen time**: total, bars and the most used apps (needs usage access). **Focus**: focused time, a month calendar with a bunny on each focus day, blocks finished and left early, streak, and which apps were turned away |
 
 Turned sideways, each tab splits into two columns and the tab bar moves to the left. During a
 block, sideways is a full-screen desk clock, which on a charger turns with the phone even with
 rotation locked. While a timer runs and is on show the screen stays
 awake (**Keep the screen on**, under Focus timer).
+
+**Quick start.** Add Still's tile to Quick Settings, or long-press its icon in another launcher, to start, pause and resume a block without opening the app. Neither ends a block; that is done in Still and costs a parachute. In the Pomodoro panel, **Label** names a block (Stats shows focus time by label) and **List** picks which allowed apps it uses.
+
+**Languages.** English, Hindi, Marathi and Japanese, following the phone's language; on Android 13 and later, Android's own app language setting picks one for Still alone. The translations have not yet been read by native readers.
 
 The top left button opens your **tower**: one block for each day in a row with at least 5
 focused minutes. Top right are your parachutes and Settings.
