@@ -461,6 +461,11 @@
     <string name="new_label">新しいラベル</string>
     <string name="what_is_this_block_for">このブロックは何のためですか？統計で、集中した時間をラベルごとに合計します。</string>
     <string name="by_label">ラベル別</string>
+    <string name="status_pomodoro">ポモドーロ</string>
+    <string name="status_paused">一時停止中</string>
+    <string name="status_break">休憩</string>
+    <string name="status_focus">集中</string>
+    <string name="status_block">ブロック</string>
     <plurals name="opened_today">
         <item quantity="other">今日 %d 回開きました。</item>
     </plurals>

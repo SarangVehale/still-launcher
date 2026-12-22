@@ -486,4 +486,9 @@
     <string name="new_label">New label</string>
     <string name="what_is_this_block_for">What is this block for? Stats adds up your focus time under it.</string>
     <string name="by_label">By label</string>
+    <string name="status_pomodoro">pomodoro</string>
+    <string name="status_paused">paused</string>
+    <string name="status_break">break</string>
+    <string name="status_focus">focus</string>
+    <string name="status_block">block</string>
 </resources>

@@ -560,7 +560,7 @@ class HomeScreen(val activity: HomeActivity) {
     }
 
     private fun showIdle() {
-        periodLabel?.text = style.withPoint("pomodoro")
+        periodLabel?.text = style.withPoint(str(R.string.status_pomodoro))
         timeText?.text = String.format(Locale.ROOT, "%02d:00", prefs.pomodoroWork)
         dots?.show(prefs.pomodoroRounds, 0)
         bunny?.show(Bunny.Mood.IDLE, 0)
@@ -803,11 +803,11 @@ class HomeScreen(val activity: HomeActivity) {
         val resting = session.isBreak(now)
         val waiting = session.waiting(now)
         val name = when {
-            session.paused && !waiting -> "paused"
-            resting -> if (session.isLong(now)) str(R.string.long_break_2) else "break"
-            session.pomodoro -> "focus"
+            session.paused && !waiting -> str(R.string.status_paused)
+            resting -> if (session.isLong(now)) str(R.string.long_break_2) else str(R.string.status_break)
+            session.pomodoro -> str(R.string.status_focus)
             // A routine counts down to its end in one stretch.
-            else -> "block"
+            else -> str(R.string.status_block)
         }
         val label = style.withPoint(name)
         if (periodLabel?.text?.toString() != label.toString()) periodLabel?.text = label
