@@ -12,6 +12,7 @@ import app.still.launcher.core.ExitRule
 import app.still.launcher.core.FocusSession
 import app.still.launcher.core.Friction
 import app.still.launcher.core.History
+import app.still.launcher.core.Lists
 import app.still.launcher.core.Parachutes
 import app.still.launcher.core.Routine
 import app.still.launcher.core.ChimeTone
@@ -142,13 +143,85 @@ class Prefs(context: Context) {
     }
 
     // The apps that stay usable during a block. The key is from the days of three bags.
-    var allowed: List<String>
+    /** The default list, which every phone has and the first start-up fills in. */
+    var defaultAllowed: List<String>
         get() = allowedLines
         set(value) {
             allowedLines = value.distinct().take(ALLOWED)
             onBlockChange()
         }
     private var allowedLines by Keys("bag_0")
+
+    /** The apps of the list in use: the running block's, or else the one chosen for the next block. */
+    var allowed: List<String>
+        get() = keysOf(currentList)
+        set(value) {
+            setKeysOf(currentList, value.distinct().take(ALLOWED))
+            onBlockChange()
+        }
+
+    private fun keysOf(slot: Int): List<String> =
+        if (slot == 0) allowedLines
+        else store.getString("list_keys_$slot", "")!!.split('\n').filter { it.isNotEmpty() }
+
+    private fun setKeysOf(slot: Int, keys: List<String>) {
+        if (slot == 0) allowedLines = keys else store.edit().putString("list_keys_$slot", keys.joinToString("\n")).apply()
+    }
+
+    /** The lists that exist, the default (0) first. */
+    val lists: List<Int> get() = Lists.slots(::listName)
+
+    /** What the person called an extra list; empty for the default, which the screen names itself. */
+    fun listName(slot: Int): String = if (slot == 0) "" else store.getString("list_name_$slot", "")!!
+
+    /** True while a block is on: the lists cannot be switched, added or removed, which would be a way out. */
+    val listsLocked get() = store.getBoolean("focus_active", false)
+
+    /** The list in use. A running block keeps the one it began with, whatever is chosen after. */
+    val currentList: Int
+        get() = Lists.resolve(
+            if (listsLocked) store.getInt("focus_list", 0) else store.getInt("list_selected", 0), lists,
+        )
+
+    /** The list the next block will use. */
+    fun selectList(slot: Int): Boolean {
+        if (listsLocked || slot !in lists) return false
+        store.edit().putInt("list_selected", slot).apply()
+        onBlockChange()
+        return true
+    }
+
+    /** Adds a list that starts as a copy of the default, and selects it. Null when there is no room or a block is on. */
+    fun addList(name: String): Int? {
+        val clean = Lists.cleanName(name)
+        if (listsLocked || clean.isEmpty()) return null
+        val slot = Lists.freeSlot(lists) ?: return null
+        store.edit()
+            .putString("list_name_$slot", clean)
+            .putString("list_keys_$slot", allowedLines.joinToString("\n"))
+            .putInt("list_selected", slot)
+            .apply()
+        onBlockChange()
+        return slot
+    }
+
+    fun deleteList(slot: Int): Boolean {
+        if (listsLocked || slot == 0 || slot !in lists) return false
+        val editor = store.edit().remove("list_name_$slot").remove("list_keys_$slot")
+        if (store.getInt("list_selected", 0) == slot) editor.putInt("list_selected", 0)
+        // A routine that used it goes back to the default, so that a new list in its place is not picked up by accident.
+        for (i in 0 until ROUTINES) if (store.getInt("routine_list_$i", 0) == slot) editor.remove("routine_list_$i")
+        editor.apply()
+        onBlockChange()
+        return true
+    }
+
+    /** The list a routine starts its block with. */
+    fun routineList(index: Int): Int = Lists.resolve(store.getInt("routine_list_$index", 0), lists)
+
+    fun setRoutineList(index: Int, slot: Int) {
+        if (slot in lists) store.edit().putInt("routine_list_$index", slot).apply()
+    }
     val hasAllowed get() = store.contains("bag_0")
     /** Music and audiobook apps stay open without being listed. */
     var music by Flag("music", true)
@@ -373,19 +446,22 @@ class Prefs(context: Context) {
         val zone = ZoneId.systemDefault()
         val local = Instant.ofEpochMilli(now).atZone(zone).toLocalDateTime()
         fun millis(time: LocalDateTime) = time.atZone(zone).toInstant().toEpochMilli()
-        val end = (0 until ROUTINES).mapNotNull { index ->
+        // The routine that runs longest sets the end, and its list is the one used.
+        val (end, index) = (0 until ROUTINES).mapNotNull { index ->
             val window = routine(index).window(local) ?: return@mapNotNull null
             millis(window.second).takeIf { millis(window.first) >= store.getLong("routine_armed_$index", 0) }
-        }.maxOrNull() ?: return null
+                ?.let { it to index }
+        }.maxByOrNull { it.first } ?: return null
         val session = FocusSession(now, end)
         if (session.isExpired(now)) return null
-        begin(session, routine = true)
+        begin(session, routine = true, list = routineList(index))
         return session
     }
 
-    fun begin(session: FocusSession, routine: Boolean = false) {
+    fun begin(session: FocusSession, routine: Boolean = false, list: Int = Lists.resolve(store.getInt("list_selected", 0), lists)) {
         store.edit()
             .putBoolean("focus_active", true)
+            .putInt("focus_list", list)
             .putLong("focus_start", session.startAt)
             .putLong("focus_end", session.endAt)
             .putInt("focus_work", session.work)
@@ -458,7 +534,7 @@ class Prefs(context: Context) {
         saveParachutes(parachutes().earn(History.streak(History.byDay(hours), today)))
         store.edit()
             .remove("focus_active").remove("focus_start").remove("focus_end")
-            .remove("focus_work").remove("focus_rest").remove("focus_long").remove("focus_routine").remove("extensions")
+            .remove("focus_work").remove("focus_rest").remove("focus_long").remove("focus_routine").remove("focus_list").remove("extensions")
             .remove("focus_paused").remove("focus_counted")
             .apply()
         onBlockChange()
@@ -517,7 +593,13 @@ class Prefs(context: Context) {
             put("gesture_swipe_left", swipeLeft)
             put("gesture_swipe_right", swipeRight)
             put("gesture_double_tap", doubleTap)
-            put("bag_0", allowed)
+            put("bag_0", allowedLines)
+            for (slot in lists.drop(1)) {
+                put("list_name_$slot", listName(slot))
+                put("list_keys_$slot", keysOf(slot))
+            }
+            put("list_selected", store.getInt("list_selected", 0))
+            for (i in 0 until ROUTINES) put("routine_list_$i", store.getInt("routine_list_$i", 0))
             if (hasFavorites) put("favorites", favorites)
             put("hidden", hidden)
             put("paused", paused)
@@ -569,7 +651,7 @@ class Prefs(context: Context) {
 
     /** Drops stored references to an app that was uninstalled. */
     fun forget(matches: (String) -> Boolean) {
-        if (allowed.any(matches)) allowed = allowed.filterNot(matches)
+        for (slot in lists) if (keysOf(slot).any(matches)) setKeysOf(slot, keysOf(slot).filterNot(matches))
         recents = recents.filterNot(matches)
         if (favorites.any(matches)) favorites = favorites.filterNot(matches)
         if (hidden.any(matches)) hidden = hidden.filterNot(matches)
@@ -667,6 +749,10 @@ class Prefs(context: Context) {
             Field.Keys("pinned", MAX_KEYS), Field.Keys("essentials", MAX_KEYS),
             // A backup from before one list of allowed apps has three bags, merged on restore.
             Field.Keys("bag_0", ALLOWED), Field.Keys("bag_1", ALLOWED), Field.Keys("bag_2", ALLOWED),
+            // Extra lists of allowed apps, and which a routine or the next block uses.
+            *(1..Lists.EXTRA).flatMap { listOf(Field.Text("list_name_$it", Lists::validName), Field.Keys("list_keys_$it", ALLOWED)) }.toTypedArray(),
+            Field.Number("list_selected", (0..Lists.EXTRA).toList()),
+            *(0 until ROUTINES).map { Field.Number("routine_list_$it", (0..Lists.EXTRA).toList()) }.toTypedArray(),
             Field.Number("schema", (1..SCHEMA_VERSION).toList()),
             Field.Number("dark_from", HALF_HOURS), Field.Number("light_from", HALF_HOURS),
             Field.Flag("music"), Field.Flag("pause_opens"), Field.Flag("wait_after_break"), Field.Flag("auto_start"), Field.Flag("chime_repeat"), Field.choice<ChimeTone>("chime_tone"), Field.choice<Sound>("break_sound"), Field.Number("sound_volume", VOLUME_CHOICES), Field.Number("break_volume", VOLUME_CHOICES), Field.Flag("chime"), Field.Flag("vibrate"), Field.Flag("haptics"), Field.Flag("recents_gate"), Field.Keys("banking_off", 100), Field.Keys("music_apps", 100), Field.Flag("banking"), Field.Flag("plain_icons"), Field.Flag("routines_shown"), Field.Flag("allowed_shown"), Field.Flag("desk_charging"), Field.Flag("timer_awake"), Field.Keys("tally", Tally.MAX_ENTRIES),

@@ -2,6 +2,7 @@ package app.still.launcher.ui
 
 import android.annotation.SuppressLint
 import android.graphics.Rect
+import android.graphics.drawable.InsetDrawable
 import android.text.TextUtils
 import android.text.format.DateFormat
 import android.util.TypedValue
@@ -226,6 +227,28 @@ class HomeScreen(val activity: HomeActivity) {
 
     fun figures(color: Int = colors.text, tall: Int = 112) =
         Figures(activity, style, prefs.clockStyle, color, tall)
+
+    fun <T> segmented(items: List<T>, current: T, title: (T) -> String, hold: ((T) -> Unit)? = null, pick: (T) -> Unit): View = row().apply {
+        background = style.card(colors.surface, activity.dp(24).toFloat())
+        val inset = activity.dp(4)
+        // The whole height takes the touch; only the highlight is drawn inset.
+        setPadding(inset, 0, inset, 0)
+        for (item in items) {
+            val selected = item == current
+            addView(text(title(item), Type.BODY, if (selected) colors.surface else colors.muted, true).apply {
+                activity.style.capped(this, Type.BODY)
+                maxLines = 1
+                if (selected) background = InsetDrawable(style.card(colors.text, activity.dp(20).toFloat()), 0, inset, 0, inset)
+                isSelected = selected
+                isFocusable = true
+                setOnClickListener {
+                    it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    pick(item)
+                }
+                if (hold != null) setOnLongClickListener { hold(item); true }
+            }, LinearLayout.LayoutParams(0, MATCH, 1f))
+        }
+    }
 
     fun time(minutes: Int) = String.format(Locale.ROOT, "%02d:%02d", minutes / 60, minutes % 60)
 

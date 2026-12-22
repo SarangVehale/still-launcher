@@ -470,4 +470,13 @@
     <string name="scheduled_blocks">Scheduled blocks</string>
     <string name="scheduled_blocks_next">Scheduled blocks, next %1$s</string>
     <string name="alarm_for_schedule">To start on the minute, Android needs you to allow Alarms &amp; reminders. Tap here to allow it.</string>
+    <string name="default_list">Default</string>
+    <string name="new_list">New list</string>
+    <string name="delete_this_list">Delete this list</string>
+    <string name="name_it_for_example_study">Name it, for example Study or Writing. It starts with the same apps as the default.</string>
+    <string name="delete_list_question">Delete %1$s?</string>
+    <string name="blocks_that_use_it_use_the_default">Blocks and routines that used it will use the default list instead.</string>
+    <string name="delete">Delete</string>
+    <string name="keep">Keep</string>
+    <string name="list_current">List: %1$s</string>
 </resources>

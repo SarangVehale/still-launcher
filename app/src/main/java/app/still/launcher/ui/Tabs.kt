@@ -1,7 +1,6 @@
 package app.still.launcher.ui
 
 import android.annotation.SuppressLint
-import android.graphics.drawable.InsetDrawable
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.TextUtils
@@ -18,6 +17,7 @@ import app.still.launcher.R
 import app.still.launcher.core.AppEntry
 import app.still.launcher.core.AppKey
 import app.still.launcher.core.History
+import app.still.launcher.core.Lists
 import app.still.launcher.core.Period
 import app.still.launcher.core.ScreenTime
 import app.still.launcher.core.Tally
@@ -61,6 +61,49 @@ class AllowedTab(private val screen: HomeScreen) {
                 row.addView(cell(chosen.getOrNull(index), index < cells, editable), screen.across(1f, row))
             }
             grid.addView(row, screen.fixed(if (screen.compact) 76 else 96, top = if (line == 0) 0 else GAP))
+        }
+        val lists = prefs.lists
+        if (lists.size > 1) {
+            left.addView(
+                screen.segmented(
+                    lists, prefs.currentList, { listTitle(prefs, it) },
+                    hold = { if (editable && it != 0) activity.confirmDeleteList(it) },
+                ) {
+                    if (editable) {
+                        prefs.selectList(it)
+                        activity.allowedChanged()
+                    } else {
+                        activity.toast(str(R.string.locked_during_a_block))
+                    }
+                },
+                screen.fixed(48, top = 0),
+            )
+        }
+        if (editable && (lists.size < Lists.EXTRA + 1 || prefs.currentList != 0)) {
+            val actions = screen.row().apply { gravity = Gravity.CENTER_VERTICAL }
+            if (lists.size <= Lists.EXTRA) {
+                actions.addView(
+                    style.text(str(R.string.new_list), Type.LABEL, colors.accent).apply {
+                        typeface = style.strong
+                        gravity = Gravity.CENTER_VERTICAL
+                        setPadding(0, 0, activity.dp(20), 0)
+                        isFocusable = true
+                        setOnClickListener { activity.newList() }
+                    },
+                    LinearLayout.LayoutParams(WRAP, MATCH),
+                )
+            }
+            if (prefs.currentList != 0) {
+                actions.addView(
+                    style.text(str(R.string.delete_this_list), Type.LABEL, colors.muted).apply {
+                        gravity = Gravity.CENTER_VERTICAL
+                        isFocusable = true
+                        setOnClickListener { activity.confirmDeleteList(prefs.currentList) }
+                    },
+                    LinearLayout.LayoutParams(WRAP, MATCH),
+                )
+            }
+            left.addView(actions, screen.fixed(40, top = if (lists.size > 1) 4 else 0))
         }
         left.addView(screen.caption(if (editable) str(R.string.open_during_a_block) else str(R.string.locked_until_the_block_ends)),
             screen.fixed(26, top = 0))
@@ -345,6 +388,22 @@ class RoutinesTab(private val screen: HomeScreen) {
         wheel(str(R.string.end), routine.end, end) { prefs.setRoutine(selected, prefs.routine(selected).copy(end = it)) }
         right.addView(wheels, screen.share(if (screen.wide) 0.4f else 0.18f))
 
+        // With more than one list of allowed apps, each routine says which its block uses.
+        if (prefs.lists.size > 1) {
+            val pick = screen.tile(colors.surface) {
+                val lists = prefs.lists
+                val now = prefs.routineList(selected)
+                prefs.setRoutineList(selected, lists[(lists.indexOf(now) + 1) % lists.size])
+                screen.render()
+            }
+            pick.addView(
+                screen.text(str(R.string.list_current, listTitle(prefs, prefs.routineList(selected))), Type.BODY, colors.text, true).apply {
+                    setPadding(activity.dp(16), activity.dp(14), activity.dp(16), activity.dp(14))
+                },
+                MATCH, WRAP,
+            )
+            right.addView(pick, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(12) })
+        }
         // From Android 12 a start on the minute needs this; without it Android may hold the start back.
         if (!app.still.launcher.block.Blocks.exactTiming(activity)) {
             val ask = screen.tile(colors.raised) { Access.ALARMS.request(activity) }
@@ -532,26 +591,8 @@ class StatsTab(private val screen: HomeScreen) {
         screen.render()
     }
 
-    private fun <T> pill(items: List<T>, current: T, title: (T) -> String, pick: (T) -> Unit): View = screen.row().apply {
-        background = style.card(colors.surface, activity.dp(24).toFloat())
-        val inset = activity.dp(4)
-        // The whole height takes the touch; only the highlight is drawn inset.
-        setPadding(inset, 0, inset, 0)
-        for (item in items) {
-            val selected = item == current
-            addView(screen.text(title(item), Type.BODY, if (selected) colors.surface else colors.muted, true).apply {
-                activity.style.capped(this, Type.BODY)
-                maxLines = 1
-                if (selected) background = InsetDrawable(style.card(colors.text, activity.dp(20).toFloat()), 0, inset, 0, inset)
-                isSelected = selected
-                isFocusable = true
-                setOnClickListener {
-                    it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                    pick(item)
-                }
-            }, LinearLayout.LayoutParams(0, MATCH, 1f))
-        }
-    }
+    private fun <T> pill(items: List<T>, current: T, title: (T) -> String, pick: (T) -> Unit): View =
+        screen.segmented(items, current, title, null, pick)
 
     private fun hero(
         period: Period,

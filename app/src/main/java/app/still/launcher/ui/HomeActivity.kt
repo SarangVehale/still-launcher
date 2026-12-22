@@ -629,6 +629,40 @@ class HomeActivity : BaseActivity() {
         }
     }
 
+    /** Asks for a name, then adds a list that starts as a copy of the default and selects it. */
+    fun newList() {
+        if (isLocked()) return toast(str(R.string.locked_during_a_block))
+        sheet.custom(str(R.string.new_list), str(R.string.name_it_for_example_study)) { column ->
+            val field = EditText(this).apply {
+                style.apply(this, Type.APP, style.colors.text)
+                isSingleLine = true
+                filters = arrayOf(android.text.InputFilter.LengthFilter(app.still.launcher.core.Lists.NAME_LENGTH))
+                background = style.card(style.colors.surface)
+                setPadding(style.inner, dp(16), style.inner, dp(16))
+            }
+            column.addView(field, MATCH, WRAP)
+            column.addView(style.pill(str(R.string.save), filled = true) {
+                getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(field.windowToken, 0)
+                sheet.dismiss()
+                if (prefs.addList(field.text.toString()) != null) allowedChanged()
+            }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(10) })
+            field.requestFocus()
+            field.post { getSystemService(InputMethodManager::class.java).showSoftInput(field, 0) }
+        }
+    }
+
+    fun confirmDeleteList(slot: Int) {
+        if (isLocked() || slot == 0) return
+        sheet.confirm(
+            str(R.string.delete_list_question, prefs.listName(slot)),
+            str(R.string.blocks_that_use_it_use_the_default),
+            str(R.string.delete), str(R.string.keep),
+        ) {
+            prefs.deleteList(slot)
+            allowedChanged()
+        }
+    }
+
     private fun rename(app: AppEntry) = sheet.custom(str(R.string.rename), str(R.string.leave_empty_to_use_the_app)) { column ->
         val field = EditText(this).apply {
             style.apply(this, Type.APP, style.colors.text)
@@ -765,6 +799,17 @@ class HomeActivity : BaseActivity() {
             column.addView(style.button(str(R.string.sound_current, label(prefs.sound)), Type.BODY) {
                 chooseSound()
             }, MATCH, WRAP)
+            // With more than one list of allowed apps, the next block's list is chosen here.
+            if (!isLocked() && prefs.lists.size > 1) {
+                val button = style.button(str(R.string.list_current, listTitle(prefs, prefs.currentList)), Type.BODY) {}
+                button.setOnClickListener {
+                    val lists = prefs.lists
+                    prefs.selectList(lists[(lists.indexOf(prefs.currentList) + 1) % lists.size])
+                    (it as android.widget.TextView).text = str(R.string.list_current, listTitle(prefs, prefs.currentList))
+                    render()
+                }
+                column.addView(button, MATCH, WRAP)
+            }
             // Routines are a tab that is off until asked for; this is where someone looking for them lands.
             if (!isLocked()) {
                 val next = prefs.nextRoutine(System.currentTimeMillis())
