@@ -9,7 +9,7 @@ As of 22 December 2026. "Blocks" means it should be done before testers are aske
 | Back up the signing key off the build machine and restrict who can read it | Open | Maintainer | Yes |
 | Optional exact alarm for the end signal | Done. Delivered on time in forced idle on Android 10 and 16 | | No |
 | Hear the end signal on a real phone on battery, lying still, with Alarms & reminders allowed | Open | Maintainer | Yes |
-| Google Play: upload the signing key, declarations, data safety form, a current demonstration video | Open | Maintainer | Yes |
+| Google Play: upload the signing key, declarations, data safety form and the demonstration video (`docs/play/focus-block.mp4`, re-recorded on 22 December with the current bunny) | Open | Maintainer | Yes |
 | Block force pushes to and deletion of `main`, and require pinned actions | Done | | No |
 | TalkBack and battery drain | Not tested | Maintainer | No |
 | Other makers' phones | Only Motorola and LG tried | Closed test | No |

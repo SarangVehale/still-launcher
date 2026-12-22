@@ -16,9 +16,11 @@ rules, so read the Console's own wording on the day.
 * Listing text, 512 px icon, 1024 x 500 feature graphic and screenshots in
   `fastlane/metadata/android/en-US/`.
 * Video of the foreground service for the declaration: [focus-block.mp4](focus-block.mp4). It shows a
-  block being started, a tap on the settings button in quick settings ending back on Still (Settings
-  starts to open and is sent away), and Android's list of active apps naming Still. If a reviewer asks
-  for a clearer view, record it on a phone by hand, opening an app that is not allowed.
+  block being started, and the Settings app, which is not allowed, being opened and sent back to
+  Still. It then shows a pause, a skip to the break and the block ending. It was recorded on a phone
+  running Android 10, which has no list of active apps, so it does not show one. If a reviewer asks
+  for a clearer view, or for Android's own list of active apps, record it by hand on a newer phone,
+  opening an app that is not allowed.
 
 ## Only the account owner can do these
 
