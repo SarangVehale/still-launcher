@@ -38,7 +38,7 @@ change between versions. None of it has been tried on those phones.
 4. Pause the block: does the phone open? Resume it. Skip to the break and leave it.
 5. In Routines, set one to start about 15 minutes ahead, put another app in front, turn the screen
    off. Does the block start by itself, on time?
-6. Add Still's tile to Quick Settings. Press it to start, pause and resume.
+6. If your version has the Quick Settings tile, add it and press it to start, pause and resume.
 7. Rotate the phone, and fold or unfold it if it does that. Is anything clipped or out of reach?
 8. Note the phone, Android version and anything that went wrong. Do not send screenshots that show
    your calendar or notifications.
