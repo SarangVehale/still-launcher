@@ -18,6 +18,14 @@ the time.
   turns the Routines tab on and opens it, and says when the next one starts. Where Android 12 or later holds
   alarms back, the Routines tab now says that Alarms & reminders is needed to start on the minute.
 
+- Separate lists of allowed apps (up to three more besides the default), for blocks that need other apps,
+  such as Study or Writing. A new list starts as a copy of the default. The next block uses the list chosen
+  in the Allowed tab or the Pomodoro panel, each routine can name its own, and a running block keeps the list
+  it began with; lists cannot be switched, added or removed during a block.
+- Labels for blocks ("Thesis", "Email"), chosen in the Pomodoro panel. Stats shows the focus time under each
+  label for the period on show. Nothing else uses them, and they stay on the phone.
+- The bunny sleeps on the Focus tab between 11 pm and 5 am.
+
 ### Changed
 - The home screen now follows a block that the tile pauses or resumes while Still is open.
 - Every word on screen now comes from the app's string resources, ready to be translated. Nothing looks
