@@ -765,6 +765,26 @@ class HomeActivity : BaseActivity() {
             column.addView(style.button(str(R.string.sound_current, label(prefs.sound)), Type.BODY) {
                 chooseSound()
             }, MATCH, WRAP)
+            // Routines are a tab that is off until asked for; this is where someone looking for them lands.
+            if (!isLocked()) {
+                val next = prefs.nextRoutine(System.currentTimeMillis())
+                val when_ = next?.let {
+                    java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault())
+                        .format(java.time.format.DateTimeFormatter.ofPattern("EEE HH:mm"))
+                }
+                column.addView(
+                    style.button(
+                        if (when_ == null) str(R.string.scheduled_blocks) else str(R.string.scheduled_blocks_next, when_),
+                        Type.BODY,
+                    ) {
+                        sheet.dismiss()
+                        prefs.routinesShown = true
+                        still.blocks.changed()
+                        screen.show(Tab.ROUTINES)
+                    },
+                    MATCH, WRAP,
+                )
+            }
         }
     }
 

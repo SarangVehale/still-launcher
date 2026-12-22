@@ -467,4 +467,7 @@
     </plurals>
     <string name="shortcut_short">Start or pause</string>
     <string name="shortcut_long">Start, pause or resume the block</string>
+    <string name="scheduled_blocks">Scheduled blocks</string>
+    <string name="scheduled_blocks_next">Scheduled blocks, next %1$s</string>
+    <string name="alarm_for_schedule">To start on the minute, Android needs you to allow Alarms &amp; reminders. Tap here to allow it.</string>
 </resources>

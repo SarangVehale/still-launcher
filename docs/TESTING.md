@@ -19,6 +19,8 @@
 | Dock, Join button and setup note on Home at 48 dp (2.17.1) | Moto, LG | Pass; the note still opens the timer |
 | Words moved into string resources: the text of the Focus tab, the Pomodoro panel, the parachute sheet, every Settings section, Allowed, Stats and a block (running, paused, break, ending), before and after | LG | Identical, apart from a count that my own test blocks changed |
 | Quick Settings tile pressed from another app: started a block (Settings was sent back to Still), paused, resumed and paused again; the open Still followed each change; the block was ended during a break | LG (Android 10) | Pass. `cmd statusbar click-tile` reaches the tile only while Quick Settings is listening, so later presses were not delivered; a press by hand with the panel open, and the Android 12+ background start of the lock service, are still to be checked on the Moto |
+| Scheduled block: routine 1 set for 14:45 to 15:15 on a weekday, another app in front, screen off from 14:38 | LG (Android 10) | Started by itself at 14:45 with the screen still off; the lock service was running at 14:46; waking the phone showed Still in front. Android 12 and later need the Moto |
+| Pomodoro panel's Scheduled blocks entry turns the Routines tab on and opens it | LG | Pass |
 | Launcher shortcut registered (`dumpsys shortcut`) | LG | Present; not pressed, as it can only be started by a launcher |
 | The dock in a running block | LG | Pass for names. An earlier note here gave its icons as 33 dp tall; that was a clipped reading, and the tabs are 62 dp and the dock 56 dp tall |
 
