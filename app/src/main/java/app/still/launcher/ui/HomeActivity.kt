@@ -1,56 +1,58 @@
 package app.still.launcher.ui
 
-import app.still.launcher.block.Blocks
-import android.view.WindowManager
-import android.content.pm.ActivityInfo
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.SearchManager
-import android.Manifest
-import android.content.ContentUris
-import android.net.Uri
-import android.provider.CalendarContract
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.provider.AlarmClock
-import android.view.inputmethod.InputMethodManager
-import android.widget.EditText
-import java.util.Date
 import android.app.role.RoleManager
 import android.content.BroadcastReceiver
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.res.Configuration
-import app.still.launcher.core.ScreenShape
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.pm.ShortcutInfo
+import android.content.res.Configuration
 import android.graphics.Rect
+import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.AlarmClock
+import android.provider.CalendarContract
 import android.provider.Settings
 import android.view.Gravity
 import android.view.View
+import android.view.WindowManager
+import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Toast
+import app.still.launcher.R
+import app.still.launcher.block.Blocks
 import app.still.launcher.core.AppEntry
 import app.still.launcher.core.AppKey
+import app.still.launcher.core.Event
 import app.still.launcher.core.ExitRule
 import app.still.launcher.core.FocusSession
 import app.still.launcher.core.GestureAction
 import app.still.launcher.core.Parachutes
+import app.still.launcher.core.ScreenShape
 import app.still.launcher.core.Sound
 import app.still.launcher.core.Theme
 import app.still.launcher.core.Visibility
-import app.still.launcher.core.Event
 import app.still.launcher.data.CalendarSource
 import app.still.launcher.data.Prefs
+import app.still.launcher.str
 import java.time.LocalTime
+import java.util.Date
 
 /** The HOME activity. Search and the tower are layers inside it, not separate screens. */
 class HomeActivity : BaseActivity() {
@@ -178,7 +180,7 @@ class HomeActivity : BaseActivity() {
     }
 
     private fun start(intent: Intent) {
-        runCatching { startActivity(intent) }.onFailure { toast("No app can open this") }
+        runCatching { startActivity(intent) }.onFailure { toast(str(R.string.no_app_can_open_this)) }
     }
 
     /** What stands in the middle of home: the calendar, or one widget from a work app. */
@@ -186,11 +188,11 @@ class HomeActivity : BaseActivity() {
         val choices = widgets.choices()
         val current = widgets.current()
         sheet.custom(
-            "Calendar or widget",
-            "One at a time. Only work apps are listed: mail, calendar, tasks, notes and work chat.",
+            str(R.string.calendar_or_widget),
+            str(R.string.one_at_a_time_only_work),
         ) { column ->
             val calendar = style.column().also { style.tile(it, vertical = 8) }
-            val built = "Still's calendar"
+            val built = str(R.string.still_s_calendar)
             val own = if (current == null) style.withPoint(built) else built
             calendar.addView(style.button(own, Type.APP, style.colors.text) {
                 sheet.dismiss()
@@ -212,11 +214,11 @@ class HomeActivity : BaseActivity() {
                 group to (app.label + " " + app.widgets.joinToString(" ") { it.second })
             }
             if (groups.isEmpty()) {
-                column.addView(style.text("No work app on this phone has a widget.", Type.BODY, style.colors.muted).apply {
+                column.addView(style.text(str(R.string.no_work_app_on_this_phone), Type.BODY, style.colors.muted).apply {
                     setPadding(style.inner, dp(14), style.inner, 0)
                 })
             } else {
-                column.addView(sheet.searchField("Search widgets") { query ->
+                column.addView(sheet.searchField(str(R.string.search_widgets)) { query ->
                     for ((group, words) in groups) group.isVisible(words.contains(query, ignoreCase = true))
                 }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(14) })
             }
@@ -337,9 +339,9 @@ class HomeActivity : BaseActivity() {
         } else if (resumed && !celebrated) {
             celebrated = true
             sheet.show(
-                "Session complete",
+                str(R.string.session_complete),
                 emptyList(),
-                "You saw it through. The focus time is on record.",
+                str(R.string.you_saw_it_through_the_focus),
             )
         }
     }
@@ -504,7 +506,7 @@ class HomeActivity : BaseActivity() {
     private fun blocked(app: AppEntry): Boolean {
         val blocked = apps.loaded && Visibility.visible(apps.apps, isLocked(), allowedKeys())
             .none { it.key == app.key }
-        if (blocked) toast("Not allowed during this block")
+        if (blocked) toast(str(R.string.not_allowed_during_this_block))
         return blocked
     }
 
@@ -529,7 +531,7 @@ class HomeActivity : BaseActivity() {
                 still.watch.opened(app.packageName)
                 remember(app)
             } else {
-                toast("Could not open that shortcut")
+                toast(str(R.string.could_not_open_that_shortcut))
             }
         }
     }
@@ -537,7 +539,7 @@ class HomeActivity : BaseActivity() {
     fun searchWeb(query: String) {
         if (query.isEmpty() || isLocked()) return
         val intent = Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, query)
-        runCatching { startActivity(intent) }.onFailure { toast("No app can search the web") }
+        runCatching { startActivity(intent) }.onFailure { toast(str(R.string.no_app_can_search_the_web)) }
     }
 
     fun launch(app: AppEntry, bounds: Rect? = null) {
@@ -547,23 +549,23 @@ class HomeActivity : BaseActivity() {
                 still.watch.opened(app.packageName)
                 remember(app)
             } else {
-                toast("Could not open ${app.label}")
+                toast(str(R.string.could_not_open, app.label))
                 apps.reload()
             }
         }
     }
 
     fun copy(value: String) {
-        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Result", value))
+        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(str(R.string.result), value))
         // Android 13 and later says so itself.
-        if (Build.VERSION.SDK_INT < 33) toast("Copied $value")
+        if (Build.VERSION.SDK_INT < 33) toast(str(R.string.copied_value, value))
     }
 
     // --- Clock ---
 
     private fun openSystem(intent: Intent) {
         runCatching { startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-            .onFailure { toast("No app for that") }
+            .onFailure { toast(str(R.string.no_app_for_that)) }
     }
 
     fun openClock() = openSystem(Intent(AlarmClock.ACTION_SHOW_ALARMS))
@@ -589,11 +591,11 @@ class HomeActivity : BaseActivity() {
     }
 
     /** Choose an app to stay open during blocks. */
-    fun addAllowed() = openSearch(allApps = true, hint = "Allow during blocks") { app ->
+    fun addAllowed() = openSearch(allApps = true, hint = str(R.string.allow_during_blocks)) { app ->
         val keys = chosenKeys()
         when {
-            app.key in keys -> toast("${app.label} is already allowed")
-            apps.always.any { it.key == app.key } -> toast("${app.label} is always allowed")
+            app.key in keys -> toast(str(R.string.already_allowed, app.label))
+            apps.always.any { it.key == app.key } -> toast(str(R.string.always_allowed, app.label))
             else -> {
                 prefs.allowed = keys + app.key
                 closeSearch()
@@ -613,10 +615,10 @@ class HomeActivity : BaseActivity() {
 
     private fun favoriteKeys() = dockApps().map { it.key }
 
-    fun addFavorite() = openSearch(allApps = true, hint = "Add to the dock") { app ->
+    fun addFavorite() = openSearch(allApps = true, hint = str(R.string.add_to_the_dock)) { app ->
         val keys = favoriteKeys()
         if (app.key in keys) {
-            toast("${app.label} is already in the dock")
+            toast(str(R.string.already_in_dock, app.label))
         } else {
             prefs.favorites = (keys + app.key).take(Prefs.DOCK)
             closeSearch()
@@ -624,7 +626,7 @@ class HomeActivity : BaseActivity() {
         }
     }
 
-    private fun rename(app: AppEntry) = sheet.custom("Rename", "Leave empty to use the app's own name.") { column ->
+    private fun rename(app: AppEntry) = sheet.custom(str(R.string.rename), str(R.string.leave_empty_to_use_the_app)) { column ->
         val field = EditText(this).apply {
             style.apply(this, Type.APP, style.colors.text)
             setText(app.label)
@@ -634,7 +636,7 @@ class HomeActivity : BaseActivity() {
             selectAll()
         }
         column.addView(field, MATCH, WRAP)
-        column.addView(style.pill("Save", filled = true) {
+        column.addView(style.pill(str(R.string.save), filled = true) {
             prefs.setName(app.key, field.text.toString())
             getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(field.windowToken, 0)
             sheet.dismiss()
@@ -655,9 +657,9 @@ class HomeActivity : BaseActivity() {
             session.remaining(now) > FocusSession.LONG_MINUTES * FocusSession.MINUTE
         ) {
             sheet.show(
-                "Parachute needed",
+                str(R.string.parachute_needed),
                 emptyList(),
-                "A block over 3 hours needs a parachute on board. Add one in Settings, or choose a shorter block.",
+                str(R.string.a_block_over_3_hours_needs),
             )
             render()
             return
@@ -689,18 +691,18 @@ class HomeActivity : BaseActivity() {
         val left = prefs.parachutes().count
         if (costs && left == 0) {
             sheet.show(
-                "No parachutes",
+                str(R.string.no_parachutes),
                 emptyList(),
-                "This block ends when its time is up. Calls and your allowed apps stay at hand.",
+                str(R.string.this_block_ends_when_its_time),
             )
             return
         }
         sheet.confirm(
-            if (costs) "Use a parachute?" else "End the block?",
-            if (costs) "You have $left. Only the time already done is counted."
-            else "Only the time already done is counted.",
-            yes = if (costs) "Pull the cord" else "End block",
-            no = "Keep going",
+            if (costs) str(R.string.use_a_parachute) else str(R.string.end_the_block),
+            if (costs) str(R.string.you_have_parachutes, left)
+            else str(R.string.only_the_time_already_done_is),
+            yes = if (costs) str(R.string.pull_the_cord) else str(R.string.end_block),
+            no = str(R.string.keep_going),
         ) {
             prefs.leave(spend = costs)
             render()
@@ -710,7 +712,7 @@ class HomeActivity : BaseActivity() {
     }
 
     fun chooseSound() = sheet.show(
-        "Sound",
+        str(R.string.sound),
         Sound.entries.map { sound ->
             Sheet.Option(sound.name.lowercase().replaceFirstChar { it.uppercase() }, selected = sound == prefs.sound) {
                 prefs.sound = sound
@@ -724,23 +726,20 @@ class HomeActivity : BaseActivity() {
     fun openLockSettings() = Access.USAGE.request(this)
 
     fun explainParachutes() = sheet.show(
-        "Parachutes  ·  ${prefs.parachutes().count}",
+        str(R.string.parachutes_title, prefs.parachutes().count),
         emptyList(),
-        "A parachute ends a block early: pause it, then tap the cross. You start with ${Parachutes.START}, " +
-            "and each full week of your tower adds one. Settings can add more.\n\n" +
-            "Pausing is free: it stops the clock and opens your phone, so that you can use an important app " +
-            "and come back to pick the block up.\n\n" +
-            "To leave blocks freely instead, change Ending early in Settings.",
+        str(R.string.parachutes_explain, Parachutes.START),
     )
 
     /** Rounds, focus and break, changed where the timer is shown. */
     fun choosePomodoro() {
-        sheet.custom("Pomodoro", null, close = "Done") { column ->
+        sheet.custom(str(R.string.pomodoro), null, close = str(R.string.done)) { column ->
             // A longer focus time or break can leave room for fewer rounds, so every figure is redrawn.
             val figures = mutableListOf<() -> Unit>()
+            val minutes = { n: Int -> str(R.string.minutes_short, n) }
             // [off] is what a choice of nothing is called.
-            fun row(name: String, choices: () -> List<Int>, unit: String, read: () -> Int, off: String? = null, save: (Int) -> Unit) {
-                fun shown() = if (read() == 0 && off != null) off else "${read()}$unit"
+            fun row(name: String, choices: () -> List<Int>, unit: (Int) -> String, read: () -> Int, off: String? = null, save: (Int) -> Unit) {
+                fun shown() = if (read() == 0 && off != null) off else unit(read())
                 val value = style.text(shown(), Type.APP, style.colors.text).apply { gravity = Gravity.CENTER }
                 figures.add { value.text = shown() }
                 fun step(by: Int) {
@@ -752,22 +751,22 @@ class HomeActivity : BaseActivity() {
                 }
                 val line = screen.row().apply { gravity = Gravity.CENTER_VERTICAL }
                 line.addView(style.text(name, Type.BODY), LinearLayout.LayoutParams(0, WRAP, 1f))
-                line.addView(style.button("‹", Type.TITLE) { step(-1) }.apply { contentDescription = "$name less" },
+                line.addView(style.button("‹", Type.TITLE) { step(-1) }.apply { contentDescription = str(R.string.name_less, name) },
                     dp(52), dp(52))
                 // At least this wide, so that the arrows do not move, and wider for large text.
                 value.minWidth = dp(92)
                 line.addView(value, WRAP, WRAP)
-                line.addView(style.button("›", Type.TITLE) { step(1) }.apply { contentDescription = "$name more" },
+                line.addView(style.button("›", Type.TITLE) { step(1) }.apply { contentDescription = str(R.string.name_more, name) },
                     dp(52), dp(52))
                 column.addView(line, MATCH, WRAP)
             }
             val fitting = { (1..FocusSession.maxCycles(prefs.pomodoroWork, prefs.pomodoroRest, prefs.pomodoroLong)).toList() }
-            row("Rounds", fitting, "", { prefs.pomodoroRounds }) { prefs.pomodoroCycles = it }
-            row("Focus", { Prefs.WORK_CHOICES }, " min", { prefs.pomodoroWork }) { prefs.pomodoroWork = it }
-            row("Break", { Prefs.REST_CHOICES }, " min", { prefs.pomodoroRest }) { prefs.pomodoroRest = it }
+            row(str(R.string.rounds), fitting, { "$it" }, { prefs.pomodoroRounds }) { prefs.pomodoroCycles = it }
+            row(str(R.string.focus), { Prefs.WORK_CHOICES }, minutes, { prefs.pomodoroWork }) { prefs.pomodoroWork = it }
+            row(str(R.string.break_label), { Prefs.REST_CHOICES }, minutes, { prefs.pomodoroRest }) { prefs.pomodoroRest = it }
             // After every fourth round; 0 leaves it out.
-            row("Long break", { Prefs.LONG_CHOICES }, " min", { prefs.pomodoroLong }, off = "Off") { prefs.pomodoroLong = it }
-            column.addView(style.button("Sound: ${prefs.sound.name.lowercase().replaceFirstChar { it.uppercase() }}", Type.BODY) {
+            row(str(R.string.long_break), { Prefs.LONG_CHOICES }, minutes, { prefs.pomodoroLong }, off = str(R.string.off)) { prefs.pomodoroLong = it }
+            column.addView(style.button(str(R.string.sound_current, label(prefs.sound)), Type.BODY) {
                 chooseSound()
             }, MATCH, WRAP)
         }
@@ -797,7 +796,7 @@ class HomeActivity : BaseActivity() {
         runCatching {
             val bar = getSystemService("statusbar")
             Class.forName("android.app.StatusBarManager").getMethod("expandNotificationsPanel").invoke(bar)
-        }.onFailure { toast("Swipe from the top edge for notifications") }
+        }.onFailure { toast(str(R.string.swipe_from_the_top_edge_for)) }
     }
 
     private fun perform(action: String) {
@@ -816,12 +815,12 @@ class HomeActivity : BaseActivity() {
     }
 
     fun showHomeMenu() = sheet.show(
-        "Still",
+        str(R.string.still),
         listOf(
-            Sheet.Option("Search apps") { openSearch() },
-            Sheet.Option("All apps") { openSearch(allApps = true) },
-            Sheet.Option("Calendar or widget") { editWidgets() },
-            Sheet.Option("Settings") { openSettings() },
+            Sheet.Option(str(R.string.search_apps)) { openSearch() },
+            Sheet.Option(str(R.string.all_apps)) { openSearch(allApps = true) },
+            Sheet.Option(str(R.string.calendar_or_widget)) { editWidgets() },
+            Sheet.Option(str(R.string.settings)) { openSettings() },
         ),
     )
 
@@ -840,16 +839,16 @@ class HomeActivity : BaseActivity() {
             val keys = favoriteKeys()
             val at = keys.indexOf(app.key)
             if (at < 0) {
-                if (keys.size < Prefs.DOCK && app.key != apps.always.firstOrNull()?.key) option("Add to the dock") {
+                if (keys.size < Prefs.DOCK && app.key != apps.always.firstOrNull()?.key) option(str(R.string.add_to_the_dock)) {
                     prefs.favorites = keys + app.key
                     onAppsChanged()
                 }
             } else {
-                if (at > 0) option("Move left in the dock") {
+                if (at > 0) option(str(R.string.move_left_in_the_dock)) {
                     prefs.favorites = keys.toMutableList().apply { add(at - 1, removeAt(at)) }
                     onAppsChanged()
                 }
-                option("Remove from the dock") {
+                option(str(R.string.remove_from_the_dock)) {
                     prefs.favorites = keys - app.key
                     onAppsChanged()
                 }
@@ -858,30 +857,30 @@ class HomeActivity : BaseActivity() {
             if (apps.always.none { it.key == app.key }) {
                 val chosen = chosenKeys()
                 val allowed = app.key in chosen
-                option("Allow during blocks", allowed) {
+                option(str(R.string.allow_during_blocks), allowed) {
                     prefs.allowed = if (allowed) chosen - app.key else chosen + app.key
                     onAppsChanged()
                 }
             }
             val paused = app.key in prefs.paused
-            option("Pause before opening", paused) {
+            option(str(R.string.pause_before_opening), paused) {
                 prefs.paused = if (paused) prefs.paused - app.key else prefs.paused + app.key
             }
             if (apps.isPersonal(app)) {
                 val leftOut = prefs.leftOutOfRecents(app.key)
-                option("Keep out of recent apps", leftOut) {
+                option(str(R.string.keep_out_of_recent_apps), leftOut) {
                     prefs.setLeftOutOfRecents(app.key, !leftOut)
                     if (!leftOut) Toast.makeText(this, swipeAway(app.label), Toast.LENGTH_LONG).show()
                 }
             }
-            option("Rename") { rename(app) }
+            option(str(R.string.rename)) { rename(app) }
             val hidden = app.key in prefs.hidden
-            option(if (hidden) "Unhide" else "Hide from lists") {
+            option(if (hidden) str(R.string.unhide) else str(R.string.hide_from_lists)) {
                 prefs.hidden = if (hidden) prefs.hidden - app.key else prefs.hidden + app.key
                 onAppsChanged()
             }
         }
-        option("App info") { if (!apps.showAppInfo(app)) toast("App info is not available") }
+        option(str(R.string.app_info)) { if (!apps.showAppInfo(app)) toast(str(R.string.app_info_is_not_available)) }
         sheet.show(app.label, options)
     }
 
@@ -927,10 +926,10 @@ object DefaultHome {
         }
         runCatching { activity.startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) }
             .onFailure {
-                Toast.makeText(activity, "Open Android settings and choose a home app", Toast.LENGTH_LONG).show()
+                Toast.makeText(activity, str(R.string.open_android_settings_and_choose_a), Toast.LENGTH_LONG).show()
             }
     }
 }
 
 /** Android keeps a card it already lists, and no launcher can take it away. */
-private fun swipeAway(label: String) = "If $label is already in recent apps, swipe its card away once."
+private fun swipeAway(label: String) = str(R.string.swipe_away, label)

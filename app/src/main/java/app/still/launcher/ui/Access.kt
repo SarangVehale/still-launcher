@@ -10,8 +10,10 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
+import app.still.launcher.R
 import app.still.launcher.block.Blocks
 import app.still.launcher.block.NotificationGuard
+import app.still.launcher.str
 
 /**
  * What Android can let Still use, and how each is asked for. Before anything that reads
@@ -20,64 +22,52 @@ import app.still.launcher.block.NotificationGuard
  * Android's settings can show.
  */
 enum class Access(
-    val title: String,
-    val why: String,
-    private val disclosure: String,
-    private val next: String,
+    private val titleRes: Int,
+    private val whyRes: Int,
+    private val disclosureRes: Int,
+    private val nextRes: Int,
 ) {
     HOME(
-        "Home app",
-        "So Still appears when you press Home, and can bring you back to the timer.",
-        "Still would like to be your home screen: what you see when you press the Home button.\n\n" +
-            "That is how it brings you back to the timer during a focus block. Being your home screen " +
-            "does not let Still collect anything.",
-        "Android will ask you to confirm.",
+        R.string.home_app,
+        R.string.so_still_appears_when_you_press,
+        R.string.still_would_like_to_be_your,
+        R.string.android_will_ask_you_to_confirm,
     ),
     USAGE(
-        "Usage access",
-        "So Still can tell which app you have opened, to block it or ask you to wait.",
-        "Still would like to see which app is open, and for how long you use each app.\n\n" +
-            "During a focus block, if you open an app you have not allowed, Still sends you back to the " +
-            "timer. Outside a block, if you open an app that has a wait from a link or a notification, " +
-            "Still asks first. So, unless you switch this off in Settings, it checks which app is in front " +
-            "whenever your screen is on, even while you are not using Still. It also adds up your screen " +
-            "time for the Stats tab and checks your daily limit.\n\n" +
-            "This stays on your phone. Nothing is sent anywhere.",
-        "The next screen is Android's own switch for Still: turn it on, then press back.",
+        R.string.usage_access,
+        R.string.so_still_can_tell_which_app,
+        R.string.still_would_like_to_see_which,
+        R.string.the_next_screen_is_android_s,
     ),
     CALENDAR(
-        "Calendar",
-        "To show what is coming up this week.",
-        "Still would like to read your calendar, so that it can show what is coming up this week on the " +
-            "home screen, with a Join button for video calls.\n\n" +
-            "It only looks. It never changes your events, and they stay on your phone.",
-        "Android will ask you to allow it.",
+        R.string.calendar,
+        R.string.to_show_what_is_coming_up,
+        R.string.still_would_like_to_read_your,
+        R.string.android_will_ask_you_to_allow,
     ),
     NOTIFICATIONS(
-        "Notification access",
-        "To hide notifications from apps that are not allowed, during a block.",
-        "Still would like to see your notifications, so that during a focus block it can quietly hide " +
-            "the ones from apps you have not allowed, and pause music or video that those apps are playing.\n\n" +
-            "It only notices which app sent each one, and whether it is a call, an alarm or something else. " +
-            "It never reads what they say. Calls and alarms always come through.",
-        "The next screen is Android's own switch for Still: turn it on, then press back.",
+        R.string.notification_access,
+        R.string.to_hide_notifications_from_apps_that,
+        R.string.still_would_like_to_see_your,
+        R.string.the_next_screen_is_android_s,
     ),
     DO_NOT_DISTURB(
-        "Do Not Disturb access",
-        "To keep your phone quiet during a block.",
-        "Still would like to switch on Do Not Disturb while a focus block runs, and switch it off when " +
-            "the block ends. It can also turn the screen grey for that time.\n\n" +
-            "Calls, messages, alarms and music still come through. Still reads none of them.",
-        "The next screen is Android's own switch for Still: turn it on, then press back.",
+        R.string.do_not_disturb_access,
+        R.string.to_keep_your_phone_quiet_during,
+        R.string.still_would_like_to_switch_on,
+        R.string.the_next_screen_is_android_s,
     ),
     ALARMS(
-        "Alarms & reminders",
-        "So the end of a round or a break sounds on time, even with the phone left lying still.",
-        "Still would like to set alarms for an exact time, so that the end of a focus time or a break " +
-            "is not held back while your phone rests.\n\n" +
-            "It is used only for the timer and your routines. It reads nothing.",
-        "The next screen is Android's own switch for Still: turn it on, then press back.",
+        R.string.alarms_reminders,
+        R.string.so_the_end_of_a_round,
+        R.string.still_would_like_to_set_alarms,
+        R.string.the_next_screen_is_android_s,
     );
+
+    val title get() = str(titleRes)
+    val why get() = str(whyRes)
+    private val disclosure get() = str(disclosureRes)
+    private val next get() = str(nextRes)
 
     /** Whether this Android version has the thing to ask for. */
     val offered get() = this != ALARMS || Build.VERSION.SDK_INT >= 31
@@ -105,8 +95,8 @@ enum class Access(
     /** Says in plain words what Still reads, what for and where it stays, and waits for a yes. */
     private fun disclose(activity: BaseActivity) {
         activity.sheet.confirm(
-            "Allow $title?", "$disclosure\n\n$next",
-            yes = "Agree and continue", no = "Not now",
+            str(R.string.allow_title, title), "$disclosure\n\n$next",
+            yes = str(R.string.agree_and_continue), no = str(R.string.not_now),
         ) {
             when (this) {
                 HOME -> DefaultHome.request(activity)
@@ -131,11 +121,9 @@ enum class Access(
     /** What to do when the switch is still off after a visit to it. */
     fun explainRestricted(activity: BaseActivity) {
         activity.sheet.confirm(
-            "$title is still off",
-            "If Android said this is a restricted setting, it is because Still was installed from a " +
-                "downloaded file. Open Still's app info, press the three dots at the top right and choose " +
-                "Allow restricted settings. Then come back and allow it again.",
-            yes = "Open app info", no = "Not now",
+            str(R.string.is_still_off, title),
+            str(R.string.if_android_said_this_is_a),
+            yes = str(R.string.open_app_info), no = str(R.string.not_now),
         ) { activity.open(appInfo(activity)) }
     }
 
@@ -195,7 +183,7 @@ enum class Access(
 /** Opens the first of these that the phone has. */
 fun BaseActivity.open(vararg intents: Intent) {
     if (intents.none { runCatching { startActivity(it) }.isSuccess }) {
-        Toast.makeText(this, "Open Android settings and search for it", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, str(R.string.open_android_settings_and_search_for), Toast.LENGTH_LONG).show()
     }
 }
 

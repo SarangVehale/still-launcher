@@ -8,16 +8,18 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.os.Process
 import android.os.UserManager
-import android.graphics.Color
 import android.util.SizeF
 import android.util.SparseIntArray
 import android.view.MotionEvent
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import app.still.launcher.R
+import app.still.launcher.str
 
 /**
  * A widget from a work app, standing where the calendar card does: one or the other. Its id is
@@ -144,7 +146,7 @@ class Widgets(private val activity: HomeActivity) {
                     runCatching { getApplicationLabel(getApplicationInfo(key.first, 0)).toString() }
                         .getOrDefault(key.first)
                 }
-                val label = if (key.second == Process.myUserHandle()) name else "$name (work)"
+                val label = if (key.second == Process.myUserHandle()) name else str(R.string.name_work, name)
                 App(key.first, label, providers.map { it to it.loadLabel(activity.packageManager) })
             }
             .sortedBy { WORK.indexOf(it.packageName) }
@@ -153,11 +155,9 @@ class Widgets(private val activity: HomeActivity) {
     /** Android asks once whether Still may show widgets; after that they are added directly. */
     fun add(info: AppWidgetProviderInfo) {
         activity.sheet.confirm(
-            "Show this widget?",
-            "A widget is a small window of another app. Still would like to show ${info.loadLabel(activity.packageManager)} " +
-                "on the home screen, in Still's colours where the app allows it.\n\n" +
-                "Android may ask you to allow it. The widget is run by its own app; Still only gives it a place to sit.",
-            yes = "Continue", no = "Not now",
+            str(R.string.show_this_widget),
+            str(R.string.widget_explain, info.loadLabel(activity.packageManager)),
+            yes = str(R.string.continue_label), no = str(R.string.not_now),
         ) { bind(info) }
     }
 
@@ -174,7 +174,7 @@ class Widgets(private val activity: HomeActivity) {
         @Suppress("DEPRECATION")
         runCatching { activity.startActivityForResult(ask, BIND) }.onFailure {
             host.deleteAppWidgetId(pending)
-            activity.toast("This phone does not let launchers add widgets")
+            activity.toast(str(R.string.this_phone_does_not_let_launchers))
         }
     }
 

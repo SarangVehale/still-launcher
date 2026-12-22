@@ -10,6 +10,9 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
+import app.still.launcher.R
+import app.still.launcher.plural
+import app.still.launcher.str
 
 private fun View.click() = Haptics.tap(this)
 
@@ -294,7 +297,7 @@ class Tower(context: Context, private val colors: Colors, private val bricks: In
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
     init {
-        contentDescription = "Tower of $bricks blocks"
+        contentDescription = plural(R.plurals.tower_blocks, bricks, bricks)
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -334,7 +337,7 @@ class Dots(context: Context, private val colors: Colors) : View(context) {
         if (count == this.count && filled == this.filled) return
         this.count = count
         this.filled = filled
-        contentDescription = "$filled of $count rounds done"
+        contentDescription = str(R.string.rounds_done, filled, count)
         invalidate()
     }
 

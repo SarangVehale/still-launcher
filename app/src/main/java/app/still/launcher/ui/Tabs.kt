@@ -1,26 +1,29 @@
 package app.still.launcher.ui
 
-import app.still.launcher.core.Period
-import app.still.launcher.core.ScreenTime
-import android.view.HapticFeedbackConstants
-import android.text.style.RelativeSizeSpan
-import android.text.Spanned
-import android.text.SpannableString
 import android.annotation.SuppressLint
-import android.text.TextUtils
 import android.graphics.drawable.InsetDrawable
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.TextUtils
+import android.text.style.RelativeSizeSpan
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import app.still.launcher.R
 import app.still.launcher.core.AppEntry
-import app.still.launcher.core.Tally
 import app.still.launcher.core.AppKey
 import app.still.launcher.core.History
+import app.still.launcher.core.Period
+import app.still.launcher.core.ScreenTime
+import app.still.launcher.core.Tally
 import app.still.launcher.data.Prefs
+import app.still.launcher.plural
+import app.still.launcher.str
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -59,7 +62,7 @@ class AllowedTab(private val screen: HomeScreen) {
             }
             grid.addView(row, screen.fixed(if (screen.compact) 76 else 96, top = if (line == 0) 0 else GAP))
         }
-        left.addView(screen.caption(if (editable) "Open during a block" else "Locked until the block ends"),
+        left.addView(screen.caption(if (editable) str(R.string.open_during_a_block) else str(R.string.locked_until_the_block_ends)),
             screen.fixed(26, top = 0))
         if (screen.cover) {
             left.addView(grid, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(GAP) })
@@ -78,7 +81,7 @@ class AllowedTab(private val screen: HomeScreen) {
             setPadding(activity.dp(20), 0, activity.dp(12), 0)
         }
         always.addView(
-            screen.caption("Always").apply {
+            screen.caption(str(R.string.always)).apply {
                 gravity = Gravity.START
                 maxLines = 1
             },
@@ -90,11 +93,11 @@ class AllowedTab(private val screen: HomeScreen) {
         }
         right.addView(always, screen.fixed(if (screen.compact) 56 else 72, top = screen.gap(right)))
 
-        right.addView(keepOpen("Music stays open", activity.apps.music, prefs.music, editable, ::chooseMusic) {
+        right.addView(keepOpen(str(R.string.music_stays_open), activity.apps.music, prefs.music, editable, ::chooseMusic) {
             prefs.music = it
         },
             LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(GAP) })
-        right.addView(keepOpen("Banking stays open", activity.apps.bankingOpen, prefs.banking, editable, ::chooseBanking) { prefs.banking = it },
+        right.addView(keepOpen(str(R.string.banking_stays_open), activity.apps.bankingOpen, prefs.banking, editable, ::chooseBanking) { prefs.banking = it },
             LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(GAP) })
         if (screen.wide) right.addView(View(activity), screen.share(1f, top = 0))
     }
@@ -115,7 +118,7 @@ class AllowedTab(private val screen: HomeScreen) {
         setPadding(activity.dp(20), padding, activity.dp(20), padding)
         val names = screen.column().apply {
             addView(style.text(title, Type.BODY).apply { typeface = style.strong })
-            addView(style.text(found.joinToString(", ") { it.label }.ifEmpty { "None found" }, Type.LABEL, colors.muted)
+            addView(style.text(found.joinToString(", ") { it.label }.ifEmpty { str(R.string.none_found) }, Type.LABEL, colors.muted)
                 .apply {
                     maxLines = if (screen.compact) 1 else 2
                     ellipsize = TextUtils.TruncateAt.END
@@ -130,15 +133,15 @@ class AllowedTab(private val screen: HomeScreen) {
             setPadding(activity.dp(12), 0, 0, 0)
         }
         addView(target, activity.dp(76), activity.dp(56))
-        val state = "$title, ${if (on) "on" else "off"}"
+        val state = if (on) str(R.string.title_on, title) else str(R.string.title_off, title)
         fun tap(view: View, action: () -> Unit) {
             view.isFocusable = true
             view.setOnClickListener {
                 Haptics.tap(it)
-                if (editable) action() else activity.toast("Locked during a block")
+                if (editable) action() else activity.toast(str(R.string.locked_during_a_block))
             }
         }
-        names.contentDescription = "Choose which apps"
+        names.contentDescription = str(R.string.choose_which_apps)
         names.minimumHeight = activity.dp(TOUCH)
         target.contentDescription = state
         tap(names, pick)
@@ -151,8 +154,8 @@ class AllowedTab(private val screen: HomeScreen) {
     /** The banking apps found on this phone; ticked ones stay open when banking is on. */
     private fun chooseBanking() {
         val apps = activity.apps.banking
-        val message = if (apps.isEmpty()) "No banking apps found on this phone." else "Ticked apps open during a block."
-        activity.sheet.custom("Banking apps", message, close = "Done") { column ->
+        val message = if (apps.isEmpty()) str(R.string.no_banking_apps_found_on_this) else str(R.string.ticked_apps_open_during_a_block)
+        activity.sheet.custom(str(R.string.banking_apps), message, close = str(R.string.done)) { column ->
             val off = prefs.bankingOff.toMutableSet()
             val list = screen.column().also { style.tile(it, vertical = 8) }
             for (app in apps) {
@@ -175,8 +178,8 @@ class AllowedTab(private val screen: HomeScreen) {
     /** Ticks which audio apps the music switch keeps open. */
     private fun chooseMusic() {
         val apps = activity.apps.audio.distinctBy { it.packageName }
-        val message = if (apps.isEmpty()) "No audio apps found on this phone." else "Ticked apps open during a block."
-        activity.sheet.custom("Music", message, close = "Done") { column ->
+        val message = if (apps.isEmpty()) str(R.string.no_audio_apps_found_on_this) else str(R.string.ticked_apps_open_during_a_block)
+        activity.sheet.custom(str(R.string.music), message, close = str(R.string.done)) { column ->
             val picked = activity.apps.music.mapTo(LinkedHashSet()) { it.packageName }
             val list = screen.column().also { style.tile(it, vertical = 8) }
             for (app in apps) {
@@ -207,7 +210,7 @@ class AllowedTab(private val screen: HomeScreen) {
         }
         if (app == null) {
             slot.addView(screen.text("+", Type.TITLE, colors.muted))
-            slot.contentDescription = "Add an app"
+            slot.contentDescription = str(R.string.add_an_app)
             return slot
         }
         val side = activity.dp(if (screen.compact) 28 else 38)
@@ -274,7 +277,7 @@ class RoutinesTab(private val screen: HomeScreen) {
                 selected = i
                 screen.render()
             }
-            tile.addView(screen.caption("No. ${i + 1}", if (other.enabled) colors.accent else if (i == selected) colors.surface else colors.muted))
+            tile.addView(screen.caption(str(R.string.routine_number, i + 1), if (other.enabled) colors.accent else if (i == selected) colors.surface else colors.muted))
             tile.addView(screen.text(screen.time(other.start), Type.BODY, ink, strong = true).apply {
                 setPadding(0, activity.dp(6), 0, 0)
             })
@@ -286,7 +289,7 @@ class RoutinesTab(private val screen: HomeScreen) {
             activity.routinesChanged()
         }
         toggle.addView(Switch(activity, colors, routine.enabled))
-        toggle.contentDescription = "Routine ${selected + 1} " + if (routine.enabled) "on" else "off"
+        toggle.contentDescription = if (routine.enabled) str(R.string.routine_on, selected + 1) else str(R.string.routine_off, selected + 1)
         pick.addView(toggle, screen.across(1f, pick))
         left.addView(pick, screen.share(if (screen.wide) 0.35f else 0.14f))
 
@@ -294,14 +297,14 @@ class RoutinesTab(private val screen: HomeScreen) {
             background = style.card(colors.surface)
             setPadding(activity.dp(10), activity.dp(12), activity.dp(10), activity.dp(12))
         }
-        val names = listOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
+        val names = listOf(str(R.string.sunday), str(R.string.monday), str(R.string.tuesday), str(R.string.wednesday), str(R.string.thursday), str(R.string.friday), str(R.string.saturday))
         for ((index, name) in names.withIndex()) {
             val on = routine.onDay(index)
             val column = screen.column().apply {
                 gravity = Gravity.CENTER_HORIZONTAL
                 isFocusable = true
                 isSelected = on
-                contentDescription = "$name ${if (on) "on" else "off"}"
+                contentDescription = if (on) str(R.string.name_on, name) else str(R.string.name_off, name)
                 setOnClickListener {
                     prefs.setRoutine(selected, routine.toggled(index))
                     activity.routinesChanged()
@@ -323,7 +326,7 @@ class RoutinesTab(private val screen: HomeScreen) {
             var current = value
             val column = screen.column().apply { background = style.card(colors.surface) }
             // Turning redraws the figures only; the rest is rebuilt when the finger lifts.
-            val wheel = Wheel(activity, colors, vertical = false, "$title time") { delta ->
+            val wheel = Wheel(activity, colors, vertical = false, str(R.string.title_time, title)) { delta ->
                 current = Math.floorMod(current + delta * 15, 24 * 60)
                 figures.text = screen.time(current)
                 save(current)
@@ -338,14 +341,13 @@ class RoutinesTab(private val screen: HomeScreen) {
             })
             wheels.addView(column, screen.across(1f, wheels))
         }
-        wheel("Start", routine.start, start) { prefs.setRoutine(selected, prefs.routine(selected).copy(start = it)) }
-        wheel("End", routine.end, end) { prefs.setRoutine(selected, prefs.routine(selected).copy(end = it)) }
+        wheel(str(R.string.start), routine.start, start) { prefs.setRoutine(selected, prefs.routine(selected).copy(start = it)) }
+        wheel(str(R.string.end), routine.end, end) { prefs.setRoutine(selected, prefs.routine(selected).copy(end = it)) }
         right.addView(wheels, screen.share(if (screen.wide) 0.4f else 0.18f))
 
         right.addView(
             screen.text(
-                "A routine starts a block by itself, such as weekdays 9 to 12. " +
-                    "Needs a parachute unless ending early is free.",
+                str(R.string.a_routine_starts_a_block_by),
                 Type.LABEL, colors.muted,
             ),
             LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(12) },
@@ -427,9 +429,9 @@ class StatsTab(private val screen: HomeScreen) {
             content.addView(screen.tile(colors.surface) {
                 if (off) activity.openSettings() else Access.USAGE.request(activity)
             }.apply {
-                addView(screen.text(if (off) "Screen time is off" else "See your screen time", Type.APP, strong = true))
+                addView(screen.text(if (off) str(R.string.screen_time_is_off) else str(R.string.see_your_screen_time), Type.APP, strong = true))
                 addView(screen.text(
-                    if (off) "Switch it on in Settings, under Friction and stats." else "Touch to give Still usage access.",
+                    if (off) str(R.string.switch_it_on_in_settings_under) else str(R.string.touch_to_give_still_usage_access),
                     Type.BODY, colors.muted,
                 ))
             }, chart())
@@ -456,7 +458,7 @@ class StatsTab(private val screen: HomeScreen) {
     }
 
     /** Screen time, or the focus blocks. */
-    private fun views(): View = pill(listOf(true, false), screenView, { if (it) "Screen time" else "Focus" }) {
+    private fun views(): View = pill(listOf(true, false), screenView, { if (it) str(R.string.screen_time) else str(R.string.focus) }) {
         screenView = it
         picked = -1
         screen.render()
@@ -471,8 +473,8 @@ class StatsTab(private val screen: HomeScreen) {
         })
         return screen.tile(colors.surface).apply {
             setPadding(0, activity.dp(14), 0, activity.dp(16))
-            addView(screen.caption("Most used"))
-            if (top.isEmpty()) addView(screen.text("Nothing recorded yet", Type.BODY, colors.muted), MATCH, WRAP)
+            addView(screen.caption(str(R.string.most_used)))
+            if (top.isEmpty()) addView(screen.text(str(R.string.nothing_recorded_yet), Type.BODY, colors.muted), MATCH, WRAP)
             val longest = top.firstOrNull()?.second ?: 1
             for ((name, minutes) in top) {
                 val label = activity.apps.apps.firstOrNull { it.packageName == name }?.label ?: appName(name)
@@ -500,9 +502,9 @@ class StatsTab(private val screen: HomeScreen) {
                     marginEnd = activity.dp(18)
                 })
             }
-            contentDescription = "Most used: " + top.joinToString { (name, minutes) ->
+            contentDescription = str(R.string.most_used_desc, top.joinToString { (name, minutes) ->
                 "${activity.apps.apps.firstOrNull { it.packageName == name }?.label ?: appName(name)} ${formatMinutes(minutes)}"
-            }
+            })
         }
     }
 
@@ -513,7 +515,7 @@ class StatsTab(private val screen: HomeScreen) {
     }.getOrDefault(packageName.substringAfterLast('.'))
 
     /** Day, Week, Month, Year in one pill. */
-    private fun spans(): View = pill(Period.Span.entries, span, { it.title }) {
+    private fun spans(): View = pill(Period.Span.entries, span, { label(it) }) {
         span = it
         picked = -1
         screen.render()
@@ -569,9 +571,9 @@ class StatsTab(private val screen: HomeScreen) {
             }
         tile.addView(screen.row().apply {
             gravity = Gravity.CENTER_VERTICAL
-            addView(arrow("‹", -1, "Earlier"), activity.dp(56), MATCH)
+            addView(arrow("‹", -1, str(R.string.earlier)), activity.dp(56), MATCH)
             addView(screen.caption(title(period, today)), LinearLayout.LayoutParams(0, WRAP, 1f))
-            addView(arrow("›", 1, "Later"), activity.dp(56), MATCH)
+            addView(arrow("›", 1, str(R.string.later)), activity.dp(56), MATCH)
         }, LinearLayout.LayoutParams(MATCH, activity.dp(TOUCH)).apply { topMargin = activity.dp(4) })
 
         tile.addView(screen.text(large(total), if (screen.compact) Type.TITLE else Type.NUMERAL, strong = true)
@@ -587,14 +589,13 @@ class StatsTab(private val screen: HomeScreen) {
         fun describe() {
             detail.text = when {
                 picked in values.indices -> "${barName(period, picked)}  ·  ${formatMinutes(values[picked])}"
-                days.isEmpty() -> if (screenTime) "Reading your screen time" else "Finish a block and it shows here."
-                total == 0 -> (if (screenTime) "Nothing recorded for this " else "No focus in this ") +
-                    period.span.title.lowercase()
-                period.span == Period.Span.DAY -> "Touch a bar to see its hour"
+                days.isEmpty() -> if (screenTime) str(R.string.reading_your_screen_time) else str(R.string.finish_a_block_and_it_shows)
+                total == 0 -> str(if (screenTime) R.string.nothing_recorded_for else R.string.no_focus_in, label(period.span).lowercase())
+                period.span == Period.Span.DAY -> str(R.string.touch_a_bar_to_see_its)
                 screenTime && days.keys.min() > period.first ->
-                    "${formatMinutes(period.average(days))} a day, recorded from ${format(days.keys.min(), "d MMM")}"
-                screenTime -> "${formatMinutes(period.average(days))} a day"
-                else -> "${formatMinutes(period.average(days))} on a focus day"
+                    str(R.string.a_day_recorded_from, formatMinutes(period.average(days)), format(days.keys.min(), "d MMM"))
+                screenTime -> str(R.string.a_day, formatMinutes(period.average(days)))
+                else -> str(R.string.on_a_focus_day, formatMinutes(period.average(days)))
             }
             chart.contentDescription = "${title(period, today)}, ${formatMinutes(total)}. ${detail.text}"
         }
@@ -630,13 +631,13 @@ class StatsTab(private val screen: HomeScreen) {
                 letterSpacing = 0.06f
                 setPadding(0, activity.dp(4), 0, 0)
             })
-            tile.contentDescription = if (onClick == null) "$name $value" else "Streak $value, open the tower"
+            tile.contentDescription = if (onClick == null) "$name $value" else str(R.string.streak_open_tower, value)
             row.addView(tile, screen.across(1f, row))
         }
-        add(Tally.total(tally, Tally.DONE), "Finished")
-        add(Tally.total(tally, Tally.LEFT), "Left early")
+        add(Tally.total(tally, Tally.DONE), str(R.string.finished))
+        add(Tally.total(tally, Tally.LEFT), str(R.string.left_early))
         // The streak is about now, whatever period is on show; it opens the tower.
-        add(History.streak(days, today), "Streak ›") { activity.openTower() }
+        add(History.streak(days, today), str(R.string.streak)) { activity.openTower() }
         return row
     }
 
@@ -653,7 +654,7 @@ class StatsTab(private val screen: HomeScreen) {
             "$label: ${reason.text}"
         }
         return screen.tile(colors.surface).apply {
-            addView(screen.caption("Opened for, ${given.size} ${if (given.size == 1) "time" else "times"}"))
+            addView(screen.caption(plural(R.plurals.opened_for, given.size, given.size)))
             addView(screen.text(names, Type.BODY, strong = true).apply {
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
@@ -670,8 +671,8 @@ class StatsTab(private val screen: HomeScreen) {
             "$label $count"
         }
         return screen.tile(colors.surface).apply {
-            addView(screen.caption("Turned away $times ${if (times == 1) "time" else "times"}"))
-            addView(screen.text(names.ifEmpty { "Nothing to turn away" }, Type.BODY, strong = true).apply {
+            addView(screen.caption(plural(R.plurals.turned_away, times, times)))
+            addView(screen.text(names.ifEmpty { str(R.string.nothing_to_turn_away) }, Type.BODY, strong = true).apply {
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
                 setPadding(activity.dp(16), activity.dp(6), activity.dp(16), 0)
@@ -683,21 +684,21 @@ class StatsTab(private val screen: HomeScreen) {
 
     private fun title(period: Period, today: LocalDate): String = when (period.span) {
         Period.Span.DAY -> when (period.first) {
-            today -> "Today"
-            today.minusDays(1) -> "Yesterday"
+            today -> str(R.string.today)
+            today.minusDays(1) -> str(R.string.yesterday)
             else -> format(period.first, "EEE d MMM")
         }
         Period.Span.WEEK -> when {
-            today in period -> "This week"
-            today.minusWeeks(1) in period -> "Last week"
-            else -> "${format(period.first, "d MMM")} to ${format(period.last, "d MMM")}"
+            today in period -> str(R.string.this_week)
+            today.minusWeeks(1) in period -> str(R.string.last_week)
+            else -> str(R.string.date_to_date, format(period.first, "d MMM"), format(period.last, "d MMM"))
         }
         Period.Span.MONTH -> format(period.first, "MMMM yyyy")
         Period.Span.YEAR -> period.first.year.toString()
     }
 
     private fun barName(period: Period, index: Int): String = when (period.span) {
-        Period.Span.DAY -> "$index:00 to ${index + 1}:00"
+        Period.Span.DAY -> str(R.string.hour_to_hour, index, index + 1)
         Period.Span.WEEK, Period.Span.MONTH -> format(period.first.plusDays(index.toLong()), "EEE d MMM")
         Period.Span.YEAR -> format(period.first.plusMonths(index.toLong()), "MMMM")
     }
@@ -713,7 +714,7 @@ class StatsTab(private val screen: HomeScreen) {
     /** The total with its units set small beside the figures. */
     private fun large(minutes: Int): CharSequence {
         val text = SpannableString(formatMinutes(minutes))
-        for (unit in Regex("[a-z]+").findAll(text)) {
+        for (unit in Regex("[\\p{L}\\p{M}]+").findAll(text)) {
             text.setSpan(RelativeSizeSpan(0.5f), unit.range.first, unit.range.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         return text
@@ -721,7 +722,7 @@ class StatsTab(private val screen: HomeScreen) {
 }
 
 fun formatMinutes(minutes: Int) =
-    if (minutes < 60) "$minutes min" else "${minutes / 60} h ${minutes % 60} min"
+    if (minutes < 60) str(R.string.minutes_short, minutes) else str(R.string.hours_minutes, minutes / 60, minutes % 60)
 
 /** The tower: one block for each day in a row, with the totals below. */
 fun towerView(activity: BaseActivity, onBack: () -> Unit): View {
@@ -741,7 +742,7 @@ fun towerView(activity: BaseActivity, onBack: () -> Unit): View {
     column.addView(IconView(activity, Icon.BACK, colors.text).apply {
         background = style.pressable(colors.surface, activity.dp(22).toFloat())
         isFocusable = true
-        contentDescription = "Back"
+        contentDescription = str(R.string.back)
         setOnClickListener { onBack() }
     }, activity.dp(TOUCH), activity.dp(TOUCH))
 
@@ -752,7 +753,7 @@ fun towerView(activity: BaseActivity, onBack: () -> Unit): View {
     val figures = Figures(activity, style, activity.prefs.clockStyle, colors.accent, tall = 96)
     figures.text = streak.toString()
     numbers.addView(figures, MATCH, activity.dp(if (sideways) 90 else 120))
-    numbers.addView(style.label("Days in a row").apply { gravity = Gravity.CENTER }, MATCH, WRAP)
+    numbers.addView(style.label(str(R.string.days_in_a_row)).apply { gravity = Gravity.CENTER }, MATCH, WRAP)
     val tower = Tower(activity, colors, streak)
     if (sideways) {
         body.orientation = LinearLayout.HORIZONTAL
@@ -780,15 +781,15 @@ fun towerView(activity: BaseActivity, onBack: () -> Unit): View {
         }, LinearLayout.LayoutParams(0, WRAP, 1f).apply { if (row.childCount > 0) marginStart = activity.dp(GAP) })
     }
     val first = LinearLayout(activity)
-    stat(first, formatMinutes(days.values.maxOrNull() ?: 0), "Best day")
-    stat(first, formatMinutes(total), "Total time")
+    stat(first, formatMinutes(days.values.maxOrNull() ?: 0), str(R.string.best_day))
+    stat(first, formatMinutes(total), str(R.string.total_time))
     numbers.addView(first, MATCH, WRAP)
     val second = LinearLayout(activity)
-    stat(second, if (active == 0) "0" else "${total / active}", "Avg min / day")
-    stat(second, "${History.tallest(days)}", "Tallest tower")
+    stat(second, if (active == 0) "0" else "${total / active}", str(R.string.avg_min_day))
+    stat(second, "${History.tallest(days)}", str(R.string.tallest_tower))
     numbers.addView(second, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(GAP) })
     numbers.addView(
-        style.text("A day with ${History.BRICK_MINUTES} minutes of focus adds a block.", Type.LABEL, colors.muted)
+        style.text(str(R.string.brick_rule, History.BRICK_MINUTES), Type.LABEL, colors.muted)
             .apply { gravity = Gravity.CENTER },
         LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(12) },
     )

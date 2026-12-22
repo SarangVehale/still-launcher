@@ -33,6 +33,7 @@ import app.still.launcher.core.Calculator
 import app.still.launcher.core.LetterIndex
 import app.still.launcher.core.SearchEngine
 import app.still.launcher.core.Visibility
+import app.still.launcher.str
 
 /** Icons here are drawn without colour so that a long list stays calm. */
 private val MONOCHROME = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) })
@@ -85,11 +86,11 @@ class SearchView(
         orientation = VERTICAL
         setBackgroundColor(colors.background)
         isClickable = true
-        if (Build.VERSION.SDK_INT >= 28) accessibilityPaneTitle = "Search"
+        if (Build.VERSION.SDK_INT >= 28) accessibilityPaneTitle = str(R.string.search)
 
         field = EditText(activity).apply {
             style.apply(this, Type.APP * 1.15f, colors.text)
-            hint = if (pick == null) "Search" else pickHint ?: "Choose an app"
+            hint = if (pick == null) str(R.string.search) else pickHint ?: str(R.string.choose_an_app)
             setHintTextColor(colors.muted)
             highlightColor = colors.raised
             background = null
@@ -120,7 +121,7 @@ class SearchView(
         val close = style.button("✕", Type.BODY, colors.text) { activity.closeSearch() }.apply {
             gravity = Gravity.CENTER
             if (!flat) background = style.pressable(colors.raised, activity.dp(24).toFloat())
-            contentDescription = "Close search and return home"
+            contentDescription = str(R.string.close_search_and_return_home)
         }
         val bar = LinearLayout(activity).apply {
             gravity = Gravity.CENTER_VERTICAL
@@ -305,12 +306,12 @@ class SearchView(
 
         val focus = activity.isLocked()
         val message = when {
-            !activity.apps.loaded -> "Loading apps…"
+            !activity.apps.loaded -> str(R.string.loading_apps)
             results.isNotEmpty() -> null
             typing && Calculator.solve(query) != null -> null
-            (typing || allApps) && focus -> "Nothing to show. Only allowed apps are listed during a block."
-            typing -> if (pick == null) "No apps match. The Go key searches the web." else "No apps match."
-            allApps -> "No apps found."
+            (typing || allApps) && focus -> str(R.string.nothing_to_show_only_allowed_apps)
+            typing -> if (pick == null) str(R.string.no_apps_match_the_go_key) else str(R.string.no_apps_match)
+            allApps -> str(R.string.no_apps_found)
             else -> null
         }
         empty.text = message ?: ""
@@ -329,10 +330,10 @@ class SearchView(
             actions.addView(view, LayoutParams(WRAP, activity.dp(44)).apply { marginEnd = activity.dp(8) })
         }
 
-        if (focus) add(style.label("Locked").apply { text = style.withPoint("ALLOWED ONLY") })
+        if (focus) add(style.label(str(R.string.locked)).apply { text = style.withPoint(str(R.string.allowed_only)) })
         if (typing && pick == null) {
             Calculator.solve(query)?.let { sum ->
-                add(style.button("=  $sum", Type.APP) { activity.copy(sum) }.apply { contentDescription = "Copy $sum" })
+                add(style.button("=  $sum", Type.APP) { activity.copy(sum) }.apply { contentDescription = str(R.string.copy_sum, sum) })
             }
             results.firstOrNull()?.let { best ->
                 val found = shortcuts.getOrPut(best.key) { activity.shortcuts(best, SEARCH_SHORTCUTS) }
@@ -345,18 +346,18 @@ class SearchView(
                 }
             }
             // Leaving for a browser is not something Focus should offer.
-            if (!focus) add(style.action("Web ↗") { searchWeb() }.apply { contentDescription = "Search the web" })
+            if (!focus) add(style.action(str(R.string.web)) { searchWeb() }.apply { contentDescription = str(R.string.search_the_web) })
         } else if (showingRecent) {
-            add(style.label("Recent"))
+            add(style.label(str(R.string.recent)))
         }
         val allActive = allApps && !typing
-        add(style.action(if (allActive) "All apps  ${visible.size}" else "All apps", if (allActive) colors.text else colors.muted) {
+        add(style.action(if (allActive) str(R.string.all_apps_count, visible.size) else str(R.string.all_apps), if (allActive) colors.text else colors.muted) {
             toggleAllApps()
         }.apply {
-            if (allActive) text = style.withPoint("ALL APPS  ${visible.size}")
+            if (allActive) text = style.withPoint(str(R.string.all_apps_count, visible.size).uppercase())
             isSelected = allActive
             contentDescription =
-                if (allActive) "All apps, ${visible.size}, shown. Tap to hide." else "Show all apps"
+                if (allActive) str(R.string.all_apps_shown, visible.size) else str(R.string.show_all_apps)
         })
     }
 

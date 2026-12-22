@@ -9,6 +9,10 @@ the time.
 
 ## [Unreleased]
 
+### Changed
+- Every word on screen now comes from the app's string resources, ready to be translated. Nothing looks
+  different in English, apart from spoken descriptions that now say "1 parachute" and "Tower of 1 block".
+
 ## [2.17.1] - 2026-12-22
 
 ### Changed

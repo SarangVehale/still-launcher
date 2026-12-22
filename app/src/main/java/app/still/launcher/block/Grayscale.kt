@@ -1,5 +1,6 @@
 package app.still.launcher.block
 
+import android.annotation.TargetApi
 import android.app.AutomaticZenRule
 import android.app.NotificationManager
 import android.content.ComponentName
@@ -8,8 +9,9 @@ import android.net.Uri
 import android.os.Build
 import android.service.notification.Condition
 import android.service.notification.ZenDeviceEffects
-import android.annotation.TargetApi
+import app.still.launcher.R
 import app.still.launcher.data.Prefs
+import app.still.launcher.str
 import app.still.launcher.ui.HomeActivity
 
 /**
@@ -45,7 +47,7 @@ class Grayscale(private val context: Context, private val prefs: Prefs) {
 
     private fun setState(state: Int) {
         val id = rule()
-        manager.setAutomaticZenRuleState(id, Condition(condition, "Block", state))
+        manager.setAutomaticZenRuleState(id, Condition(condition, str(R.string.block), state))
     }
 
     private fun rule(): String {

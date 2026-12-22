@@ -7,9 +7,11 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import app.still.launcher.R
 import app.still.launcher.core.Agenda
 import app.still.launcher.core.Day
 import app.still.launcher.core.Event
+import app.still.launcher.str
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -47,7 +49,7 @@ class AgendaCard(private val screen: HomeScreen) {
             for (event in day.events) list.addView(row(event, event === next, now), MATCH, WRAP)
         }
         if (events != null && days.isEmpty()) {
-            list.addView(screen.text("Nothing in the next 7 days", Type.BODY, colors.muted).apply {
+            list.addView(screen.text(str(R.string.nothing_in_the_next_7_days), Type.BODY, colors.muted).apply {
                 setPadding(0, activity.dp(24), 0, 0)
             }, MATCH, WRAP)
         }
@@ -61,7 +63,7 @@ class AgendaCard(private val screen: HomeScreen) {
 
         val add = screen.text("+", Type.TITLE).apply {
             isFocusable = true
-            contentDescription = "New event"
+            contentDescription = str(R.string.new_event)
             setOnClickListener { activity.newEvent() }
         }
         return FrameLayout(activity).apply {
@@ -77,16 +79,16 @@ class AgendaCard(private val screen: HomeScreen) {
     }
 
     private fun invitation() = screen.tile(colors.surface) { activity.allowCalendar() }.apply {
-        addView(screen.text("Show your calendar", Type.BODY, strong = true))
-        addView(screen.text("Every account synced to this phone. Nothing leaves it.", Type.LABEL, colors.muted).apply {
+        addView(screen.text(str(R.string.show_your_calendar), Type.BODY, strong = true))
+        addView(screen.text(str(R.string.every_account_synced_to_this_phone), Type.LABEL, colors.muted).apply {
             setPadding(style.inner, activity.dp(6), style.inner, 0)
         })
     }
 
     private fun heading(day: Day, today: LocalDate) = style.label(
         when (day.date) {
-            today -> "Today"
-            today.plusDays(1) -> "Tomorrow"
+            today -> str(R.string.today)
+            today.plusDays(1) -> str(R.string.tomorrow)
             else -> day.date.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault()))
         },
         if (day.date == today) colors.text else colors.muted,
@@ -126,22 +128,22 @@ class AgendaCard(private val screen: HomeScreen) {
      * button is 64 by 34 dp, inside a 72 by 48 dp touch target.
      */
     private fun join(link: String, event: Event, next: Boolean): View {
-        val pill = screen.text("Join", Type.LABEL, if (next) colors.onAccent else colors.text, strong = true).apply {
+        val pill = screen.text(str(R.string.join), Type.LABEL, if (next) colors.onAccent else colors.text, strong = true).apply {
             background = style.pressable(if (next) colors.accent else colors.background, activity.dp(17).toFloat())
             isDuplicateParentStateEnabled = true
         }
         return FrameLayout(activity).apply {
             isFocusable = true
-            contentDescription = "Join ${event.title}"
+            contentDescription = str(R.string.join_event, event.title)
             setOnClickListener { activity.openLink(link) }
             addView(pill, FrameLayout.LayoutParams(activity.dp(64), activity.dp(34), Gravity.CENTER))
         }
     }
 
     private fun times(event: Event, now: Long): String {
-        if (event.allDay) return "All day"
+        if (event.allDay) return str(R.string.all_day)
         val format = DateFormat.getTimeFormat(activity)
         val range = "${format.format(Date(event.begin))} – ${format.format(Date(event.end))}"
-        return if (event.begin <= now) "Now · $range" else range
+        return if (event.begin <= now) str(R.string.now_range, range) else range
     }
 }
