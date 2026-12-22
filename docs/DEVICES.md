@@ -47,8 +47,9 @@ change between versions. None of it has been tried on those phones.
 
 Still has layouts for upright, sideways and cover screens, and sizes them from the space it has,
 not from the kind of device. I checked a tablet-sized screen only by making the LG pretend to be
-one with `wm size` and `wm density`, then putting both back. That shows the layout holds; it is
-not a test on a tablet. Chromebooks run Android apps, but they handle launchers in their own way,
+one with `wm size` and `wm density` (1440x2560 at 320 dpi), then putting both back. Focus, Allowed,
+Stats and Settings were readable and uncut upright, and the first three sideways, in the two-column
+layout; some Stats tiles stretch tall. It is not a test on a tablet. Chromebooks run Android apps, but they handle launchers in their own way,
 so I do not call them supported.
 
 ## Watches
