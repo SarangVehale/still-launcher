@@ -14,6 +14,10 @@ the time.
   (long-press Still's icon in another launcher) that does the same. Neither can end a block, which still
   costs a parachute and is done in the app. A block that would need a parachute you do not have opens Still.
 
+- Scheduled blocks can be found where the timer is: the Pomodoro panel has a Scheduled blocks entry that
+  turns the Routines tab on and opens it, and says when the next one starts. Where Android 12 or later holds
+  alarms back, the Routines tab now says that Alarms & reminders is needed to start on the minute.
+
 ### Changed
 - The home screen now follows a block that the tile pauses or resumes while Still is open.
 - Every word on screen now comes from the app's string resources, ready to be translated. Nothing looks

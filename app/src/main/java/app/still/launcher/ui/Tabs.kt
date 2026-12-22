@@ -345,6 +345,17 @@ class RoutinesTab(private val screen: HomeScreen) {
         wheel(str(R.string.end), routine.end, end) { prefs.setRoutine(selected, prefs.routine(selected).copy(end = it)) }
         right.addView(wheels, screen.share(if (screen.wide) 0.4f else 0.18f))
 
+        // From Android 12 a start on the minute needs this; without it Android may hold the start back.
+        if (!app.still.launcher.block.Blocks.exactTiming(activity)) {
+            val ask = screen.tile(colors.raised) { Access.ALARMS.request(activity) }
+            ask.addView(
+                screen.text(str(R.string.alarm_for_schedule), Type.LABEL, colors.text).apply {
+                    setPadding(activity.dp(16), activity.dp(12), activity.dp(16), activity.dp(12))
+                },
+                MATCH, WRAP,
+            )
+            right.addView(ask, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(12) })
+        }
         right.addView(
             screen.text(
                 str(R.string.a_routine_starts_a_block_by),
