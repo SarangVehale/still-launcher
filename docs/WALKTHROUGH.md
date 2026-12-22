@@ -1,10 +1,10 @@
 # Walkthrough
 
-The screenshots use sample data on an emulator.
+The Home screenshot and the first moment of the video use sample data. The rest were taken on a phone, on screens that show nothing personal.
 
-<a href="media/still-walkthrough.mp4"><img src="media/still-walkthrough.gif" width="260" alt="A short walkthrough: Home, search, Settings, Stats, the wait and a block"></a>
+<a href="media/still-walkthrough.mp4"><img src="media/still-walkthrough.gif" width="260" alt="A short walkthrough: Home, a block with a search, an app sent back, a pause and a break, Stats and Settings"></a>
 
-A video of about a minute and a half: Home, search, searching Settings, the widget list, Stats and the tower, the wait before an app opens, and a block with a pause. Select it for the full-quality version.
+A video of about a minute and a quarter: Home, a block starting, a search for an allowed app, an app that is not allowed being sent back, a pause, the break and ending it, Stats for focus time, and Settings. Select it for the full-quality version.
 
 ## 1. First run
 Install the APK, open **Still**, tap **Set as default launcher** and confirm.
