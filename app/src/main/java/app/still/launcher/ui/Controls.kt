@@ -286,7 +286,7 @@ class Bars(context: Context, private val colors: Colors) : View(context) {
             canvas.drawRoundRect(x, foot - tall, x + wide, foot, round, round, paint)
             paint.color = if (i == selected) colors.accent else colors.muted
             val label = labels.getOrElse(i) { "" }
-            if (label.isNotEmpty()) canvas.drawText(label, x + wide / 2, height - context.dp(1).toFloat(), paint)
+            if (label.isNotEmpty()) canvas.drawText(label, x + wide / 2, height - paint.descent(), paint)
         }
     }
 }
