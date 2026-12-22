@@ -19,6 +19,7 @@ import android.os.Looper
 import android.os.PowerManager
 import app.still.launcher.R
 import app.still.launcher.StillApp
+import app.still.launcher.str
 import app.still.launcher.ui.HomeActivity
 
 /**
@@ -96,14 +97,14 @@ class LockService : Service() {
     private fun notification(): Notification {
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Block running", NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CHANNEL, str(R.string.block_running), NotificationManager.IMPORTANCE_LOW),
         )
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, HomeActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
         )
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_foreground)
-            .setContentTitle("Block running")
+            .setContentTitle(str(R.string.block_running))
             .setContentIntent(open)
             .setOngoing(true)
             .build()

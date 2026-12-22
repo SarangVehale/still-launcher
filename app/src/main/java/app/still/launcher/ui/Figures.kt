@@ -5,8 +5,10 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.view.View
+import app.still.launcher.R
 import app.still.launcher.core.ClockStyle
 import app.still.launcher.core.Glyphs
+import app.still.launcher.str
 import kotlin.math.min
 
 /**
@@ -147,7 +149,7 @@ class Wordmark(context: Context, private val colors: Colors) : View(context) {
     private val columns = Glyphs.WORDMARK.sumOf { it[0].length } + Glyphs.WORDMARK.size - 1
 
     init {
-        contentDescription = "Still"
+        contentDescription = str(R.string.still)
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) =

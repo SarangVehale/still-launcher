@@ -1,7 +1,6 @@
 package app.still.launcher.ui
 
 import android.annotation.SuppressLint
-import app.still.launcher.core.ScreenShape
 import android.graphics.Rect
 import android.text.TextUtils
 import android.text.format.DateFormat
@@ -18,25 +17,32 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextClock
 import android.widget.TextView
+import app.still.launcher.R
 import app.still.launcher.block.Blocks
 import app.still.launcher.core.AppEntry
 import app.still.launcher.core.AppKey
 import app.still.launcher.core.ExitRule
 import app.still.launcher.core.FocusSession
 import app.still.launcher.core.History
+import app.still.launcher.core.ScreenShape
 import app.still.launcher.core.Sound
 import app.still.launcher.data.Prefs
+import app.still.launcher.plural
+import app.still.launcher.str
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.Date
 import java.util.Locale
 
-enum class Tab(val title: String, val icon: Icon) {
-    HOME("Home", Icon.HOME),
-    SESSION("Focus", Icon.TIMER),
-    ALLOWED("Allowed", Icon.BAG),
-    ROUTINES("Routines", Icon.ROUTINE),
-    STATS("Stats", Icon.STATS),
+enum class Tab(private val titleRes: Int, val icon: Icon) {
+    HOME(R.string.home, Icon.HOME),
+    SESSION(R.string.focus, Icon.TIMER),
+    ALLOWED(R.string.allowed, Icon.BAG),
+    ROUTINES(R.string.routines, Icon.ROUTINE),
+    STATS(R.string.stats, Icon.STATS),
+    ;
+
+    val title get() = str(titleRes)
 }
 
 /**
@@ -279,7 +285,7 @@ class HomeScreen(val activity: HomeActivity) {
             }, activity.dp(10), activity.dp(10))
             addView(text("$streak", Type.BODY, strong = true).apply { setPadding(activity.dp(8), 0, 0, 0) })
             isFocusable = true
-            contentDescription = "Tower: $streak ${if (streak == 1) "day" else "days"} in a row"
+            contentDescription = plural(R.plurals.tower_streak, streak, streak)
             setOnClickListener { activity.openTower() }
         }
         bar.addView(tower, FrameLayout.LayoutParams(WRAP, MATCH, Gravity.START))
@@ -299,8 +305,8 @@ class HomeScreen(val activity: HomeActivity) {
                     minimumWidth = activity.dp(TOUCH)
                 }, WRAP, MATCH)
             }
-            part(Icon.PARACHUTE, "$count", "$count parachutes") { activity.explainParachutes() }
-            part(Icon.SETTINGS, "", "Settings") { activity.openSettings() }
+            part(Icon.PARACHUTE, "$count", plural(R.plurals.parachutes_count, count, count)) { activity.explainParachutes() }
+            part(Icon.SETTINGS, "", str(R.string.settings)) { activity.openSettings() }
         }
         bar.addView(right, FrameLayout.LayoutParams(WRAP, MATCH, Gravity.END))
         return bar
@@ -342,11 +348,11 @@ class HomeScreen(val activity: HomeActivity) {
     /** One thing still to set up, above the clock so that nothing moves around inside it. */
     private fun notice(): View? {
         val (words, action) = when {
-            prefs.session()?.paused == true -> "Block paused: tap to resume".let {
-                if (prefs.session()?.waiting(System.currentTimeMillis()) == true) "Waiting: tap to start" else it
+            prefs.session()?.paused == true -> str(R.string.block_paused_tap_to_resume).let {
+                if (prefs.session()?.waiting(System.currentTimeMillis()) == true) str(R.string.waiting_tap_to_start) else it
             } to { show(Tab.SESSION) }
-            !activity.isDefaultHome -> "Set Still as your home app" to activity::requestDefault
-            !Blocks.usageAllowed(activity) -> "Phone lock: allow usage access" to activity::openLockSettings
+            !activity.isDefaultHome -> str(R.string.set_still_as_your_home_app) to activity::requestDefault
+            !Blocks.usageAllowed(activity) -> str(R.string.phone_lock_allow_usage_access) to activity::openLockSettings
             else -> return null
         }
         // The pill stays 36 dp tall; the touch target around it is the full 48.
@@ -425,7 +431,7 @@ class HomeScreen(val activity: HomeActivity) {
     private fun statusLine(home: Boolean = false): View {
         val line = row().apply { gravity = Gravity.CENTER }
         if (prefs.completedNotice) {
-            line.addView(caption("Block complete").apply { text = style.withPoint("BLOCK COMPLETE") })
+            line.addView(caption(str(R.string.block_complete)).apply { text = style.withPoint(str(R.string.block_complete_2)) })
             return line
         }
         fun add(view: TextView) {
@@ -453,7 +459,7 @@ class HomeScreen(val activity: HomeActivity) {
             battery = style.text("", Type.LABEL, colors.muted).also(::add)
         }
         if (home) {
-            activity.nextAlarm()?.let { add(style.text("  ·  Alarm $it", Type.LABEL, colors.muted)) }
+            activity.nextAlarm()?.let { add(style.text("  ·  " + str(R.string.alarm_at, it), Type.LABEL, colors.muted)) }
         }
         return line
     }
@@ -507,10 +513,10 @@ class HomeScreen(val activity: HomeActivity) {
     private fun idleTimer(content: LinearLayout) {
         val face = face(null, figure = 132f, drawing = (sideways || !compact) && !cover && !tabletop).apply {
             isFocusable = true
-            contentDescription = "Pomodoro, ${prefs.pomodoroWork} minutes, ${prefs.pomodoroRounds} rounds. Tap to change"
+            contentDescription = str(R.string.pomodoro_desc, prefs.pomodoroWork, prefs.pomodoroRounds)
             setOnClickListener { activity.choosePomodoro() }
         }
-        val slide = SlideControl(activity, style, "Slide to start", Icon.PLAY) { activity.startSession() }
+        val slide = SlideControl(activity, style, str(R.string.slide_to_start), Icon.PLAY) { activity.startSession() }
         if (tabletop && !wide) {
             val (upper, lower) = halves(above = TOP_DP, below = if (compact) 58 else 68)
             content.addView(face, share(upper, top = 0))
@@ -559,21 +565,21 @@ class HomeScreen(val activity: HomeActivity) {
             line.addView(button, LinearLayout.LayoutParams(activity.dp(68), MATCH))
         }
         if (!session.paused) {
-            add(Icon.PAUSE, "Pause") { activity.changeBlock { pause() } }
+            add(Icon.PAUSE, str(R.string.pause)) { activity.changeBlock { pause() } }
             return line
         }
         val resting = session.isBreak(System.currentTimeMillis())
         // Skipping the last focus time would end the block; the cross does that, and costs a parachute.
         if (session.canSkip(System.currentTimeMillis())) {
-            add(Icon.SKIP, if (resting) "Skip the break" else "Skip to the break") { activity.changeBlock { skip() } }
+            add(Icon.SKIP, if (resting) str(R.string.skip_the_break) else str(R.string.skip_to_the_break)) { activity.changeBlock { skip() } }
         }
         val waiting = session.waiting(System.currentTimeMillis())
-        add(Icon.PLAY, if (waiting) "Start" else "Resume") { activity.changeBlock { resume() } }
+        add(Icon.PLAY, if (waiting) str(R.string.start) else str(R.string.resume)) { activity.changeBlock { resume() } }
         // A routine ends at its set time; starting it again would push that back.
         if (session.pomodoro && !waiting) {
-            add(Icon.RESTART, "Start this round again") { activity.changeBlock { restartPeriod() } }
+            add(Icon.RESTART, str(R.string.start_this_round_again)) { activity.changeBlock { restartPeriod() } }
         }
-        add(Icon.CLOSE, "End the block") { activity.requestLeave() }
+        add(Icon.CLOSE, str(R.string.end_the_block_2)) { activity.requestLeave() }
         return line
     }
 
@@ -595,7 +601,7 @@ class HomeScreen(val activity: HomeActivity) {
         val icons = row().apply { gravity = Gravity.CENTER_VERTICAL }
         icons.addView(IconView(activity, Icon.SEARCH, colors.text, 20).apply {
             isFocusable = true
-            contentDescription = if (locked) "Search allowed apps" else "Search apps"
+            contentDescription = if (locked) str(R.string.search_allowed_apps) else str(R.string.search_apps)
             setOnClickListener { activity.openSearch() }
         }, cell, MATCH)
         for (app in shown) icons.addView(appIcon(app, side), cell, MATCH)
@@ -603,7 +609,7 @@ class HomeScreen(val activity: HomeActivity) {
         if (home && shown.size < Prefs.DOCK && activity.apps.loaded) {
             icons.addView(text("+", Type.APP, colors.muted).apply {
                 isFocusable = true
-                contentDescription = "Add an app to the dock"
+                contentDescription = str(R.string.add_an_app_to_the_dock)
                 setOnClickListener { activity.addFavorite() }
             }, cell, MATCH)
         }
@@ -638,10 +644,10 @@ class HomeScreen(val activity: HomeActivity) {
         val first = players.firstOrNull() ?: return null
         if (players.size == 1) return appIcon(first, side)
         return appIcon(first, side).apply {
-            contentDescription = "Music apps"
+            contentDescription = str(R.string.music_apps)
             setOnClickListener {
                 Haptics.tap(it)
-                activity.sheet.show("Music", players.map { app -> Sheet.Option(app.label) { activity.launch(app) } })
+                activity.sheet.show(str(R.string.music), players.map { app -> Sheet.Option(app.label) { activity.launch(app) } })
             }
             setOnLongClickListener(null)
         }
@@ -685,7 +691,7 @@ class HomeScreen(val activity: HomeActivity) {
         below.addView(controls(session), fixed(if (compact) 56 else 80))
         // Say so when only this launcher is locked, and not the phone.
         if (!Blocks.lockReady(activity)) {
-            below.addView(text("Phone lock is off: only Still is locked.", Type.LABEL, colors.muted),
+            below.addView(text(str(R.string.phone_lock_is_off_only_still), Type.LABEL, colors.muted),
                 LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = activity.dp(GAP) })
         }
         below.addView(dock(locked = true), fixed(if (compact) 48 else 56, top = GAP * 2))
@@ -720,7 +726,7 @@ class HomeScreen(val activity: HomeActivity) {
                 background = style.card(colors.surface, activity.dp(18).toFloat())
                 setPadding(activity.dp(10), 0, activity.dp(14), 0)
                 isFocusable = true
-                contentDescription = "$count parachutes"
+                contentDescription = plural(R.plurals.parachutes_count, count, count)
                 setOnClickListener { activity.explainParachutes() }
                 addView(IconView(activity, Icon.PARACHUTE, colors.text, 16), activity.dp(24), MATCH)
                 addView(text("$count", Type.LABEL, strong = true))
@@ -769,7 +775,7 @@ class HomeScreen(val activity: HomeActivity) {
         val waiting = session.waiting(now)
         val name = when {
             session.paused && !waiting -> "paused"
-            resting -> if (session.isLong(now)) "long break" else "break"
+            resting -> if (session.isLong(now)) str(R.string.long_break_2) else "break"
             session.pomodoro -> "focus"
             // A routine counts down to its end in one stretch.
             else -> "block"

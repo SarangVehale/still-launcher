@@ -7,7 +7,9 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import app.still.launcher.R
 import app.still.launcher.core.Friction
+import app.still.launcher.str
 
 /**
  * The only menu and dialog in the app: a full layer with options near the thumb.
@@ -38,7 +40,7 @@ class Sheet(private val style: Style, private val host: FrameLayout, private val
             val buttons = ArrayList<Pair<View, String>>()
             // A long list of apps can be searched.
             if (searchable && options.size > SEARCHABLE) {
-                column.addView(searchField("Search") { query ->
+                column.addView(searchField(str(R.string.search)) { query ->
                     for ((button, words) in buttons) button.isVisible(words.contains(query, ignoreCase = true))
                 }, spaced())
             }
@@ -59,12 +61,12 @@ class Sheet(private val style: Style, private val host: FrameLayout, private val
                 buttons.add(button to option.title)
                 group.addView(button, MATCH, WRAP)
             }
-            column.addView(style.pill(if (options.isEmpty()) "Close" else "Cancel") { dismiss() }, spaced())
+            column.addView(style.pill(if (options.isEmpty()) str(R.string.close) else str(R.string.cancel)) { dismiss() }, spaced())
         }
     }
 
     /** A sheet with its own content, closed by [fill]'s controls or by the [close] pill. */
-    fun custom(title: String, message: String?, close: String = "Cancel", fill: (LinearLayout) -> Unit) {
+    fun custom(title: String, message: String?, close: String = str(R.string.cancel), fill: (LinearLayout) -> Unit) {
         dismiss()
         build(title, message) { column ->
             fill(column)
@@ -86,7 +88,7 @@ class Sheet(private val style: Style, private val host: FrameLayout, private val
                     val waiting = remaining > 0
                     confirm.isEnabled = !waiting
                     confirm.alpha = if (waiting) 0.45f else 1f
-                    confirm.text = if (waiting) "$yes in $remaining" else yes
+                    confirm.text = if (waiting) str(R.string.yes_in_seconds, yes, remaining) else yes
                     if (waiting) {
                         remaining--
                         handler.postDelayed(this, 1000)
@@ -115,7 +117,7 @@ class Sheet(private val style: Style, private val host: FrameLayout, private val
         onClose = onLeave
         build(title, message) { column ->
             var remaining = delaySeconds
-            val open = style.pill("Open", filled = true) {}
+            val open = style.pill(str(R.string.open), filled = true) {}
             var field: android.widget.EditText? = null
             fun reason() = field?.text?.toString().orEmpty()
             val ready = { remaining <= 0 && (field == null || Friction.valid(reason())) }
@@ -124,14 +126,14 @@ class Sheet(private val style: Style, private val host: FrameLayout, private val
                 open.isEnabled = ok
                 open.alpha = if (ok) 1f else 0.45f
                 open.text = when {
-                    remaining > 0 -> "Open in $remaining"
-                    else -> "Open"
+                    remaining > 0 -> str(R.string.open_in_seconds, remaining)
+                    else -> str(R.string.open)
                 }
             }
             if (askWhy) {
                 field = android.widget.EditText(style.context).apply {
                     style.apply(this, Type.APP, colors.text)
-                    hint = "What for?"
+                    hint = str(R.string.what_for)
                     setHintTextColor(colors.muted)
                     isSingleLine = true
                     filters = arrayOf(android.text.InputFilter.LengthFilter(Friction.MAX_REASON))
@@ -169,7 +171,7 @@ class Sheet(private val style: Style, private val host: FrameLayout, private val
                 }
             }
             tick.run()
-            column.addView(style.pill("Not now") {
+            column.addView(style.pill(str(R.string.not_now)) {
                 field?.let { f ->
                     style.context.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
                         .hideSoftInputFromWindow(f.windowToken, 0)

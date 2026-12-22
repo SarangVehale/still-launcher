@@ -17,6 +17,7 @@
 | Focus, Allowed, Stats and Settings at both sideways rotations | Moto | No crash, nothing off screen; Focus shows the bunny beside the figures |
 | Every control on Focus, Allowed and Stats has a name and is at least 48 dp | Moto | Pass, measured again for 2.17.1 from the views' real bounds |
 | Dock, Join button and setup note on Home at 48 dp (2.17.1) | Moto, LG | Pass; the note still opens the timer |
+| Words moved into string resources: the text of the Focus tab, the Pomodoro panel, the parachute sheet, every Settings section, Allowed, Stats and a block (running, paused, break, ending), before and after | LG | Identical, apart from a count that my own test blocks changed |
 | The dock in a running block | LG | Pass for names. An earlier note here gave its icons as 33 dp tall; that was a clipped reading, and the tabs are 62 dp and the dock 56 dp tall |
 
 The chime itself was not listened for, and the phones were on USB. A phone on silent plays nothing by design, and on the LG Do Not Disturb hides the ringer mode, so the chime was not tried there. Not tried: the desk clock turning with the phone on a charger (it follows the motion sensor, which adb cannot set), TalkBack, and battery drain.

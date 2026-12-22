@@ -38,6 +38,9 @@ jobs:
           build() { ./gradlew testDebugUnitTest lintRelease assembleDebug assembleRelease bundleRelease; }
           build || { sleep 90; build; }
 
+      - name: Check that no words are written into the code
+        run: python3 scripts/check-strings.py
+
       - name: Check what the release APK asks for
         run: scripts/check-apk.sh app/build/outputs/apk/release/*.apk
 

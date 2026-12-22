@@ -36,6 +36,7 @@ class StillApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        instance = this
         prefs = Prefs(this)
         icons = IconCache(this)
         apps = AppRepository(this, prefs, icons)
@@ -48,6 +49,11 @@ class StillApp : Application() {
         watchProfiles()
         watch = Watch(this)
         watch.start()
+    }
+
+    companion object {
+        lateinit var instance: StillApp
+            private set
     }
 
     /** Work profiles being added or removed are not reported by the package callback. */

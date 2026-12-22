@@ -1,8 +1,8 @@
 package app.still.launcher.ui
 
-import android.graphics.Bitmap
 import android.app.WallpaperManager
 import android.content.Intent
+import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -14,25 +14,27 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import app.still.launcher.BuildConfig
+import app.still.launcher.R
 import app.still.launcher.block.Blocks
-import app.still.launcher.data.Prefs
 import app.still.launcher.block.Chime
-import app.still.launcher.core.ChimeTone
-import app.still.launcher.core.Sound
 import app.still.launcher.core.Accent
 import app.still.launcher.core.AppEntry
 import app.still.launcher.core.AppKey
+import app.still.launcher.core.BackupException
+import app.still.launcher.core.ChimeTone
 import app.still.launcher.core.ClockStyle
 import app.still.launcher.core.ExitRule
 import app.still.launcher.core.FocusSession
 import app.still.launcher.core.Friction
-import app.still.launcher.core.BackupException
 import app.still.launcher.core.GestureAction
 import app.still.launcher.core.MatchMode
 import app.still.launcher.core.ResultOrder
+import app.still.launcher.core.Sound
 import app.still.launcher.core.TextSize
 import app.still.launcher.core.Theme
 import app.still.launcher.core.Typeface
+import app.still.launcher.data.Prefs
+import app.still.launcher.str
 import java.io.ByteArrayOutputStream
 import java.util.Locale
 
@@ -59,7 +61,7 @@ class SettingsActivity : BaseActivity() {
         val outer = style.column().apply {
             setPadding(style.edge, dp(24), style.edge, dp(48))
             header()
-            field = searchField(style, "Search settings") {
+            field = searchField(style, str(R.string.search_settings)) {
                 query = it
                 filter()
             }
@@ -127,60 +129,60 @@ class SettingsActivity : BaseActivity() {
         val session = prefs.session()
         val locked = session != null
 
-        section("Focus timer")
-        choice("Pomodoro focus", prefs.pomodoroWork, Prefs.WORK_CHOICES, { "$it min" }, enabled = !locked) {
+        section(str(R.string.focus_timer))
+        choice(str(R.string.pomodoro_focus), prefs.pomodoroWork, Prefs.WORK_CHOICES, { str(R.string.minutes_short, it) }, enabled = !locked) {
             prefs.pomodoroWork = it
         }
-        choice("Pomodoro break", prefs.pomodoroRest, Prefs.REST_CHOICES, { "$it min" }, enabled = !locked) {
+        choice(str(R.string.pomodoro_break), prefs.pomodoroRest, Prefs.REST_CHOICES, { str(R.string.minutes_short, it) }, enabled = !locked) {
             prefs.pomodoroRest = it
         }
-        choice("Long break", prefs.pomodoroLong, Prefs.LONG_CHOICES, ::longBreak, enabled = !locked) {
+        choice(str(R.string.long_break), prefs.pomodoroLong, Prefs.LONG_CHOICES, ::longBreak, enabled = !locked) {
             prefs.pomodoroLong = it
         }
-        choice("Pomodoro rounds", prefs.pomodoroRounds,
+        choice(str(R.string.pomodoro_rounds), prefs.pomodoroRounds,
             Prefs.CYCLE_CHOICES.filter { it <= FocusSession.maxCycles(prefs.pomodoroWork, prefs.pomodoroRest, prefs.pomodoroLong) }, { "$it" }, enabled = !locked) {
             prefs.pomodoroCycles = it
         }
-        toggle("Start the next one by itself", prefs.autoStart, enabled = !locked,
-            summary = "Off: each break and focus time waits until you tap play.") { prefs.autoStart = it }
-        choice("Focus sound", prefs.sound, Sound.entries, ::name) {
+        toggle(str(R.string.start_the_next_one_by_itself), prefs.autoStart, enabled = !locked,
+            summary = str(R.string.off_each_break_and_focus_time)) { prefs.autoStart = it }
+        choice(str(R.string.focus_sound), prefs.sound, Sound.entries, ::name) {
             prefs.sound = it
             still.blocks.sync()
         }
-        choice("Focus sound volume", prefs.soundVolume, Prefs.VOLUME_CHOICES, { "$it%" }) {
+        choice(str(R.string.focus_sound_volume), prefs.soundVolume, Prefs.VOLUME_CHOICES, { "$it%" }) {
             prefs.soundVolume = it
             still.blocks.sync()
         }
-        choice("Break sound", prefs.breakSound, Sound.entries, ::name) {
+        choice(str(R.string.break_sound), prefs.breakSound, Sound.entries, ::name) {
             prefs.breakSound = it
             still.blocks.sync()
         }
-        choice("Break sound volume", prefs.breakVolume, Prefs.VOLUME_CHOICES, { "$it%" }) {
+        choice(str(R.string.break_sound_volume), prefs.breakVolume, Prefs.VOLUME_CHOICES, { "$it%" }) {
             prefs.breakVolume = it
             still.blocks.sync()
         }
-        toggle("Chime when a round ends", prefs.chime, summary = "A few soft notes at the media volume.") { prefs.chime = it }
-        choice("Chime tone", prefs.chimeTone, ChimeTone.entries, ::name) {
+        toggle(str(R.string.chime_when_a_round_ends), prefs.chime, summary = str(R.string.a_few_soft_notes_at_the)) { prefs.chime = it }
+        choice(str(R.string.chime_tone), prefs.chimeTone, ChimeTone.entries, ::name) {
             prefs.chimeTone = it
             Chime.play(it)
         }
-        toggle("Repeat until you look", prefs.chimeRepeat,
-            summary = "Sounds and buzzes again every few seconds, for up to a minute, until Still is opened.") {
+        toggle(str(R.string.repeat_until_you_look), prefs.chimeRepeat,
+            summary = str(R.string.sounds_and_buzzes_again_every_few)) {
             prefs.chimeRepeat = it
         }
-        toggle("Buzz when a round ends", prefs.vibrate, summary = "A short vibration. Silent phones stay silent.") { prefs.vibrate = it }
-        choice("Ending early", prefs.exitRule, ExitRule.entries, {
-            if (it == ExitRule.PARACHUTE) "Costs a parachute" else "Free"
+        toggle(str(R.string.buzz_when_a_round_ends), prefs.vibrate, summary = str(R.string.a_short_vibration_silent_phones_stay)) { prefs.vibrate = it }
+        choice(str(R.string.ending_early), prefs.exitRule, ExitRule.entries, {
+            if (it == ExitRule.PARACHUTE) str(R.string.costs_a_parachute) else str(R.string.free)
         }, enabled = !locked) { prefs.exitRule = it }
         parachuteRow(enabled = !locked)
-        toggle("Pausing opens the phone", prefs.pauseOpens, enabled = !locked,
-            summary = "Pause a block to use any app, then come back and play.") { prefs.pauseOpens = it }
-        toggle("Keep the screen on", prefs.timerAwake,
-            summary = "While the timer runs and is on show. The power button still locks the phone.") { prefs.timerAwake = it }
-        toggle("Desk clock on a charger", prefs.deskCharging,
-            summary = "During a block on a charger, sideways, the screen stays on as a clock.") { prefs.deskCharging = it }
+        toggle(str(R.string.pausing_opens_the_phone), prefs.pauseOpens, enabled = !locked,
+            summary = str(R.string.pause_a_block_to_use_any)) { prefs.pauseOpens = it }
+        toggle(str(R.string.keep_the_screen_on), prefs.timerAwake,
+            summary = str(R.string.while_the_timer_runs_and_is)) { prefs.timerAwake = it }
+        toggle(str(R.string.desk_clock_on_a_charger), prefs.deskCharging,
+            summary = str(R.string.during_a_block_on_a_charger)) { prefs.deskCharging = it }
         if (Build.VERSION.SDK_INT >= 35) {
-            toggle("Grayscale during blocks", prefs.grayBlocks) {
+            toggle(str(R.string.grayscale_during_blocks), prefs.grayBlocks) {
                 if (it && !still.blocks.canSilence) {
                     Access.DO_NOT_DISTURB.request(this)
                 } else {
@@ -190,56 +192,56 @@ class SettingsActivity : BaseActivity() {
             }
         }
 
-        section("During a block")
-        toggle("Music apps stay open", prefs.music, enabled = !locked,
-            summary = "Players you choose on the Allowed tab.") { prefs.music = it }
-        toggle("Banking apps stay open", prefs.banking, enabled = !locked,
-            summary = "Apps that take payments, so you can still pay.") { prefs.banking = it }
-        toggle("Only allowed apps may notify", prefs.silence, enabled = !locked,
-            summary = "Hides notifications from other apps, and pauses their sound.") {
+        section(str(R.string.during_a_block))
+        toggle(str(R.string.music_apps_stay_open), prefs.music, enabled = !locked,
+            summary = str(R.string.players_you_choose_on_the_allowed)) { prefs.music = it }
+        toggle(str(R.string.banking_apps_stay_open), prefs.banking, enabled = !locked,
+            summary = str(R.string.apps_that_take_payments_so_you)) { prefs.banking = it }
+        toggle(str(R.string.only_allowed_apps_may_notify), prefs.silence, enabled = !locked,
+            summary = str(R.string.hides_notifications_from_other_apps_and)) {
             prefs.silence = it
             still.blocks.sync()
         }
-        toggle("Allowed apps tab", prefs.allowedShown) { prefs.allowedShown = it }
-        toggle("Routines tab", prefs.routinesShown, enabled = !locked,
-            summary = "With a tab off, touch and hold an app to allow it, and routines do not start.") {
+        toggle(str(R.string.allowed_apps_tab), prefs.allowedShown) { prefs.allowedShown = it }
+        toggle(str(R.string.routines_tab), prefs.routinesShown, enabled = !locked,
+            summary = str(R.string.with_a_tab_off_touch_and)) {
             prefs.routinesShown = it
             still.blocks.changed()
         }
-        note(DISCLAIMER)
+        note(str(R.string.phone_lock_disclaimer))
 
-        section("Permissions")
-        note("Every one is optional, and Still says why before it asks. Allowed ones can only be taken back in Android's settings.")
+        section(str(R.string.permissions))
+        note(str(R.string.every_one_is_optional_and_still))
         for (access in Access.offered()) {
             val on = access.granted(this)
-            row(access.title, if (on) "Allowed. ${access.why}" else "Not allowed. ${access.why}",
+            row(access.title, if (on) str(R.string.allowed_why, access.why) else str(R.string.not_allowed_why, access.why),
                 enabled = !locked || !on) { access.request(this) }
         }
 
-        section("Friction and screen time")
-        toggle("Screen time in Stats", prefs.screenTime,
-            summary = "Kept on this phone. Android holds only about a week, so longer views fill in over time.") {
+        section(str(R.string.friction_and_screen_time))
+        toggle(str(R.string.screen_time_in_stats), prefs.screenTime,
+            summary = str(R.string.kept_on_this_phone_android_holds)) {
             prefs.screenTime = it
             if (!it) still.screenTime.clear() else if (!Blocks.usageAllowed(this)) Access.USAGE.request(this)
         }
-        toggle("Slow down distracting apps", prefs.frictionOnDistracting,
-            summary = "A short wait before they open.") { prefs.frictionOnDistracting = it }
-        toggle("Longer wait with each open", prefs.risingPause) { prefs.risingPause = it }
-        toggle("Ask what for", prefs.askWhy) { prefs.askWhy = it }
-        choice("Daily limit", prefs.dailyLimit, Friction.LIMIT_CHOICES, { if (it == 0) "Off" else "$it min" }) {
+        toggle(str(R.string.slow_down_distracting_apps), prefs.frictionOnDistracting,
+            summary = str(R.string.a_short_wait_before_they_open)) { prefs.frictionOnDistracting = it }
+        toggle(str(R.string.longer_wait_with_each_open), prefs.risingPause) { prefs.risingPause = it }
+        toggle(str(R.string.ask_what_for), prefs.askWhy) { prefs.askWhy = it }
+        choice(str(R.string.daily_limit), prefs.dailyLimit, Friction.LIMIT_CHOICES, { if (it == 0) str(R.string.off) else str(R.string.minutes_short, it) }) {
             prefs.dailyLimit = it
             if (it > 0 && !Blocks.usageAllowed(this)) Access.USAGE.request(this)
         }
-        toggle("Ask when opened another way", prefs.recentsGate,
-            summary = "An app with a wait, opened from a link, a notification or recent apps, sends you back to its wait.") {
+        toggle(str(R.string.ask_when_opened_another_way), prefs.recentsGate,
+            summary = str(R.string.an_app_with_a_wait_opened)) {
             prefs.recentsGate = it
         }
 
-        section("Appearance")
-        choice("Theme", prefs.theme, Theme.entries, {
+        section(str(R.string.appearance))
+        choice(str(R.string.theme), prefs.theme, Theme.entries, {
             when (it) {
-                Theme.AUTO -> "Auto by time"
-                Theme.SYSTEM -> "Follow phone"
+                Theme.AUTO -> str(R.string.auto_by_time)
+                Theme.SYSTEM -> str(R.string.follow_phone)
                 else -> name(it)
             }
         }) {
@@ -247,96 +249,94 @@ class SettingsActivity : BaseActivity() {
             recreate()
         }
         if (prefs.theme == Theme.AUTO) {
-            choice("Dark from", prefs.darkFrom, Prefs.HALF_HOURS, ::clock) {
+            choice(str(R.string.dark_from), prefs.darkFrom, Prefs.HALF_HOURS, ::clock) {
                 prefs.darkFrom = it
                 recreate()
             }
-            choice("Light from", prefs.lightFrom, Prefs.HALF_HOURS, ::clock) {
+            choice(str(R.string.light_from), prefs.lightFrom, Prefs.HALF_HOURS, ::clock) {
                 prefs.lightFrom = it
                 recreate()
             }
         }
         if (prefs.theme == Theme.SYSTEM) {
-            note("Follows the phone's dark theme, which Android can switch at sunset and sunrise (Display settings).")
+            note(str(R.string.follows_the_phone_s_dark_theme))
         }
-        choice("Accent colour", prefs.accent, Accent.entries, ::name) {
+        choice(str(R.string.accent_colour), prefs.accent, Accent.entries, ::name) {
             prefs.accent = it
             recreate()
         }
-        choice("Typeface", prefs.typeface, Typeface.entries, {
+        choice(str(R.string.typeface), prefs.typeface, Typeface.entries, {
             when (it) {
-                Typeface.GROTESK -> "Space Grotesk"
                 else -> name(it)
             }
         }) {
             prefs.typeface = it
             recreate()
         }
-        choice("Text size", prefs.textSize, TextSize.entries, ::name) {
+        choice(str(R.string.text_size), prefs.textSize, TextSize.entries, ::name) {
             prefs.textSize = it
             recreate()
         }
 
-        row("Plain wallpaper in the theme colour", "Set") {
+        row(str(R.string.plain_wallpaper_in_the_theme_colour), str(R.string.set)) {
             sheet.confirm(
-                "Replace your wallpaper?",
-                "The home screen wallpaper becomes one plain colour, the theme's. It is what shows behind " +
-                    "apps while you swipe home. The lock screen is left alone.",
-                yes = "Replace it", no = "Keep mine",
+                str(R.string.replace_your_wallpaper),
+                str(R.string.the_home_screen_wallpaper_becomes_one),
+                yes = str(R.string.replace_it), no = str(R.string.keep_mine),
             ) { setPlainWallpaper() }
         }
 
-        toggle("Tap feedback", prefs.haptics, summary = "A light tick on buttons and switches.") {
+        toggle(str(R.string.tap_feedback), prefs.haptics, summary = str(R.string.a_light_tick_on_buttons_and)) {
             prefs.haptics = it
             Haptics.enabled = it
         }
 
-        section("Home screen")
-        row("Calendar or widget", "") {
+        section(str(R.string.home_screen))
+        row(str(R.string.calendar_or_widget), "") {
             startActivity(Intent(this, HomeActivity::class.java).putExtra(HomeActivity.EXTRA_WIDGETS, true))
         }
-        row("Dock apps", "${dockApps().size}") { showDock() }
-        toggle("Plain dock icons", prefs.plainIcons) { prefs.plainIcons = it }
-        row("Kept out of recent apps", "${personalApps().count { prefs.leftOutOfRecents(it.key) }}") { showOffRecents() }
-        choice("Figures", prefs.clockStyle, ClockStyle.entries, {
-            if (it == ClockStyle.TYPE) "Typeface" else name(it)
+        row(str(R.string.dock_apps), "${dockApps().size}") { showDock() }
+        toggle(str(R.string.plain_dock_icons), prefs.plainIcons) { prefs.plainIcons = it }
+        row(str(R.string.kept_out_of_recent_apps), "${personalApps().count { prefs.leftOutOfRecents(it.key) }}") { showOffRecents() }
+        choice(str(R.string.figures), prefs.clockStyle, ClockStyle.entries, {
+            if (it == ClockStyle.TYPE) str(R.string.typeface) else name(it)
         }) { prefs.clockStyle = it }
-        toggle("Date and time line", prefs.showDate) { prefs.showDate = it }
-        toggle("Battery percentage", prefs.showBattery) { prefs.showBattery = it }
-        toggle("Letter rail in All apps", prefs.letterRail) { prefs.letterRail = it }
+        toggle(str(R.string.date_and_time_line), prefs.showDate) { prefs.showDate = it }
+        toggle(str(R.string.battery_percentage), prefs.showBattery) { prefs.showBattery = it }
+        toggle(str(R.string.letter_rail_in_all_apps), prefs.letterRail) { prefs.letterRail = it }
 
-        section("Search and gestures")
-        toggle("Recently used apps", prefs.recentsEnabled) {
+        section(str(R.string.search_and_gestures))
+        toggle(str(R.string.recently_used_apps), prefs.recentsEnabled) {
             prefs.recentsEnabled = it
             if (!it) prefs.recents = emptyList()
         }
-        toggle("App icons", prefs.searchIcons) { prefs.searchIcons = it }
-        choice("Result order", prefs.resultOrder, ResultOrder.entries, {
-            if (it == ResultOrder.BEST_MATCH) "Best match" else "A to Z"
+        toggle(str(R.string.app_icons), prefs.searchIcons) { prefs.searchIcons = it }
+        choice(str(R.string.result_order), prefs.resultOrder, ResultOrder.entries, {
+            if (it == ResultOrder.BEST_MATCH) str(R.string.best_match) else str(R.string.a_to_z)
         }) { prefs.resultOrder = it }
-        choice("Matching", prefs.matchMode, MatchMode.entries, {
-            if (it == MatchMode.ANYWHERE) "Anywhere in name" else "Start of words"
+        choice(str(R.string.matching), prefs.matchMode, MatchMode.entries, {
+            if (it == MatchMode.ANYWHERE) str(R.string.anywhere_in_name) else str(R.string.start_of_words)
         }) { prefs.matchMode = it }
-        toggle("Open keyboard automatically", prefs.autoKeyboard) { prefs.autoKeyboard = it }
-        toggle("Open a single match at once", prefs.autoOpenSingle) { prefs.autoOpenSingle = it }
-        row("Hidden apps", "${prefs.hidden.size}", enabled = prefs.hidden.isNotEmpty()) { showHidden() }
+        toggle(str(R.string.open_keyboard_automatically), prefs.autoKeyboard) { prefs.autoKeyboard = it }
+        toggle(str(R.string.open_a_single_match_at_once), prefs.autoOpenSingle) { prefs.autoOpenSingle = it }
+        row(str(R.string.hidden_apps), "${prefs.hidden.size}", enabled = prefs.hidden.isNotEmpty()) { showHidden() }
 
-        row("Swipe down", "Search", enabled = false)
-        row("Touch and hold", "Menu", enabled = false)
-        gesture("Double tap", prefs.doubleTap) { prefs.doubleTap = it }
-        gesture("Swipe up", prefs.swipeUp) { prefs.swipeUp = it }
-        gesture("Swipe left", prefs.swipeLeft) { prefs.swipeLeft = it }
-        gesture("Swipe right", prefs.swipeRight) { prefs.swipeRight = it }
+        row(str(R.string.swipe_down), str(R.string.search), enabled = false)
+        row(str(R.string.touch_and_hold), str(R.string.menu), enabled = false)
+        gesture(str(R.string.double_tap), prefs.doubleTap) { prefs.doubleTap = it }
+        gesture(str(R.string.swipe_up), prefs.swipeUp) { prefs.swipeUp = it }
+        gesture(str(R.string.swipe_left), prefs.swipeLeft) { prefs.swipeLeft = it }
+        gesture(str(R.string.swipe_right), prefs.swipeRight) { prefs.swipeRight = it }
 
-        section("Backup and reset")
-        row("Back up settings", "Save a file you can restore later") { pickBackupTarget() }
-        row("Restore settings", if (locked) "Locked during a block" else "Load a saved file", enabled = !locked) { pickBackupSource() }
-        row("Set up Still", "Go through the first-run screen again") { startActivity(Intent(this, SetupActivity::class.java)) }
-        row("Reset preferences", if (locked) "Locked during a block" else "Clear every setting", enabled = !locked, color = style.colors.accent) {
+        section(str(R.string.backup_and_reset))
+        row(str(R.string.back_up_settings), str(R.string.save_a_file_you_can_restore)) { pickBackupTarget() }
+        row(str(R.string.restore_settings), if (locked) str(R.string.locked_during_a_block) else str(R.string.load_a_saved_file), enabled = !locked) { pickBackupSource() }
+        row(str(R.string.set_up_still), str(R.string.go_through_the_first_run_screen)) { startActivity(Intent(this, SetupActivity::class.java)) }
+        row(str(R.string.reset_preferences), if (locked) str(R.string.locked_during_a_block) else str(R.string.clear_every_setting), enabled = !locked, color = style.colors.accent) {
             sheet.confirm(
-                "Reset preferences?",
-                "All settings, allowed apps, routines and your tower are cleared.",
-                yes = "Reset", no = "Cancel",
+                str(R.string.reset_preferences_2),
+                str(R.string.all_settings_allowed_apps_routines_and),
+                yes = str(R.string.reset), no = str(R.string.cancel),
             ) {
                 prefs.reset()
                 still.screenTime.clear()
@@ -345,35 +345,31 @@ class SettingsActivity : BaseActivity() {
             }
         }
 
-        section("About")
-        row("Privacy policy", "What Still reads and keeps") { openPrivacyPolicy() }
-        row("About", "Licences and what Still is") {
+        section(str(R.string.about))
+        row(str(R.string.privacy_policy), str(R.string.what_still_reads_and_keeps)) { openPrivacyPolicy() }
+        row(str(R.string.about), str(R.string.licences_and_what_still_is)) {
             sheet.show(
-                "About Still",
+                str(R.string.about_still),
                 emptyList(),
-                "A launcher for choosing apps on purpose.\n\n" +
-                    "No network access or analytics. Usage access shows which app opened and how long apps were used. " +
-                    "Everything stays on this device.\n\n" +
-                    "App icons, when shown, are drawn without colour.\n\n" +
-                    "Fonts: Outfit and Space Grotesk, under the SIL Open Font License 1.1.",
+                str(R.string.a_launcher_for_choosing_apps_on),
             )
         }
-        row("Version", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", enabled = false)
+        row(str(R.string.version), "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", enabled = false)
     }
 
-    private fun longBreak(minutes: Int) = if (minutes == 0) "Off" else "$minutes min"
+    private fun longBreak(minutes: Int) = if (minutes == 0) str(R.string.off) else str(R.string.minutes_short, minutes)
 
-    private fun name(value: Enum<*>) = value.name.lowercase().replaceFirstChar { it.uppercase() }
+    private fun name(value: Enum<*>) = label(value)
 
     private fun LinearLayout.header() {
         // The same round back button as the tower's.
         addView(IconView(context, Icon.BACK, style.colors.text).apply {
             background = style.pressable(style.colors.surface, dp(22).toFloat())
             isFocusable = true
-            contentDescription = "Back"
+            contentDescription = str(R.string.back)
             setOnClickListener { onBack() }
         }, dp(TOUCH), dp(TOUCH))
-        title = style.text("Settings", Type.TITLE).apply {
+        title = style.text(str(R.string.settings), Type.TITLE).apply {
             typeface = style.strong
             setPadding(style.inner, dp(20), style.inner, 0)
         }
@@ -429,19 +425,19 @@ class SettingsActivity : BaseActivity() {
 
     /** The icon and the one line, like Android's, that say what a section holds and how it is set. */
     private fun describe(name: String): Pair<Icon, String> = when (name) {
-        "Focus timer" -> Icon.TIMER to
-            "${prefs.pomodoroRounds} rounds of ${prefs.pomodoroWork} min, ${prefs.pomodoroRest} min breaks"
-        "During a block" -> Icon.BAG to
-            "Music ${if (prefs.music) "on" else "off"}, banking ${if (prefs.banking) "on" else "off"}, notifications ${if (prefs.silence) "hidden" else "shown"}"
-        "Permissions" -> Icon.SHIELD to
-            "${Access.offered().count { it.granted(this) }} of ${Access.offered().size} allowed, all optional"
-        "Friction and screen time" -> Icon.STATS to
-            if (prefs.dailyLimit == 0) "Waits before distracting apps" else "Daily limit ${prefs.dailyLimit} min"
-        "Appearance" -> Icon.SUN to "${name(prefs.theme)} theme, ${name(prefs.accent).lowercase()} accent"
-        "Home screen" -> Icon.HOME to "Dock, clock, widget, recent apps"
-        "Search and gestures" -> Icon.SEARCH to "Result order, matching, swipes"
-        "Backup and reset" -> Icon.SAVE to "Back up, restore, reset"
-        else -> Icon.INFO to "Privacy policy, licences, version ${BuildConfig.VERSION_NAME}"
+        str(R.string.focus_timer) -> Icon.TIMER to
+            str(R.string.focus_summary, prefs.pomodoroRounds, prefs.pomodoroWork, prefs.pomodoroRest)
+        str(R.string.during_a_block) -> Icon.BAG to
+            str(R.string.block_summary, str(if (prefs.music) R.string.state_on else R.string.state_off), str(if (prefs.banking) R.string.state_on else R.string.state_off), str(if (prefs.silence) R.string.state_hidden else R.string.state_shown))
+        str(R.string.permissions) -> Icon.SHIELD to
+            str(R.string.permissions_summary, Access.offered().count { it.granted(this) }, Access.offered().size)
+        str(R.string.friction_and_screen_time) -> Icon.STATS to
+            if (prefs.dailyLimit == 0) str(R.string.waits_before_distracting_apps) else str(R.string.daily_limit_summary, prefs.dailyLimit)
+        str(R.string.appearance) -> Icon.SUN to str(R.string.appearance_summary, name(prefs.theme), name(prefs.accent).lowercase())
+        str(R.string.home_screen) -> Icon.HOME to str(R.string.dock_clock_widget_recent_apps)
+        str(R.string.search_and_gestures) -> Icon.SEARCH to str(R.string.result_order_matching_swipes)
+        str(R.string.backup_and_reset) -> Icon.SAVE to str(R.string.back_up_restore_reset)
+        else -> Icon.INFO to str(R.string.about_summary, BuildConfig.VERSION_NAME)
     }
 
     /**
@@ -451,7 +447,7 @@ class SettingsActivity : BaseActivity() {
     private fun filter() {
         val searching = query.isNotEmpty()
         field.isVisible(searching || page == null)
-        title.text = page.takeUnless { searching } ?: "Settings"
+        title.text = page.takeUnless { searching } ?: str(R.string.settings)
         var section = ""
         var heading: View? = null
         for (i in 0 until column.childCount) {
@@ -506,15 +502,15 @@ class SettingsActivity : BaseActivity() {
         val chosen = dockApps()
         val options = chosen.map { app -> Sheet.Option(app.label) { showDockApp(app) } }.toMutableList()
         if (chosen.size < Prefs.DOCK) {
-            options.add(Sheet.Option("Add an app", small = true) {
+            options.add(Sheet.Option(str(R.string.add_an_app), small = true) {
                 val phone = apps.always.firstOrNull()?.key
                 val others = apps.apps.filter { app -> app.key != phone && chosen.none { it.key == app.key } }
                 val adds = others.map { app -> Sheet.Option(app.label) { saveDock(chosen + app) } }
-                sheet.show("Add to the dock", adds, searchable = true)
+                sheet.show(str(R.string.add_to_the_dock), adds, searchable = true)
             })
         }
-        val full = "The dock is full: remove one to add another.".takeIf { chosen.size >= Prefs.DOCK }
-        sheet.show("Dock, left to right", options, full)
+        val full = str(R.string.the_dock_is_full_remove_one).takeIf { chosen.size >= Prefs.DOCK }
+        sheet.show(str(R.string.dock_left_to_right), options, full)
     }
 
     private fun showDockApp(app: AppEntry) {
@@ -523,9 +519,9 @@ class SettingsActivity : BaseActivity() {
         if (at < 0) return
         fun moved(to: Int) = chosen.toMutableList().apply { add(to, removeAt(at)) }
         val options = ArrayList<Sheet.Option>()
-        if (at > 0) options.add(Sheet.Option("Move left") { saveDock(moved(at - 1)) })
-        if (at < chosen.lastIndex) options.add(Sheet.Option("Move right") { saveDock(moved(at + 1)) })
-        options.add(Sheet.Option("Remove from the dock") { saveDock(chosen - app) })
+        if (at > 0) options.add(Sheet.Option(str(R.string.move_left)) { saveDock(moved(at - 1)) })
+        if (at < chosen.lastIndex) options.add(Sheet.Option(str(R.string.move_right)) { saveDock(moved(at + 1)) })
+        options.add(Sheet.Option(str(R.string.remove_from_the_dock)) { saveDock(chosen - app) })
         sheet.show(app.label, options)
     }
 
@@ -535,13 +531,13 @@ class SettingsActivity : BaseActivity() {
     private fun showOffRecents() {
         val sorted = personalApps().sortedBy { !prefs.leftOutOfRecents(it.key) }
         sheet.custom(
-            "Kept out of recent apps",
-            "Touch an app to add or remove it. A card already in recent apps stays until you swipe it away once.",
-            close = "Done",
+            str(R.string.kept_out_of_recent_apps),
+            str(R.string.touch_an_app_to_add_or),
+            close = str(R.string.done),
         ) { column ->
             val list = style.column().also { style.tile(it, vertical = 8) }
             val buttons = ArrayList<Pair<View, String>>()
-            column.addView(sheet.searchField("Search apps") { typed ->
+            column.addView(sheet.searchField(str(R.string.search_apps)) { typed ->
                 for ((button, name) in buttons) button.isVisible(name.contains(typed, ignoreCase = true))
             }, LinearLayout.LayoutParams(MATCH, WRAP).apply { bottomMargin = dp(10) })
             for (app in sorted) {
@@ -571,7 +567,7 @@ class SettingsActivity : BaseActivity() {
         val done = runCatching {
             WallpaperManager.getInstance(this).setBitmap(bitmap, null, true, WallpaperManager.FLAG_SYSTEM)
         }.isSuccess
-        Toast.makeText(this, if (done) "Wallpaper set" else "Could not set the wallpaper", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, if (done) str(R.string.wallpaper_set) else str(R.string.could_not_set_the_wallpaper), Toast.LENGTH_SHORT).show()
     }
 
     private fun note(text: String) {
@@ -625,7 +621,7 @@ class SettingsActivity : BaseActivity() {
     private fun clock(minutes: Int) = String.format(Locale.ROOT, "%02d:%02d", minutes / 60, minutes % 60)
 
     private fun permission(title: String, granted: Boolean, enabled: Boolean, open: () -> Unit) =
-        row(title, if (granted) "Allowed" else "Tap to allow", enabled = enabled, onClick = open)
+        row(title, if (granted) str(R.string.allowed) else str(R.string.tap_to_allow), enabled = enabled, onClick = open)
 
     /** The count with a button either side. */
     private fun parachuteRow(enabled: Boolean) {
@@ -643,10 +639,10 @@ class SettingsActivity : BaseActivity() {
                 }
             }
         }
-        control.addView(step("−", -1, "One parachute fewer"), dp(TOUCH), dp(TOUCH))
+        control.addView(step("−", -1, str(R.string.one_parachute_fewer)), dp(TOUCH), dp(TOUCH))
         control.addView(style.text("${prefs.parachutes().count}", Type.BODY).apply { gravity = Gravity.CENTER }, dp(48), WRAP)
-        control.addView(step("+", 1, "One parachute more"), dp(TOUCH), dp(TOUCH))
-        row("Parachutes", "", enabled = false, color = style.colors.text, control = control)
+        control.addView(step("+", 1, str(R.string.one_parachute_more)), dp(TOUCH), dp(TOUCH))
+        row(str(R.string.parachutes), "", enabled = false, color = style.colors.text, control = control)
     }
 
     private fun toggle(
@@ -656,7 +652,7 @@ class SettingsActivity : BaseActivity() {
         summary: String? = null,
         onChange: (Boolean) -> Unit,
     ) {
-        row(title, if (value) "On" else "Off", enabled = enabled, control = Switch(this, style.colors, value), summary = summary) {
+        row(title, if (value) str(R.string.on) else str(R.string.off), enabled = enabled, control = Switch(this, style.colors, value), summary = summary) {
             onChange(!value)
             rebuild()
         }
@@ -688,21 +684,21 @@ class SettingsActivity : BaseActivity() {
                 rebuild()
             }
         }
-        sheet.show("Tap to show again", options, searchable = true)
+        sheet.show(str(R.string.tap_to_show_again), options, searchable = true)
     }
 
     private fun gesture(title: String, current: String, onChange: (String) -> Unit) {
         fun describe(action: String): String = when (action) {
-            GestureAction.SEARCH -> "Search"
-            GestureAction.SETTINGS -> "Settings"
-            GestureAction.FOCUS -> "Go to the timer"
-            GestureAction.ALL_APPS -> "All apps"
-            GestureAction.NOTIFICATIONS -> "Notifications"
-            GestureAction.LOCK -> "Turn screen off"
+            GestureAction.SEARCH -> str(R.string.search)
+            GestureAction.SETTINGS -> str(R.string.settings)
+            GestureAction.FOCUS -> str(R.string.go_to_the_timer)
+            GestureAction.ALL_APPS -> str(R.string.all_apps)
+            GestureAction.NOTIFICATIONS -> str(R.string.notifications)
+            GestureAction.LOCK -> str(R.string.turn_screen_off)
             else -> {
                 val key = GestureAction.appKey(action)
                 val app = key?.let { AppKey.resolveAll(listOf(it), apps.apps).firstOrNull() }
-                app?.let { "Open ${it.label}" } ?: "Nothing"
+                app?.let { str(R.string.open_app_gesture, it.label) } ?: str(R.string.nothing_gesture)
             }
         }
         row(title, describe(current)) {
@@ -711,7 +707,7 @@ class SettingsActivity : BaseActivity() {
                     onChange(action)
                     rebuild()
                 }
-            } + Sheet.Option("Open an app…", selected = GestureAction.appKey(current) != null) {
+            } + Sheet.Option(str(R.string.open_an_app), selected = GestureAction.appKey(current) != null) {
                 chooseApp(title) {
                     onChange(GestureAction.app(it.key))
                     rebuild()
@@ -723,7 +719,7 @@ class SettingsActivity : BaseActivity() {
 
     private fun chooseApp(title: String, onChosen: (AppEntry) -> Unit) {
         val options = apps.apps.map { app -> Sheet.Option(app.label) { onChosen(app) } }
-        sheet.show("$title opens", options, searchable = true)
+        sheet.show(str(R.string.title_opens, title), options, searchable = true)
     }
 
     // --- System ---
@@ -743,7 +739,7 @@ class SettingsActivity : BaseActivity() {
 
     private fun startPicker(intent: Intent, request: Int) {
         runCatching { startActivityForResult(intent, request) }
-            .onFailure { toast("This device has no file picker") }
+            .onFailure { toast(str(R.string.this_device_has_no_file_picker)) }
     }
 
     @Deprecated("Framework result API; avoids an AndroidX dependency")
@@ -764,7 +760,7 @@ class SettingsActivity : BaseActivity() {
             val ok = runCatching {
                 contentResolver.openOutputStream(uri, "wt")!!.use { it.write(json.toByteArray()) }
             }.isSuccess
-            runOnUiThread { toast(if (ok) "Settings backed up" else "Could not write the backup") }
+            runOnUiThread { toast(if (ok) str(R.string.settings_backed_up) else str(R.string.could_not_write_the_backup)) }
         }.start()
     }
 
@@ -785,16 +781,24 @@ class SettingsActivity : BaseActivity() {
             }.getOrNull()
             runOnUiThread {
                 when {
-                    json == null -> toast("Could not read that file")
-                    prefs.session() != null -> toast("End the block before restoring")
+                    json == null -> toast(str(R.string.could_not_read_that_file))
+                    prefs.session() != null -> toast(str(R.string.end_the_block_before_restoring))
                     else -> try {
                         prefs.importBackup(json)
                         // Lists the apps again, which fills the first bag from an older backup.
                         apps.reload()
-                        toast("Settings restored")
+                        toast(str(R.string.settings_restored))
                         recreate()
                     } catch (e: BackupException) {
-                        toast(e.message ?: "Invalid backup")
+                        toast(
+                            when (e.message) {
+                                "Not a Still backup file" -> str(R.string.backup_not_still)
+                                "Backup is from a newer version" -> str(R.string.backup_newer)
+                                "Backup contains no settings" -> str(R.string.backup_empty)
+                                "File is damaged or not a backup" -> str(R.string.backup_damaged)
+                                else -> str(R.string.invalid_backup)
+                            },
+                        )
                     }
                 }
             }
@@ -811,7 +815,5 @@ class SettingsActivity : BaseActivity() {
         private const val REQUEST_BACKUP = 1
         private const val REQUEST_RESTORE = 2
         private const val MAX_BACKUP_BYTES = 256 * 1024
-        private const val DISCLAIMER = "With the phone lock, a block returns you to Still from anything not " +
-            "allowed. Calls, alarms and keyboards always work."
     }
 }

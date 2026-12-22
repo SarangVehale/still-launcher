@@ -1,11 +1,11 @@
 package app.still.launcher.ui
 
-import android.os.Build
-import android.graphics.Rect
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Rect
+import android.os.Build
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View

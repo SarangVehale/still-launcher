@@ -9,8 +9,10 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.CalendarContract
 import android.provider.CalendarContract.Instances
+import app.still.launcher.R
 import app.still.launcher.core.Agenda
 import app.still.launcher.core.Event
+import app.still.launcher.str
 import java.util.concurrent.Executors
 
 /**
@@ -79,7 +81,7 @@ class CalendarSource(private val context: Context, private val onChange: () -> U
                 events.add(
                     Event(
                         id = it.getLong(0),
-                        title = it.getString(1).orEmpty().ifBlank { "(No title)" },
+                        title = it.getString(1).orEmpty().ifBlank { str(R.string.no_title) },
                         begin = it.getLong(2),
                         end = it.getLong(3),
                         allDay = it.getInt(4) != 0,

@@ -1,6 +1,5 @@
 package app.still.launcher.ui
 
-import app.still.launcher.R
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.graphics.drawable.ColorDrawable
@@ -11,12 +10,15 @@ import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.widget.FrameLayout
 import android.window.OnBackInvokedDispatcher
+import app.still.launcher.R
 import app.still.launcher.StillApp
 import app.still.launcher.block.Blocks
 import app.still.launcher.core.AppEntry
 import app.still.launcher.core.AppKey
 import app.still.launcher.core.Friction
 import app.still.launcher.data.UsageToday
+import app.still.launcher.plural
+import app.still.launcher.str
 
 /** Window set-up shared by both screens: edge to edge, insets and back handling. */
 abstract class BaseActivity : Activity() {
@@ -129,12 +131,12 @@ abstract class BaseActivity : Activity() {
         val used = if (limit > 0 && Blocks.usageAllowed(this)) UsageToday.minutes(this, AppKey.packageOf(app.key)) else null
         val over = used != null && used >= limit
         val lines = buildList {
-            if (opens > 0) add("Opened $opens ${if (opens == 1) "time" else "times"} today.")
-            if (used != null) add("$used of $limit min used today.")
-            add(if (over) "You are over your limit. Is this worth it?" else "Is this what you picked up the phone for?")
+            if (opens > 0) add(plural(R.plurals.opened_today, opens, opens))
+            if (used != null) add(str(R.string.min_used_today, used, limit))
+            add(if (over) str(R.string.you_are_over_your_limit_is) else str(R.string.is_this_what_you_picked_up))
         }
         sheet.gate(
-            "Open ${app.label}?", lines.joinToString("\n"),
+            str(R.string.open_app_question, app.label), lines.joinToString("\n"),
             Friction.delay(opens, prefs.risingPause, over), prefs.askWhy, onLeave,
         ) { reason ->
             prefs.countOpen(app.key)
