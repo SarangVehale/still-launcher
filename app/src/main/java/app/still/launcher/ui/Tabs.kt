@@ -17,6 +17,7 @@ import app.still.launcher.R
 import app.still.launcher.core.AppEntry
 import app.still.launcher.core.AppKey
 import app.still.launcher.core.History
+import app.still.launcher.core.Labels
 import app.still.launcher.core.Lists
 import app.still.launcher.core.Period
 import app.still.launcher.core.ScreenTime
@@ -469,6 +470,7 @@ class StatsTab(private val screen: HomeScreen) {
         val figures = figures(tally, days, today)
         val stopped = turnedAway(tally)
         val why = reasons(period)
+        val labelled = labelTile(period)
         val height = if (screen.compact) 60 else 76
 
         // Sideways, the chart has the left to itself and everything else stands beside it.
@@ -479,6 +481,7 @@ class StatsTab(private val screen: HomeScreen) {
             right.addView(figures, screen.share(1f))
             right.addView(stopped, screen.share(1f))
             why?.let { right.addView(it, screen.share(1f)) }
+            labelled?.let { right.addView(it, screen.share(1f)) }
         } else {
             content.addView(views(), screen.fixed(TOUCH, top = 0))
             content.addView(spans, screen.fixed(TOUCH))
@@ -486,6 +489,21 @@ class StatsTab(private val screen: HomeScreen) {
             content.addView(figures, screen.fixed(height))
             content.addView(stopped, screen.fixed(height))
             why?.let { content.addView(it, screen.fixed(height)) }
+            labelled?.let { content.addView(it, screen.fixed(height)) }
+        }
+    }
+
+    /** Focus time under the labels the person gave blocks, nothing at all if none was given in this period. */
+    private fun labelTile(period: Period): View? {
+        val given = Labels.during(screen.prefs.labelled(), period).take(3)
+        if (given.isEmpty()) return null
+        return screen.tile(colors.surface).apply {
+            addView(screen.caption(str(R.string.by_label)))
+            addView(screen.text(given.joinToString("   ·   ") { (label, minutes) -> "$label ${formatMinutes(minutes)}" }, Type.BODY, strong = true).apply {
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                setPadding(activity.dp(16), activity.dp(6), activity.dp(16), 0)
+            }, MATCH, WRAP)
         }
     }
 

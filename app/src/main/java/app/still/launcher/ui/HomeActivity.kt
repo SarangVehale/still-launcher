@@ -761,6 +761,42 @@ class HomeActivity : BaseActivity() {
         str(R.string.parachutes_explain, Parachutes.START),
     )
 
+    /** The label for the next block: none, one used before, or a new one. */
+    private fun chooseLabel() {
+        val options = ArrayList<Sheet.Option>()
+        options.add(Sheet.Option(str(R.string.no_label), selected = prefs.nextLabel.isEmpty()) {
+            prefs.nextLabel = ""
+            choosePomodoro()
+        })
+        for (label in prefs.savedLabels) {
+            options.add(Sheet.Option(label, selected = label == prefs.nextLabel) {
+                prefs.nextLabel = label
+                choosePomodoro()
+            })
+        }
+        options.add(Sheet.Option(str(R.string.new_label)) { newLabel() })
+        sheet.show(str(R.string.label), options)
+    }
+
+    private fun newLabel() = sheet.custom(str(R.string.new_label), str(R.string.what_is_this_block_for)) { column ->
+        val field = EditText(this).apply {
+            style.apply(this, Type.APP, style.colors.text)
+            isSingleLine = true
+            filters = arrayOf(android.text.InputFilter.LengthFilter(app.still.launcher.core.Labels.NAME_LENGTH))
+            background = style.card(style.colors.surface)
+            setPadding(style.inner, dp(16), style.inner, dp(16))
+        }
+        column.addView(field, MATCH, WRAP)
+        column.addView(style.pill(str(R.string.save), filled = true) {
+            getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(field.windowToken, 0)
+            prefs.nextLabel = field.text.toString()
+            sheet.dismiss()
+            choosePomodoro()
+        }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(10) })
+        field.requestFocus()
+        field.post { getSystemService(InputMethodManager::class.java).showSoftInput(field, 0) }
+    }
+
     /** Rounds, focus and break, changed where the timer is shown. */
     fun choosePomodoro() {
         sheet.custom(str(R.string.pomodoro), null, close = str(R.string.done)) { column ->
@@ -799,6 +835,16 @@ class HomeActivity : BaseActivity() {
             column.addView(style.button(str(R.string.sound_current, label(prefs.sound)), Type.BODY) {
                 chooseSound()
             }, MATCH, WRAP)
+            // What the next block is for. Time is added up under the label in Stats; nothing else uses it.
+            if (!prefs.sessionOn) {
+                column.addView(
+                    style.button(
+                        if (prefs.nextLabel.isEmpty()) str(R.string.label_none) else str(R.string.label_current, prefs.nextLabel),
+                        Type.BODY,
+                    ) { chooseLabel() },
+                    MATCH, WRAP,
+                )
+            }
             // With more than one list of allowed apps, the next block's list is chosen here.
             if (!isLocked() && prefs.lists.size > 1) {
                 val button = style.button(str(R.string.list_current, listTitle(prefs, prefs.currentList)), Type.BODY) {}

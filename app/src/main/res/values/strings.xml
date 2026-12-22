@@ -479,4 +479,11 @@
     <string name="delete">Delete</string>
     <string name="keep">Keep</string>
     <string name="list_current">List: %1$s</string>
+    <string name="label">Label</string>
+    <string name="label_none">Label: none</string>
+    <string name="label_current">Label: %1$s</string>
+    <string name="no_label">No label</string>
+    <string name="new_label">New label</string>
+    <string name="what_is_this_block_for">What is this block for? Stats adds up your focus time under it.</string>
+    <string name="by_label">By label</string>
 </resources>

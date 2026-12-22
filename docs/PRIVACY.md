@@ -44,10 +44,11 @@ the apps you choose yourself, and cannot be sent anywhere.
 ## How long data is kept, and deleting it
 
 Everything Still keeps is in its own private storage on your phone: your settings and allowed
-apps, focus history, and the daily screen time totals.
+apps (including any extra lists of them you make), focus history, the labels you give blocks and
+the focus time under each, and the daily screen time totals.
 
 * **Screen time** can be deleted on its own: switch it off in Settings, under Friction and stats.
-* **Settings → Reset preferences** clears settings, allowed apps, routines, history and screen time.
+* **Settings → Reset preferences** clears settings, allowed apps, routines, history, labels and screen time.
 * **Uninstalling Still, or clearing its storage in Android's settings,** removes everything it holds.
 * **Backup files** are written only when you ask, where you choose. Delete them like any file.
 

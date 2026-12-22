@@ -12,6 +12,7 @@ import app.still.launcher.core.ExitRule
 import app.still.launcher.core.FocusSession
 import app.still.launcher.core.Friction
 import app.still.launcher.core.History
+import app.still.launcher.core.Labels
 import app.still.launcher.core.Lists
 import app.still.launcher.core.Parachutes
 import app.still.launcher.core.Routine
@@ -175,7 +176,7 @@ class Prefs(context: Context) {
     fun listName(slot: Int): String = if (slot == 0) "" else store.getString("list_name_$slot", "")!!
 
     /** True while a block is on: the lists cannot be switched, added or removed, which would be a way out. */
-    val listsLocked get() = store.getBoolean("focus_active", false)
+    val listsLocked get() = sessionOn
 
     /** The list in use. A running block keeps the one it began with, whatever is chosen after. */
     val currentList: Int
@@ -372,6 +373,37 @@ class Prefs(context: Context) {
     private val anyRoutineEnabled get() = (0 until ROUTINES).any { routine(it).enabled }
     val anyRoutine get() = routinesShown && anyRoutineEnabled
 
+    // What blocks were for
+    private var labelLines by Keys("labels")
+
+    /** The labels the person has used, newest first, for choosing again. */
+    var savedLabels by Keys("label_names")
+
+    /** The label the next block will carry; empty for none. It stays until changed. */
+    var nextLabel: String
+        get() = store.getString("label_next", "")!!.takeIf(Labels::validName).orEmpty()
+        set(value) {
+            val clean = Labels.clean(value)
+            val editor = store.edit().putString("label_next", clean)
+            if (clean.isNotEmpty()) {
+                editor.putString("label_names", (listOf(clean) + savedLabels.filterNot { it == clean })
+                    .take(Labels.MAX_SAVED).joinToString("\n"))
+            }
+            editor.apply()
+        }
+
+    /** True while a block is on, labelled or not. */
+    val sessionOn get() = store.getBoolean("focus_active", false)
+
+    fun labelled(): Map<Pair<LocalDate, String>, Int> = Labels.decode(labelLines)
+
+    /** Gives focus just recorded to the label the running block carries. */
+    private fun labelFocus(hours: Map<LocalDateTime, Int>) {
+        val label = store.getString("focus_label", "")!!
+        if (label.isEmpty()) return
+        labelLines = Labels.encode(Labels.add(labelled(), label, hours))
+    }
+
     // History and parachutes
     private var historyLines by Keys("history")
 
@@ -458,10 +490,16 @@ class Prefs(context: Context) {
         return session
     }
 
-    fun begin(session: FocusSession, routine: Boolean = false, list: Int = Lists.resolve(store.getInt("list_selected", 0), lists)) {
+    fun begin(
+        session: FocusSession,
+        routine: Boolean = false,
+        list: Int = Lists.resolve(store.getInt("list_selected", 0), lists),
+        label: String = if (routine) "" else nextLabel,
+    ) {
         store.edit()
             .putBoolean("focus_active", true)
             .putInt("focus_list", list)
+            .putString("focus_label", label)
             .putLong("focus_start", session.startAt)
             .putLong("focus_end", session.endAt)
             .putInt("focus_work", session.work)
@@ -512,7 +550,9 @@ class Prefs(context: Context) {
     }
 
     private fun record(spans: List<LongRange>) {
-        historyLines = History.encode(History.add(history(), spans, ZoneId.systemDefault()))
+        val zone = ZoneId.systemDefault()
+        historyLines = History.encode(History.add(history(), spans, zone))
+        labelFocus(History.add(emptyMap(), spans, zone))
     }
 
     /** Ends the session before its time, spending a parachute if [spend]. */
@@ -529,12 +569,13 @@ class Prefs(context: Context) {
         val zone = ZoneId.systemDefault()
         val hours = History.add(history(), session.focused(until), zone)
         historyLines = History.encode(hours)
+        labelFocus(History.add(emptyMap(), session.focused(until), zone))
         count(if (until < session.endAt) Tally.LEFT else Tally.DONE)
         val today = Instant.ofEpochMilli(until).atZone(zone).toLocalDate()
         saveParachutes(parachutes().earn(History.streak(History.byDay(hours), today)))
         store.edit()
             .remove("focus_active").remove("focus_start").remove("focus_end")
-            .remove("focus_work").remove("focus_rest").remove("focus_long").remove("focus_routine").remove("focus_list").remove("extensions")
+            .remove("focus_work").remove("focus_rest").remove("focus_long").remove("focus_routine").remove("focus_list").remove("focus_label").remove("extensions")
             .remove("focus_paused").remove("focus_counted")
             .apply()
         onBlockChange()
@@ -625,6 +666,9 @@ class Prefs(context: Context) {
             put("sound", sound.name)
             for (i in 0 until ROUTINES) put("routine_$i", routine(i).encode())
             put("history", historyLines)
+            put("labels", labelLines)
+            put("label_names", savedLabels)
+            put("label_next", nextLabel)
             put("parachutes", parachutes().count)
             put("parachute_weeks", parachutes().weeksRewarded)
         },
@@ -766,6 +810,8 @@ class Prefs(context: Context) {
             Field.Text("routine_1") { Routine.decode(it) != null },
             Field.Text("routine_2") { Routine.decode(it) != null },
             Field.Keys("history", History.MAX_ENTRIES),
+            Field.Keys("labels", Labels.MAX_ENTRIES), Field.Keys("label_names", Labels.MAX_SAVED),
+            Field.Text("label_next", Labels::validName),
             Field.Keys("favorites", FAVORITES), Field.Keys("hidden", MAX_KEYS),
             Field.Keys("paused", MAX_KEYS), Field.Keys("names", MAX_KEYS),
             Field.Keys("off_recents", MAX_KEYS), Field.Keys("kept_recents", MAX_KEYS),
