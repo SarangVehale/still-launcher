@@ -335,7 +335,7 @@
     <string name="always_allowed">%1$s को हमेशा अनुमति है</string>
     <string name="already_in_dock">%1$s पहले से डॉक में है</string>
     <string name="you_have_parachutes">आपके पास %1$d हैं। सिर्फ़ बीता हुआ समय गिना जाएगा।</string>
-    <string name="parachutes_title">पैराशूट  ·  %1$d</string>
+    <string name="parachutes_title">"पैराशूट  ·  %1$d"</string>
     <string name="parachutes_explain">पैराशूट ब्लॉक को जल्दी ख़त्म करता है: उसे रोकें, फिर क्रॉस दबाएँ। आप %1$d से शुरू करते हैं, और आपके टावर का हर पूरा हफ़्ता एक जोड़ता है। सेटिंग में और जोड़े जा सकते हैं।\n\nरोकना मुफ़्त है: यह घड़ी रोकता है और आपका फ़ोन खोल देता है, ताकि आप कोई ज़रूरी ऐप इस्तेमाल करके लौट सकें और ब्लॉक फिर शुरू कर सकें।\n\nब्लॉक को बिना रोक-टोक छोड़ना चाहें तो सेटिंग में “जल्दी ख़त्म करना” बदलें।</string>
     <string name="name_less">%1$s कम</string>
     <string name="name_more">%1$s ज़्यादा</string>
@@ -344,7 +344,7 @@
     <string name="alarm_at">अलार्म %1$s</string>
     <string name="pomodoro_desc">पोमोडोरो, %1$d मिनट, %2$d राउंड। बदलने के लिए दबाएँ</string>
     <string name="copy_sum">%1$s कॉपी करें</string>
-    <string name="all_apps_count">सभी ऐप  %1$d</string>
+    <string name="all_apps_count">"सभी ऐप  %1$d"</string>
     <string name="all_apps_shown">सभी ऐप, %1$d, दिख रहे हैं। छिपाने के लिए दबाएँ।</string>
     <string name="yes_in_seconds">%1$s, %2$d में</string>
     <string name="open_in_seconds">%1$d में खोलें</string>

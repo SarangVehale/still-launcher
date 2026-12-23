@@ -335,7 +335,7 @@
     <string name="always_allowed">%1$s ला नेहमी परवानगी आहे</string>
     <string name="already_in_dock">%1$s आधीच डॉकमध्ये आहे</string>
     <string name="you_have_parachutes">तुमच्याकडे %1$d आहेत. फक्त आधीच झालेला वेळ मोजला जाईल.</string>
-    <string name="parachutes_title">पॅराशूट  ·  %1$d</string>
+    <string name="parachutes_title">"पॅराशूट  ·  %1$d"</string>
     <string name="parachutes_explain">पॅराशूट ब्लॉक लवकर संपवते: तो थांबवा, मग क्रॉस दाबा. तुम्ही %1$d ने सुरू करता, आणि तुमच्या टॉवरचा प्रत्येक पूर्ण आठवडा एक जोडतो. सेटिंगमध्ये आणखी जोडता येतात.\n\nथांबवणे मोफत आहे: ते घड्याळ थांबवते आणि तुमचा फोन उघडते, म्हणजे तुम्ही एखादे महत्त्वाचे अ‍ॅप वापरून परत येऊ शकता आणि ब्लॉक पुन्हा सुरू करू शकता.\n\nब्लॉक मोकळेपणाने सोडायचे असतील तर सेटिंगमध्ये “लवकर संपवणे” बदला.</string>
     <string name="name_less">%1$s कमी</string>
     <string name="name_more">%1$s जास्त</string>
@@ -344,7 +344,7 @@
     <string name="alarm_at">अलार्म %1$s</string>
     <string name="pomodoro_desc">पोमोडोरो, %1$d मिनिटे, %2$d राउंड. बदलण्यासाठी दाबा</string>
     <string name="copy_sum">%1$s कॉपी करा</string>
-    <string name="all_apps_count">सर्व अ‍ॅप  %1$d</string>
+    <string name="all_apps_count">"सर्व अ‍ॅप  %1$d"</string>
     <string name="all_apps_shown">सर्व अ‍ॅप, %1$d, दिसत आहेत. लपवण्यासाठी दाबा.</string>
     <string name="yes_in_seconds">%1$s, %2$d मध्ये</string>
     <string name="open_in_seconds">%1$d मध्ये उघडा</string>

@@ -9,6 +9,15 @@ the time.
 
 ## [Unreleased]
 
+### Added
+- Ten more languages: Spanish, French, German, Portuguese, Italian, Russian, Chinese (Simplified), Korean,
+  Indonesian and Turkish. Still follows the phone's language; on Android 13 and later it can also be set per
+  app in Android's settings. None has been read through by a native reader.
+
+### Changed
+- Small capitals are also set without letter spacing in Chinese and Korean.
+- Two settings lines in Hindi, Marathi and Japanese kept the wide gap before the number that English has.
+
 ## [2.18.0] - 2026-12-22
 
 ### Added

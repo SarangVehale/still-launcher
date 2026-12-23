@@ -44,7 +44,7 @@ awake (**Keep the screen on**, under Focus timer).
 
 **Quick start.** Add Still's tile to Quick Settings, or long-press its icon in another launcher, to start, pause and resume a block without opening the app. Neither ends a block; that is done in Still and costs a parachute. In the Pomodoro panel, **Label** names a block (Stats shows focus time by label) and **List** picks which allowed apps it uses.
 
-**Languages.** English, Hindi, Marathi and Japanese, following the phone's language; on Android 13 and later, Android's own app language setting picks one for Still alone. The translations have not yet been read by native readers.
+**Languages.** English, Hindi, Marathi, Japanese, Spanish, French, German, Portuguese, Italian, Russian, Chinese (Simplified), Korean, Indonesian and Turkish, following the phone's language; on Android 13 and later, Android's own app language setting picks one for Still alone. The translations have not yet been read by native readers.
 
 The top left button opens your **tower**: one block for each day in a row with at least 5
 focused minutes. Top right are your parachutes and Settings.

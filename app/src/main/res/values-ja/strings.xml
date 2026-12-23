@@ -335,7 +335,7 @@
     <string name="always_allowed">「%1$s」は常に許可されています</string>
     <string name="already_in_dock">「%1$s」はすでにドックにあります</string>
     <string name="you_have_parachutes">パラシュートは %1$d 個です。すでに終えた時間だけが記録されます。</string>
-    <string name="parachutes_title">パラシュート  ·  %1$d</string>
+    <string name="parachutes_title">"パラシュート  ·  %1$d"</string>
     <string name="parachutes_explain">パラシュートを使うとブロックを途中で終えられます。一時停止して、×を押してください。最初は %1$d 個で、タワーが丸1週間続くたびに1つ増えます。設定でさらに追加できます。\n\n一時停止は無料です。時計が止まり、スマートフォンが開くので、大事なアプリを使って戻り、ブロックを再開できます。\n\n自由にブロックを抜けたい場合は、設定の「途中で終了」を変えてください。</string>
     <string name="name_less">%1$sを減らす</string>
     <string name="name_more">%1$sを増やす</string>
@@ -344,7 +344,7 @@
     <string name="alarm_at">アラーム %1$s</string>
     <string name="pomodoro_desc">ポモドーロ、%1$d 分、%2$d ラウンド。タップして変更</string>
     <string name="copy_sum">%1$s をコピー</string>
-    <string name="all_apps_count">すべてのアプリ  %1$d</string>
+    <string name="all_apps_count">"すべてのアプリ  %1$d"</string>
     <string name="all_apps_shown">すべてのアプリ、%1$d 件を表示中。タップして隠す。</string>
     <string name="yes_in_seconds">%1$s（%2$d）</string>
     <string name="open_in_seconds">開く（%1$d）</string>
