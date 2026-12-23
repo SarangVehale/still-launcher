@@ -16,4 +16,4 @@ fun plural(id: Int, count: Int, vararg args: Any): String =
  * capitals (Japanese) are set without it, as spacing breaks the joins.
  */
 fun tracking(base: Float): Float =
-    if (java.util.Locale.getDefault().language in setOf("hi", "mr", "ja")) 0f else base
+    if (java.util.Locale.getDefault().language in setOf("hi", "mr", "ja", "zh", "ko")) 0f else base
