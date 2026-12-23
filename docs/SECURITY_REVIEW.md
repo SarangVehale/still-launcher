@@ -101,6 +101,21 @@ During a block, opening each of these came back to Still: system settings, Still
 a Play Store link, a freeform window, the assistant key, the settings key, and the recent apps. After a
 force stop and after a reboot the block carried on and settings were still turned away.
 
+## Language files (unreleased)
+
+Still is English only. A language is a small text file the person downloads in a browser and picks
+with the system file picker, so Still gains no permission and no network access. It is the one new
+input the app reads from outside, so it is held to a strict grammar (`LanguagePack.kt`): at most 512 KB,
+4000 lines and 2000 characters a line; names are lower case words; only `\n`, `\t` and `\\` escape;
+control characters are refused; every placeholder must match the English text (a plural form may leave
+the number out, never add one), because an extra one would make formatting throw. Names Still does not
+know are skipped. The words are shown as plain text, never as markup. The file is copied into the app's
+private storage, a stored file that no longer passes is ignored, and anything missing or refused leaves
+English. What a hostile file could still do is show misleading words (for example a wrong label on a
+button) to the person who chose to add it; that is accepted, and each release publishes the files'
+SHA-256 sums. Tested by `LanguagePackTest` (stray `%`, extra placeholders, bad escapes, size limits)
+and `RealPacksTest`; adding a file on a phone is not yet tried.
+
 ## Known limits of the block
 
 The block is a strong nudge, not a security boundary. The phone's owner can get past it, and these are not

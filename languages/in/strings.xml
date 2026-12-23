@@ -484,4 +484,17 @@
     <plurals name="turned_away">
         <item quantity="other">Ditolak %d kali</item>
     </plurals>
+    <string name="language">Bahasa</string>
+    <string name="language_built_in">English</string>
+    <string name="language_summary">Still hadir dalam bahasa Inggris. Bahasa lain berupa berkas kecil yang Anda unduh lalu tambahkan di sini.</string>
+    <string name="use_language">Gunakan %1$s</string>
+    <string name="use_english">Gunakan bahasa Inggris</string>
+    <string name="add_language_pack">Tambah berkas bahasa</string>
+    <string name="add_language_pack_note">Pilih berkas yang sudah Anda unduh</string>
+    <string name="get_language_packs">Dapatkan berkas bahasa</string>
+    <string name="get_language_packs_note">Membuka halaman unduhan di peramban</string>
+    <string name="remove_language_pack">Hapus %1$s</string>
+    <string name="language_added">%1$s ditambahkan</string>
+    <string name="language_removed">Bahasa dihapus</string>
+    <string name="language_file_bad">Itu bukan berkas bahasa untuk Still</string>
 </resources>

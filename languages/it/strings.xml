@@ -496,4 +496,17 @@
         <item quantity="many">Respinta %d di volte</item>
         <item quantity="other">Respinta %d volte</item>
     </plurals>
+    <string name="language">Lingua</string>
+    <string name="language_built_in">English</string>
+    <string name="language_summary">Still è in inglese. Le altre lingue sono piccoli file che scarichi e aggiungi qui.</string>
+    <string name="use_language">Usa %1$s</string>
+    <string name="use_english">Usa l’inglese</string>
+    <string name="add_language_pack">Aggiungi un file di lingua</string>
+    <string name="add_language_pack_note">Scegline uno che hai scaricato</string>
+    <string name="get_language_packs">Scarica file di lingua</string>
+    <string name="get_language_packs_note">Apre la pagina di download nel browser</string>
+    <string name="remove_language_pack">Rimuovi %1$s</string>
+    <string name="language_added">%1$s aggiunto</string>
+    <string name="language_removed">Lingua rimossa</string>
+    <string name="language_file_bad">Questo non è un file di lingua per Still</string>
 </resources>

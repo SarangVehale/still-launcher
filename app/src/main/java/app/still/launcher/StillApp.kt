@@ -37,6 +37,7 @@ class StillApp : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        Packs.load(this)
         prefs = Prefs(this)
         icons = IconCache(this)
         apps = AppRepository(this, prefs, icons)

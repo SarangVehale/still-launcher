@@ -10,6 +10,7 @@ import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.widget.FrameLayout
 import android.window.OnBackInvokedDispatcher
+import app.still.launcher.Packs
 import app.still.launcher.R
 import app.still.launcher.StillApp
 import app.still.launcher.block.Blocks
@@ -37,8 +38,16 @@ abstract class BaseActivity : Activity() {
     /** The switch in Android's settings that was just opened, until the screen is back in front. */
     var awaitingSwitch: Access? = null
 
+    /** The language the words were drawn in, so that a language added elsewhere redraws this screen. */
+    private var wordsStamp = Packs.stamp
+
     override fun onResume() {
         super.onResume()
+        if (wordsStamp != Packs.stamp) {
+            wordsStamp = Packs.stamp
+            recreate()
+            return
+        }
         val asked = awaitingSwitch ?: return
         awaitingSwitch = null
         // Posted, so that it comes after whatever the screen redraws as it comes back.

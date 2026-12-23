@@ -490,4 +490,17 @@
         <item quantity="one">%d Mal abgewiesen</item>
         <item quantity="other">%d Mal abgewiesen</item>
     </plurals>
+    <string name="language">Sprache</string>
+    <string name="language_built_in">English</string>
+    <string name="language_summary">Still gibt es auf Englisch. Weitere Sprachen sind kleine Dateien, die du herunterlädst und hier hinzufügst.</string>
+    <string name="use_language">%1$s verwenden</string>
+    <string name="use_english">Englisch verwenden</string>
+    <string name="add_language_pack">Sprachdatei hinzufügen</string>
+    <string name="add_language_pack_note">Wähle eine heruntergeladene Datei</string>
+    <string name="get_language_packs">Sprachdateien herunterladen</string>
+    <string name="get_language_packs_note">Öffnet die Download-Seite im Browser</string>
+    <string name="remove_language_pack">%1$s entfernen</string>
+    <string name="language_added">%1$s hinzugefügt</string>
+    <string name="language_removed">Sprache entfernt</string>
+    <string name="language_file_bad">Das ist keine Sprachdatei für Still</string>
 </resources>

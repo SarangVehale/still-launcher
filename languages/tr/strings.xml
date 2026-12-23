@@ -490,4 +490,17 @@
         <item quantity="one">%d kez geri çevrildi</item>
         <item quantity="other">%d kez geri çevrildi</item>
     </plurals>
+    <string name="language">Dil</string>
+    <string name="language_built_in">English</string>
+    <string name="language_summary">Still İngilizce gelir. Diğer diller, indirip buraya eklediğiniz küçük dosyalardır.</string>
+    <string name="use_language">%1$s kullan</string>
+    <string name="use_english">İngilizce kullan</string>
+    <string name="add_language_pack">Dil dosyası ekle</string>
+    <string name="add_language_pack_note">İndirdiğiniz bir dosyayı seçin</string>
+    <string name="get_language_packs">Dil dosyalarını al</string>
+    <string name="get_language_packs_note">İndirme sayfasını tarayıcıda açar</string>
+    <string name="remove_language_pack">%1$s dilini kaldır</string>
+    <string name="language_added">%1$s eklendi</string>
+    <string name="language_removed">Dil kaldırıldı</string>
+    <string name="language_file_bad">Bu, Still için bir dil dosyası değil</string>
 </resources>

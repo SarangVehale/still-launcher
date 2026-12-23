@@ -502,4 +502,17 @@
         <item quantity="many">Отклонено %d раз</item>
         <item quantity="other">Отклонено %d раза</item>
     </plurals>
+    <string name="language">Язык</string>
+    <string name="language_built_in">English</string>
+    <string name="language_summary">Still выходит на английском. Другие языки это небольшие файлы: их скачивают и добавляют здесь.</string>
+    <string name="use_language">Использовать: %1$s</string>
+    <string name="use_english">Использовать английский</string>
+    <string name="add_language_pack">Добавить языковой файл</string>
+    <string name="add_language_pack_note">Выберите скачанный файл</string>
+    <string name="get_language_packs">Скачать языковые файлы</string>
+    <string name="get_language_packs_note">Открывает страницу загрузки в браузере</string>
+    <string name="remove_language_pack">Удалить: %1$s</string>
+    <string name="language_added">Добавлено: %1$s</string>
+    <string name="language_removed">Язык удалён</string>
+    <string name="language_file_bad">Это не языковой файл для Still</string>
 </resources>

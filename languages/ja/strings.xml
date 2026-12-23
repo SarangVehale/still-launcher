@@ -484,4 +484,17 @@
     <plurals name="turned_away">
         <item quantity="other">%d 回戻しました</item>
     </plurals>
+    <string name="language">言語</string>
+    <string name="language_built_in">English</string>
+    <string name="language_summary">Still は英語で提供されます。ほかの言語は、ダウンロードしてここに追加する小さなファイルです。</string>
+    <string name="use_language">%1$sを使う</string>
+    <string name="use_english">英語を使う</string>
+    <string name="add_language_pack">言語ファイルを追加</string>
+    <string name="add_language_pack_note">ダウンロードしたファイルを選びます</string>
+    <string name="get_language_packs">言語ファイルを入手</string>
+    <string name="get_language_packs_note">ブラウザでダウンロードページを開きます</string>
+    <string name="remove_language_pack">%1$sを削除</string>
+    <string name="language_added">%1$sを追加しました</string>
+    <string name="language_removed">言語を削除しました</string>
+    <string name="language_file_bad">Still用の言語ファイルではありません</string>
 </resources>

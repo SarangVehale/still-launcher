@@ -13,6 +13,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import app.still.launcher.Packs
 import app.still.launcher.R
 import app.still.launcher.core.AppEntry
 import app.still.launcher.core.AppKey
@@ -751,7 +752,7 @@ class StatsTab(private val screen: HomeScreen) {
         }
     }
 
-    private fun format(day: LocalDate, pattern: String) = day.format(DateTimeFormatter.ofPattern(pattern))
+    private fun format(day: LocalDate, pattern: String) = day.format(DateTimeFormatter.ofPattern(pattern, Packs.locale))
 
     private fun title(period: Period, today: LocalDate): String = when (period.span) {
         Period.Span.DAY -> when (period.first) {

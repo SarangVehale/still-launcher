@@ -110,7 +110,7 @@ Type a few letters, or a sum such as `1200*15%`.
 Settings has six sections: Blocks, Friction and stats, Appearance, Home screen, Search and gestures, and
 System. Type in the box at the top to find a setting without opening them.
 
-Still is in English, Hindi, Marathi and Japanese and follows the phone's language. On Android 13 and later, Android's Settings → Apps → Still → Language changes it for Still alone.
+Still is in English. Settings → Language adds another: **Get language files** opens each release's page in your browser, and **Add a language file** reads the one you downloaded. The same row switches back to English or removes the file.
 
 ## 11. Flip and Fold phones
 
