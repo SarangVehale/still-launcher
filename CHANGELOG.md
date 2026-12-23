@@ -10,11 +10,16 @@ the time.
 ## [Unreleased]
 
 ### Added
-- Ten more languages: Spanish, French, German, Portuguese, Italian, Russian, Chinese (Simplified), Korean,
-  Indonesian and Turkish. Still follows the phone's language; on Android 13 and later it can also be set per
-  app in Android's settings. None has been read through by a native reader.
+- Language files. Still is English only; each release carries a small file for Hindi, Marathi, Japanese,
+  Spanish, French, German, Portuguese, Italian, Russian, Chinese (Simplified), Korean, Indonesian and Turkish.
+  Settings, then Language, opens the download page in the browser and adds the file you pick. Still still
+  has no network access: it reads only that file, as plain text, and keeps English for any word it lacks.
+  None has been read through by a native reader.
 
 ### Changed
+- Hindi, Marathi and Japanese are no longer built in. A phone set to one of them shows English until the
+  file is added, and Android's own per-app language setting no longer lists Still's languages. The APK is
+  smaller, and a build check now fails if it carries any language but English.
 - Small capitals are also set without letter spacing in Chinese and Korean.
 - Two settings lines in Hindi, Marathi and Japanese kept the wide gap before the number that English has.
 

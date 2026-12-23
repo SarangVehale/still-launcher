@@ -14,7 +14,7 @@ As of 22 December 2026. "Blocks" means it should be done before testers are aske
 | TalkBack and battery drain | Not tested | Maintainer | No |
 | Other makers' phones | Only Motorola and LG tried; a battery guide and tester checklist are in [DEVICES.md](DEVICES.md) | Closed test | No |
 | Independent audit or penetration test | None | | No |
-| Languages other than English | Hindi, Marathi and Japanese written but not yet read by a native reader; right-to-left mirrors, with some values unevenly placed | Maintainer | No |
+| Languages other than English | Thirteen language files (Hindi, Marathi, Japanese, Spanish, French, German, Portuguese, Italian, Russian, Chinese, Korean, Indonesian, Turkish) written but not yet read by a native reader, and adding one has not yet been tried on a phone; right-to-left mirrors, with some values unevenly placed | Maintainer | No |
 
 Google Play may require a closed test with at least 12 testers for 14 days before a new personal
 account can publish.

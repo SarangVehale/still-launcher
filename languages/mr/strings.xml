@@ -490,4 +490,17 @@
         <item quantity="one">%d वेळा परत पाठवले</item>
         <item quantity="other">%d वेळा परत पाठवले</item>
     </plurals>
+    <string name="language">भाषा</string>
+    <string name="language_built_in">English</string>
+    <string name="language_summary">Still इंग्रजीत येते. इतर भाषा लहान फाइल्स आहेत, त्या डाउनलोड करून इथे जोडा.</string>
+    <string name="use_language">%1$s वापरा</string>
+    <string name="use_english">इंग्रजी वापरा</string>
+    <string name="add_language_pack">भाषा फाइल जोडा</string>
+    <string name="add_language_pack_note">डाउनलोड केलेली फाइल निवडा</string>
+    <string name="get_language_packs">भाषा फाइल्स मिळवा</string>
+    <string name="get_language_packs_note">ब्राउझरमध्ये डाउनलोड पान उघडते</string>
+    <string name="remove_language_pack">%1$s काढून टाका</string>
+    <string name="language_added">%1$s जोडली</string>
+    <string name="language_removed">भाषा काढली</string>
+    <string name="language_file_bad">ही Still ची भाषा फाइल नाही</string>
 </resources>

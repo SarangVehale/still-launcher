@@ -35,6 +35,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Toast
+import app.still.launcher.Packs
 import app.still.launcher.R
 import app.still.launcher.block.Blocks
 import app.still.launcher.block.Press
@@ -861,7 +862,7 @@ class HomeActivity : BaseActivity() {
                 val next = prefs.nextRoutine(System.currentTimeMillis())
                 val when_ = next?.let {
                     java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault())
-                        .format(java.time.format.DateTimeFormatter.ofPattern("EEE HH:mm"))
+                        .format(java.time.format.DateTimeFormatter.ofPattern("EEE HH:mm", Packs.locale))
                 }
                 column.addView(
                     style.button(

@@ -18,6 +18,10 @@ git rev-parse -q --verify "refs/tags/$tag" >/dev/null && { echo "$tag already ex
 notes=$(awk -v v="[$version]" '$1=="##" {on = ($2==v); next} on' CHANGELOG.md)
 [[ -n ${notes//[$'\n ']/} ]] || { echo "CHANGELOG.md has no section for $version." >&2; exit 1; }
 
+# The language files go with the release: the app is English only and adds them from files.
+rm -rf dist/packs
+scripts/make-packs.py
+
 # From nothing: leftover incremental output once made an APK that a clean clone could not rebuild.
 ./gradlew --no-build-cache clean testDebugUnitTest lintRelease assembleRelease bundleRelease
 scripts/check-apk.sh app/build/outputs/apk/release/app-release.apk
@@ -26,9 +30,10 @@ cp app/build/outputs/apk/release/app-release.apk "$apk"
 # The bundle is what Google Play takes. It stays here: the APK is the download.
 cp app/build/outputs/bundle/release/app-release.aab "dist/still-$version.aab"
 (cd dist && sha256sum "still-$version.apk" > "still-$version.apk.sha256")
+(cd dist/packs && sha256sum ./*.pack | sed 's|\./||' > still-lang.sha256)
 
 git tag -a "$tag" -m "Still $version"
 git push origin "$tag"
-gh release create "$tag" "$apk" "$apk.sha256" --title "Still $version" --notes "$notes"
+gh release create "$tag" "$apk" "$apk.sha256" dist/packs/*.pack dist/packs/still-lang.sha256 --title "Still $version" --notes "$notes"
 # A release's tag may not deploy the site, so ask main to, now that there is a new download.
 gh workflow run pages.yml --ref main

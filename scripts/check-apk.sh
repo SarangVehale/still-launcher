@@ -26,6 +26,10 @@ extra=$(comm -13 <(printf '%s\n' $allowed_permissions | sort) - <<<"$found")
 [[ -z $extra ]] || problem "unexpected permissions: $extra"
 grep -qi internet <<<"$found" && problem "the app asks for network access"
 
+# Still ships in English only; other languages are files added later (scripts/make-packs.py).
+configs=$("$aapt2" dump configurations "$apk" | sort -u | tr '\n' ' ')
+grep -qE '(^| )[a-z]{2}(-r[A-Z]{2})?( |$)' <<<"$configs" && problem "the APK carries other languages: $configs"
+
 manifest=$("$aapt2" dump xmltree --file AndroidManifest.xml "$apk")
 grep -q 'debuggable' <<<"$manifest" && problem "the APK is debuggable"
 grep -q 'testOnly' <<<"$manifest" && problem "the APK is test only"

@@ -14,7 +14,9 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import app.still.launcher.BuildConfig
+import app.still.launcher.Packs
 import app.still.launcher.R
+import app.still.launcher.core.LanguagePack
 import app.still.launcher.block.Blocks
 import app.still.launcher.block.Chime
 import app.still.launcher.core.Accent
@@ -327,6 +329,9 @@ class SettingsActivity : BaseActivity() {
         gesture(str(R.string.swipe_up), prefs.swipeUp) { prefs.swipeUp = it }
         gesture(str(R.string.swipe_left), prefs.swipeLeft) { prefs.swipeLeft = it }
         gesture(str(R.string.swipe_right), prefs.swipeRight) { prefs.swipeRight = it }
+
+        section(str(R.string.language))
+        languageRows()
 
         section(str(R.string.backup_and_reset))
         row(str(R.string.back_up_settings), str(R.string.save_a_file_you_can_restore)) { pickBackupTarget() }
@@ -722,6 +727,70 @@ class SettingsActivity : BaseActivity() {
         sheet.show(str(R.string.title_opens, title), options, searchable = true)
     }
 
+    // --- Language ---
+
+    private fun languageRows() {
+        val stored = Packs.stored(this)
+        val using = Packs.active
+        row(str(R.string.language), using?.name ?: str(R.string.language_built_in), summary = str(R.string.language_summary)) {
+            val options = buildList {
+                add(Sheet.Option(str(R.string.use_english), selected = using == null) { Packs.enable(this@SettingsActivity, false); recreate() })
+                if (stored != null) {
+                    add(Sheet.Option(str(R.string.use_language, stored.name), selected = using != null) { Packs.enable(this@SettingsActivity, true); recreate() })
+                }
+                add(Sheet.Option(str(R.string.add_language_pack)) { pickLanguageFile() })
+                add(Sheet.Option(str(R.string.get_language_packs)) { openLanguageDownloads() })
+                if (stored != null) {
+                    add(Sheet.Option(str(R.string.remove_language_pack, stored.name), color = style.colors.accent) {
+                        Packs.remove(this@SettingsActivity)
+                        toast(str(R.string.language_removed))
+                        recreate()
+                    })
+                }
+            }
+            sheet.show(str(R.string.language), options)
+        }
+    }
+
+    private fun pickLanguageFile() = startPicker(
+        // Some file providers label an unknown extension as plain bytes, so accept any type and validate.
+        Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),
+        REQUEST_LANGUAGE,
+    )
+
+    // Still has no network access: the browser downloads the file and the file picker hands it over.
+    private fun openLanguageDownloads() {
+        runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(LANGUAGE_DOWNLOADS))) }
+            .onFailure { toast(str(R.string.could_not_open, str(R.string.language))) }
+    }
+
+    private fun readLanguage(uri: Uri) {
+        Thread {
+            val text = runCatching {
+                contentResolver.openInputStream(uri)!!.use { input ->
+                    val out = ByteArrayOutputStream()
+                    val buffer = ByteArray(8192)
+                    while (true) {
+                        val n = input.read(buffer)
+                        if (n < 0) break
+                        out.write(buffer, 0, n)
+                        check(out.size() <= LanguagePack.MAX_BYTES)
+                    }
+                    out.toString("UTF-8")
+                }
+            }.getOrNull()
+            val pack = text?.let { runCatching { Packs.install(this, it) }.getOrNull() }
+            runOnUiThread {
+                if (pack == null) {
+                    toast(str(R.string.language_file_bad))
+                } else {
+                    toast(str(R.string.language_added, pack.name))
+                    recreate()
+                }
+            }
+        }.start()
+    }
+
     // --- System ---
 
     // The system file picker grants access to the one chosen file: no storage permission.
@@ -750,6 +819,7 @@ class SettingsActivity : BaseActivity() {
         when (requestCode) {
             REQUEST_BACKUP -> writeBackup(uri)
             REQUEST_RESTORE -> readBackup(uri)
+            REQUEST_LANGUAGE -> readLanguage(uri)
         }
     }
 
@@ -814,6 +884,8 @@ class SettingsActivity : BaseActivity() {
         private const val INDEX = "index"
         private const val REQUEST_BACKUP = 1
         private const val REQUEST_RESTORE = 2
+        private const val REQUEST_LANGUAGE = 3
+        private const val LANGUAGE_DOWNLOADS = "https://github.com/SarangVehale/still-launcher/releases/latest"
         private const val MAX_BACKUP_BYTES = 256 * 1024
     }
 }

@@ -7,6 +7,7 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import app.still.launcher.Packs
 import app.still.launcher.R
 import app.still.launcher.core.Agenda
 import app.still.launcher.core.Day
@@ -16,7 +17,6 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Date
-import java.util.Locale
 
 /** The calendar on home, drawn in Still's own type and colours. */
 class AgendaCard(private val screen: HomeScreen) {
@@ -89,7 +89,7 @@ class AgendaCard(private val screen: HomeScreen) {
         when (day.date) {
             today -> str(R.string.today)
             today.plusDays(1) -> str(R.string.tomorrow)
-            else -> day.date.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault()))
+            else -> day.date.format(DateTimeFormatter.ofPattern("EEE d MMM", Packs.locale))
         },
         if (day.date == today) colors.text else colors.muted,
     )
