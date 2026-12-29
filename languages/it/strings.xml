@@ -146,7 +146,9 @@
     <string name="pausing_opens_the_phone">La pausa apre il telefono</string>
     <string name="pause_a_block_to_use_any">Metti in pausa un blocco per usare qualsiasi app, poi torna e tocca riproduci.</string>
     <string name="keep_the_screen_on">Mantieni lo schermo acceso</string>
-    <string name="while_the_timer_runs_and_is">Finché il timer è in corso e visibile. Il tasto di accensione blocca comunque il telefono.</string>
+    <string name="while_the_timer_runs_and_is">Finché il timer è in corso e visibile. Consuma molta batteria. Il tasto di accensione blocca comunque il telefono.</string>
+    <string name="animate_the_bunny">Anima il coniglio</string>
+    <string name="a_still_bunny_uses_less_battery">Se disattivato, il coniglio resta fermo e consuma meno batteria.</string>
     <string name="desk_clock_on_a_charger">Orologio da scrivania in carica</string>
     <string name="during_a_block_on_a_charger">Durante un blocco, in carica e in orizzontale, lo schermo resta acceso come un orologio.</string>
     <string name="grayscale_during_blocks">Scala di grigi durante i blocchi</string>

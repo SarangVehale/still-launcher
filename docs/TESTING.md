@@ -257,3 +257,27 @@ The 1.0.0 to 1.2.0 notes above describe the earlier list-based home screen.
 **Not tested:** backup and restore of 1.3.0 data on a device (the format has a unit test), gestures and shortcuts with Still as the default on a physical phone, other
 manufacturers' Android skins, tablets, work profiles, right-to-left languages, and TalkBack
 itself.
+
+## Battery, 29 December 2026
+
+Run on the LG (LM-X525, Android 10, 3500 mAh) with release 2.18.0 code, on a USB lead. The phone was
+made to report discharging with `dumpsys battery unplug` (undone with `dumpsys battery reset`), the
+statistics were cleared with `dumpsys batterystats --reset`, and each case ran for 60 seconds with the same
+brightness. Still's processor time is read from `/proc` for its threads, frames from `dumpsys gfxinfo`, and
+the battery current from `/sys/class/power_supply/battery/current_now`. `scripts/battery-measure.sh`
+does the reading. The current is net of the charger, so differences under about 15 mA are noise; the
+processor time is the firmer figure.
+
+| Case | Still's processor time per minute | Notes |
+|---|---|---|
+| Screen off, idle or in a block | 0 ms | Nothing runs. The phone's own history shows about 17 mA while asleep. |
+| Home tab, nothing running | 30 ms | |
+| Another app in front, the wait check on | 250 ms | Checked every 0.7 s; about 0.4% of one core. |
+| Block, sideways as the desk clock | 1.1 to 1.4 s | Lock check every 0.4 s and the clock once a second. |
+| Block or break, portrait, bunny moving | 13.4 to 15 s | About 8.6 frames a second, 22 to 25 ms each, nearly all in the drawing thread. Android estimates 0.8 mAh in 3.8 minutes, about 13 mA. |
+| The same with Animate the bunny off | 0.17 to 1.2 s | |
+
+Screen on against screen off was about 80 mA more at any brightness: 100 against 5 on the brightness
+scale saved only about 18 mA. Keeping the screen lit through a block is therefore the largest cost Still
+can add, then the bunny. Neither explains a phone needing three charges a day on its own, so a
+real report needs the phone's own statistics (`dumpsys batterystats` for Still's user id) from a day of use.

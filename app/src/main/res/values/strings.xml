@@ -147,7 +147,9 @@
     <string name="pausing_opens_the_phone">Pausing opens the phone</string>
     <string name="pause_a_block_to_use_any">Pause a block to use any app, then come back and play.</string>
     <string name="keep_the_screen_on">Keep the screen on</string>
-    <string name="while_the_timer_runs_and_is">While the timer runs and is on show. The power button still locks the phone.</string>
+    <string name="while_the_timer_runs_and_is">While the timer runs and is on show. Uses a lot of battery. The power button still locks the phone.</string>
+    <string name="animate_the_bunny">Animate the bunny</string>
+    <string name="a_still_bunny_uses_less_battery">Off shows a still bunny, which uses less battery.</string>
     <string name="desk_clock_on_a_charger">Desk clock on a charger</string>
     <string name="during_a_block_on_a_charger">During a block on a charger, sideways, the screen stays on as a clock.</string>
     <string name="grayscale_during_blocks">Grayscale during blocks</string>

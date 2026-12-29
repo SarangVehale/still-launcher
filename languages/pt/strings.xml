@@ -146,7 +146,9 @@
     <string name="pausing_opens_the_phone">Pausar abre o telefone</string>
     <string name="pause_a_block_to_use_any">Pause um bloco para usar qualquer app e depois volte e toque em reproduzir.</string>
     <string name="keep_the_screen_on">Manter a tela ligada</string>
-    <string name="while_the_timer_runs_and_is">Enquanto o timer está rodando e visível. O botão de energia ainda bloqueia o telefone.</string>
+    <string name="while_the_timer_runs_and_is">Enquanto o timer está rodando e visível. Gasta muita bateria. O botão de energia ainda bloqueia o telefone.</string>
+    <string name="animate_the_bunny">Animar o coelho</string>
+    <string name="a_still_bunny_uses_less_battery">Desligado, o coelho fica parado e gasta menos bateria.</string>
     <string name="desk_clock_on_a_charger">Relógio de mesa no carregador</string>
     <string name="during_a_block_on_a_charger">Durante um bloco, no carregador e na horizontal, a tela fica ligada como um relógio.</string>
     <string name="grayscale_during_blocks">Escala de cinza durante os blocos</string>

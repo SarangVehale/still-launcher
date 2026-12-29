@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.os.SystemClock
 import android.view.View
+import app.still.launcher.StillApp
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.sin
@@ -63,7 +64,7 @@ class Bunny(context: Context, private val colors: Colors) : View(context) {
         // Drawn in a 120 by 100 box, then fitted.
         val scale = minOf(width / 120f, height / 100f, context.dp(2).toFloat())
         if (scale < context.dp(1) * 0.6f) return
-        val moving = ValueAnimator.areAnimatorsEnabled()
+        val moving = ValueAnimator.areAnimatorsEnabled() && StillApp.instance.prefs.bunnyMoves
         val now = SystemClock.uptimeMillis()
         // Seconds, kept small so that a Float holds it finely. A still picture stands in when
         // animations are off.
