@@ -10,8 +10,8 @@ the time.
 ## [Unreleased]
 
 ### Added
-- **Animate the bunny**, under Settings, Focus timer. The moving bunny takes about a quarter of a processor
-  core while it is on show; off, it is a still picture and takes almost none. On to begin with.
+- **Animate the bunny**, under Settings, Focus timer. The moving bunny took about a sixth of a processor
+  core while it was on show; off, it is a still picture and takes almost none. On to begin with.
 - Language files. Still is English only; each release carries a small file for Hindi, Marathi, Japanese,
   Spanish, French, German, Portuguese, Italian, Russian, Chinese (Simplified), Korean, Indonesian and Turkish.
   Settings, then Language, opens the download page in the browser and adds the file you pick. Still still
@@ -19,6 +19,8 @@ the time.
   None has been read through by a native reader.
 
 ### Changed
+- The moving bunny is drawn small into a bitmap and enlarged, which takes about 30% less processor time
+  than redrawing every curve at full size on each frame.
 - **Keep the screen on** is now off to begin with, because a screen kept lit through every block
   uses a lot of battery. Turn it on under Settings, Focus timer; a choice already made stays as it was.
   Its line now says that it uses a lot of battery.

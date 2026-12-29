@@ -2,9 +2,12 @@ package app.still.launcher.ui
 
 import android.animation.ValueAnimator
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Rect
 import android.os.SystemClock
 import android.view.View
 import app.still.launcher.StillApp
@@ -69,21 +72,54 @@ class Bunny(context: Context, private val colors: Colors) : View(context) {
         // Seconds, kept small so that a Float holds it finely. A still picture stands in when
         // animations are off.
         val t = if (moving) (now % LOOP_MS) / 1000f else STILL_AT
-        canvas.translate(width / 2f - 60 * scale, height / 2f - 50 * scale)
-        canvas.scale(scale, scale)
+        // A moving frame is drawn small into a bitmap and enlarged, which costs the phone much less
+        // than having every curve rebuilt at full size on each frame. A still picture is drawn once, sharp.
+        val c = if (moving) frame() else canvas
+        c.translate(width / 2f - 60 * scale, height / 2f - 50 * scale)
+        c.scale(scale, scale)
         val since = now - hopFrom
-        if (moving && since < HOP_MS) hop(canvas, since / HOP_MS.toFloat())
+        if (moving && since < HOP_MS) hop(c, since / HOP_MS.toFloat())
         when (mood) {
             // Late at night it is asleep, which says what the hour says.
-            Mood.IDLE -> if (lateNight()) nap(canvas, t) else sit(canvas, t)
-            Mood.FOCUS -> if (round % 2 == 0) write(canvas, t) else type(canvas, t)
+            Mood.IDLE -> if (lateNight()) nap(c, t) else sit(c, t)
+            Mood.FOCUS -> if (round % 2 == 0) write(c, t) else type(c, t)
             Mood.BREAK -> when (round % 3) {
-                0 -> nap(canvas, t)
-                1 -> bathe(canvas, t)
-                else -> paintPicture(canvas, t)
+                0 -> nap(c, t)
+                1 -> bathe(c, t)
+                else -> paintPicture(c, t)
             }
         }
-        if (moving) postInvalidateDelayed(if (since < HOP_MS) HOP_FRAME_MS else FRAME_MS)
+        if (moving) {
+            canvas.drawBitmap(frame!!, null, target.apply { set(0, 0, width, height) }, enlarge)
+            postInvalidateDelayed(if (since < HOP_MS) HOP_FRAME_MS else FRAME_MS)
+        }
+    }
+
+    private var frame: Bitmap? = null
+    private val frameCanvas = Canvas()
+    private val target = Rect()
+    private val enlarge = Paint(Paint.FILTER_BITMAP_FLAG)
+
+    /** A cleared canvas over the small bitmap, scaled so that drawing still uses the view's own pixels. */
+    private fun frame(): Canvas {
+        val w = (width * SMALL).toInt().coerceAtLeast(1)
+        val h = (height * SMALL).toInt().coerceAtLeast(1)
+        var bitmap = frame
+        if (bitmap == null || bitmap.width != w || bitmap.height != h) {
+            bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            frame = bitmap
+            frameCanvas.setBitmap(bitmap)
+        }
+        bitmap.eraseColor(Color.TRANSPARENT)
+        frameCanvas.setMatrix(null)
+        frameCanvas.scale(w / width.toFloat(), h / height.toFloat())
+        return frameCanvas
+    }
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        frameCanvas.setBitmap(null)
+        frame = null
     }
 
     private fun lateNight() = java.time.LocalTime.now().hour.let { it >= 23 || it < 5 }
@@ -560,6 +596,8 @@ class Bunny(context: Context, private val colors: Colors) : View(context) {
 
     private companion object {
         const val FRAME_MS = 130L
+        /** The share of the view's size that a moving frame is drawn at. */
+        const val SMALL = 0.5f
         const val HOP_FRAME_MS = 40L
         const val HOP_MS = 900L
         /** Where the clock wraps: a whole number of most scenes' beats. */
