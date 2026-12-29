@@ -146,7 +146,9 @@
     <string name="pausing_opens_the_phone">一時停止でスマートフォンを開く</string>
     <string name="pause_a_block_to_use_any">ブロックを一時停止すればどのアプリも使え、戻って再生を押せば続けられます。</string>
     <string name="keep_the_screen_on">画面を点けたままにする</string>
-    <string name="while_the_timer_runs_and_is">タイマーが動いて表示されている間。電源ボタンでは引き続きロックされます。</string>
+    <string name="while_the_timer_runs_and_is">タイマーが動いて表示されている間。バッテリーを多く消費します。電源ボタンでは引き続きロックされます。</string>
+    <string name="animate_the_bunny">うさぎをアニメーションさせる</string>
+    <string name="a_still_bunny_uses_less_battery">オフにするとうさぎは静止し、電池の消費が減ります。</string>
     <string name="desk_clock_on_a_charger">充電中は卓上時計</string>
     <string name="during_a_block_on_a_charger">充電器につないで横向きにしたブロック中は、画面が時計として点いたままになります。</string>
     <string name="grayscale_during_blocks">ブロック中はグレースケール</string>

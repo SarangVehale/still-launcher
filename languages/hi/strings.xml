@@ -146,7 +146,9 @@
     <string name="pausing_opens_the_phone">रोकने पर फ़ोन खुल जाता है</string>
     <string name="pause_a_block_to_use_any">किसी भी ऐप के लिए ब्लॉक रोकें, फिर लौटकर प्ले दबाएँ।</string>
     <string name="keep_the_screen_on">स्क्रीन चालू रखें</string>
-    <string name="while_the_timer_runs_and_is">जब तक टाइमर चल रहा है और दिख रहा है। पावर बटन फिर भी फ़ोन लॉक करता है।</string>
+    <string name="while_the_timer_runs_and_is">जब तक टाइमर चल रहा है और दिख रहा है। बैटरी बहुत खर्च होती है। पावर बटन फिर भी फ़ोन लॉक करता है।</string>
+    <string name="animate_the_bunny">खरगोश को एनिमेट करें</string>
+    <string name="a_still_bunny_uses_less_battery">बंद करने पर खरगोश स्थिर रहता है और बैटरी कम लगती है।</string>
     <string name="desk_clock_on_a_charger">चार्जर पर डेस्क घड़ी</string>
     <string name="during_a_block_on_a_charger">चार्जर पर, आड़े रखे फ़ोन में ब्लॉक के दौरान स्क्रीन घड़ी बनकर चालू रहती है।</string>
     <string name="grayscale_during_blocks">ब्लॉक के दौरान ग्रेस्केल</string>

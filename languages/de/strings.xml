@@ -146,7 +146,9 @@
     <string name="pausing_opens_the_phone">Pausieren öffnet das Telefon</string>
     <string name="pause_a_block_to_use_any">Pausiere einen Block, um beliebige Apps zu nutzen, und komm dann zurück und tippe auf Wiedergabe.</string>
     <string name="keep_the_screen_on">Bildschirm eingeschaltet lassen</string>
-    <string name="while_the_timer_runs_and_is">Solange der Timer läuft und zu sehen ist. Der Einschaltknopf sperrt das Telefon trotzdem.</string>
+    <string name="while_the_timer_runs_and_is">Solange der Timer läuft und zu sehen ist. Verbraucht viel Akku. Der Einschaltknopf sperrt das Telefon trotzdem.</string>
+    <string name="animate_the_bunny">Den Hasen animieren</string>
+    <string name="a_still_bunny_uses_less_battery">Aus zeigt einen ruhigen Hasen, das spart Akku.</string>
     <string name="desk_clock_on_a_charger">Tischuhr am Ladegerät</string>
     <string name="during_a_block_on_a_charger">Während eines Blocks am Ladegerät bleibt der Bildschirm im Querformat als Uhr eingeschaltet.</string>
     <string name="grayscale_during_blocks">Graustufen während der Blöcke</string>

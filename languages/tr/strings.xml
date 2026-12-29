@@ -146,7 +146,9 @@
     <string name="pausing_opens_the_phone">Duraklatmak telefonu açar</string>
     <string name="pause_a_block_to_use_any">Herhangi bir uygulamayı kullanmak için bloğu duraklatın, sonra geri dönüp oynata dokunun.</string>
     <string name="keep_the_screen_on">Ekranı açık tut</string>
-    <string name="while_the_timer_runs_and_is">Zamanlayıcı çalışırken ve görünürken. Güç düğmesi yine de telefonu kilitler.</string>
+    <string name="while_the_timer_runs_and_is">Zamanlayıcı çalışırken ve görünürken. Pil çok tüketir. Güç düğmesi yine de telefonu kilitler.</string>
+    <string name="animate_the_bunny">Tavşanı canlandır</string>
+    <string name="a_still_bunny_uses_less_battery">Kapalıyken tavşan hareketsiz kalır ve daha az pil harcar.</string>
     <string name="desk_clock_on_a_charger">Şarjdayken masa saati</string>
     <string name="during_a_block_on_a_charger">Blok sırasında, şarjdayken ve yatay dururken ekran saat gibi açık kalır.</string>
     <string name="grayscale_during_blocks">Bloklar sırasında gri tonlama</string>

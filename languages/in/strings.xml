@@ -146,7 +146,9 @@
     <string name="pausing_opens_the_phone">Menjeda membuka ponsel</string>
     <string name="pause_a_block_to_use_any">Jeda blok untuk memakai aplikasi apa pun, lalu kembali dan ketuk putar.</string>
     <string name="keep_the_screen_on">Biarkan layar menyala</string>
-    <string name="while_the_timer_runs_and_is">Selama timer berjalan dan terlihat. Tombol daya tetap mengunci ponsel.</string>
+    <string name="while_the_timer_runs_and_is">Selama timer berjalan dan terlihat. Boros baterai. Tombol daya tetap mengunci ponsel.</string>
+    <string name="animate_the_bunny">Animasikan kelinci</string>
+    <string name="a_still_bunny_uses_less_battery">Jika mati, kelinci diam dan lebih hemat baterai.</string>
     <string name="desk_clock_on_a_charger">Jam meja saat mengisi daya</string>
     <string name="during_a_block_on_a_charger">Selama blok, saat diisi daya dan diletakkan mendatar, layar tetap menyala seperti jam.</string>
     <string name="grayscale_during_blocks">Skala abu-abu selama blok</string>

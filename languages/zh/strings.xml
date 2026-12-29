@@ -146,7 +146,9 @@
     <string name="pausing_opens_the_phone">暂停后可使用手机</string>
     <string name="pause_a_block_to_use_any">暂停时段即可使用任何应用，之后回来点按播放。</string>
     <string name="keep_the_screen_on">保持屏幕常亮</string>
-    <string name="while_the_timer_runs_and_is">计时器运行且显示时保持常亮。电源键仍会锁定手机。</string>
+    <string name="while_the_timer_runs_and_is">计时器运行且显示时保持常亮。非常耗电。电源键仍会锁定手机。</string>
+    <string name="animate_the_bunny">让兔子动起来</string>
+    <string name="a_still_bunny_uses_less_battery">关闭后兔子保持静止，更省电。</string>
     <string name="desk_clock_on_a_charger">充电时作为桌面时钟</string>
     <string name="during_a_block_on_a_charger">时段内，手机充电并横放时，屏幕会像时钟一样保持亮着。</string>
     <string name="grayscale_during_blocks">时段内使用灰度</string>

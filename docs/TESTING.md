@@ -257,3 +257,31 @@ The 1.0.0 to 1.2.0 notes above describe the earlier list-based home screen.
 **Not tested:** backup and restore of 1.3.0 data on a device (the format has a unit test), gestures and shortcuts with Still as the default on a physical phone, other
 manufacturers' Android skins, tablets, work profiles, right-to-left languages, and TalkBack
 itself.
+
+## Battery, 29 December 2026
+
+Run on the LG (LM-X525, Android 10, 3500 mAh) on a USB lead, with the code that became 2.19.0. Each case ran
+for 60 seconds with the same brightness and the same screen in front, and was repeated. For the first
+runs the phone was made to report discharging with `dumpsys battery unplug` (undone with `dumpsys battery
+reset`) and its statistics were cleared with `dumpsys batterystats --reset`. Processor time is read from
+`/proc` for Still's threads and for the system server, frames from `dumpsys gfxinfo`, and the battery
+current from `/sys/class/power_supply/battery/current_now`. `scripts/battery-measure.sh` does the reading.
+Identical runs differed by 20 mA or more in current, because the charger's share moves, so the current
+is only a rough check and the processor time is what the comparisons rest on.
+
+| Case | Still's processor time a minute | Notes |
+|---|---|---|
+| Screen off, idle or in a block | 0 ms | Nothing runs. The phone's own history shows about 17 mA asleep. |
+| Home tab, nothing running | 30 ms | |
+| Another app in front, wait check on | 160 to 220 ms | The system server used the same 2.3 to 3.1 s with the check on or off, so the check adds nothing measurable there. |
+| Block, sideways as the desk clock | 1.1 to 1.4 s | Lock check every 0.4 s and the clock once a second. |
+| Focus tab, bunny moving, drawn at full size | 10.2 to 10.4 s | 8.6 frames a second, about 24 ms each, mostly in the drawing thread. In a block it was 13.4 to 15 s. |
+| The same with frames every 250 ms | 6.4 s | Cost follows the number of frames. Not adopted. |
+| The same, drawn small into a bitmap and enlarged | 7.3 to 7.4 s | What 2.19.0 does. |
+| A break with Animate the bunny off | 0.17 s | In a focus round with system animations off, 1.2 s. |
+
+Android's own estimate for the full-size bunny in a block was 0.8 mAh in 3.8 minutes, about 13 mA of a
+total near 177 mA. Screen on against screen off was about 80 mA more. Keeping the screen lit through a block
+is therefore the biggest cost Still can add, then the bunny. Neither explains a phone needing three
+charges a day, so a real report needs that phone's own statistics (`dumpsys -t 120 batterystats`, since the
+default 10 second limit truncates a long history) from a day of use.

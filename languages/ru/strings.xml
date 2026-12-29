@@ -146,7 +146,9 @@
     <string name="pausing_opens_the_phone">Пауза открывает телефон</string>
     <string name="pause_a_block_to_use_any">Поставьте блок на паузу, чтобы пользоваться любым приложением, затем вернитесь и нажмите «Воспроизвести».</string>
     <string name="keep_the_screen_on">Не выключать экран</string>
-    <string name="while_the_timer_runs_and_is">Пока таймер идёт и виден. Кнопка питания по-прежнему блокирует телефон.</string>
+    <string name="while_the_timer_runs_and_is">Пока таймер идёт и виден. Сильно расходует заряд. Кнопка питания по-прежнему блокирует телефон.</string>
+    <string name="animate_the_bunny">Анимировать кролика</string>
+    <string name="a_still_bunny_uses_less_battery">Если выключить, кролик будет неподвижен, и заряда уйдёт меньше.</string>
     <string name="desk_clock_on_a_charger">Настольные часы на зарядке</string>
     <string name="during_a_block_on_a_charger">Во время блока, на зарядке и в горизонтальном положении, экран остаётся включённым, как часы.</string>
     <string name="grayscale_during_blocks">Оттенки серого во время блоков</string>

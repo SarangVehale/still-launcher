@@ -181,6 +181,8 @@ class SettingsActivity : BaseActivity() {
             summary = str(R.string.pause_a_block_to_use_any)) { prefs.pauseOpens = it }
         toggle(str(R.string.keep_the_screen_on), prefs.timerAwake,
             summary = str(R.string.while_the_timer_runs_and_is)) { prefs.timerAwake = it }
+        toggle(str(R.string.animate_the_bunny), prefs.bunnyMoves,
+            summary = str(R.string.a_still_bunny_uses_less_battery)) { prefs.bunnyMoves = it }
         toggle(str(R.string.desk_clock_on_a_charger), prefs.deskCharging,
             summary = str(R.string.during_a_block_on_a_charger)) { prefs.deskCharging = it }
         if (Build.VERSION.SDK_INT >= 35) {
