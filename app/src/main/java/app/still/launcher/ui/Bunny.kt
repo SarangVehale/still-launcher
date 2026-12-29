@@ -49,7 +49,7 @@ class Bunny(context: Context, private val colors: Colors) : View(context) {
         shown = true
         this.mood = mood
         this.round = round
-        invalidate()
+        wake()
     }
 
     /** The bunny alone and still, centred on [x], [y] inside a disc of radius [r]: the calendar's stamp. */
@@ -67,8 +67,11 @@ class Bunny(context: Context, private val colors: Colors) : View(context) {
         // Drawn in a 120 by 100 box, then fitted.
         val scale = minOf(width / 120f, height / 100f, context.dp(2).toFloat())
         if (scale < context.dp(1) * 0.6f) return
-        val moving = ValueAnimator.areAnimatorsEnabled() && StillApp.instance.prefs.bunnyMoves
         val now = SystemClock.uptimeMillis()
+        val allowed = ValueAnimator.areAnimatorsEnabled() && StillApp.instance.prefs.bunnyMoves
+        // It moves for a little while after something happens, then sits still: a screen that is
+        // not changing should cost the phone nothing.
+        val moving = allowed && now < awakeUntil
         // Seconds, kept small so that a Float holds it finely. A still picture stands in when
         // animations are off.
         val t = if (moving) (now % LOOP_MS) / 1000f else STILL_AT
@@ -91,8 +94,31 @@ class Bunny(context: Context, private val colors: Colors) : View(context) {
         }
         if (moving) {
             canvas.drawBitmap(frame!!, null, target.apply { set(0, 0, width, height) }, enlarge)
-            postInvalidateDelayed(if (since < HOP_MS) HOP_FRAME_MS else FRAME_MS)
+            val next = if (since < HOP_MS) HOP_FRAME_MS else FRAME_MS
+            // One more picture when it settles, so that the still one replaces the last moving one.
+            postInvalidateDelayed(if (now + next >= awakeUntil) maxOf(awakeUntil - now, 1L) + 20 else next)
+        } else if (allowed) {
+            // Sitting still, it stirs briefly now and then so that it is plainly not frozen.
+            removeCallbacks(stir)
+            postDelayed(stir, STIR_EVERY_MS)
         }
+    }
+
+    private var awakeUntil = 0L
+
+    private val stir = Runnable { wake(STIR_MS) }
+
+    /** Moves it for a little while: something has happened, or someone has touched the screen. */
+    fun wake(forMs: Long = ACTIVE_MS) {
+        val until = SystemClock.uptimeMillis() + forMs
+        if (until <= awakeUntil) return
+        awakeUntil = until
+        invalidate()
+    }
+
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        if (visibility == VISIBLE) wake() else removeCallbacks(stir)
     }
 
     private var frame: Bitmap? = null
@@ -117,6 +143,7 @@ class Bunny(context: Context, private val colors: Colors) : View(context) {
     }
 
     override fun onDetachedFromWindow() {
+        removeCallbacks(stir)
         super.onDetachedFromWindow()
         frameCanvas.setBitmap(null)
         frame = null
@@ -596,6 +623,10 @@ class Bunny(context: Context, private val colors: Colors) : View(context) {
 
     private companion object {
         const val FRAME_MS = 130L
+        /** How long it moves after something happens, how often it stirs when still, and for how long. */
+        const val ACTIVE_MS = 12_000L
+        const val STIR_EVERY_MS = 60_000L
+        const val STIR_MS = 4_000L
         /** The share of the view's size that a moving frame is drawn at. */
         const val SMALL = 0.5f
         const val HOP_FRAME_MS = 40L

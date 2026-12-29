@@ -139,6 +139,11 @@ class HomeScreen(val activity: HomeActivity) {
     private var dots: Dots? = null
     private var bunny: Bunny? = null
 
+    /** A touch anywhere sets the bunny moving for a while. */
+    fun wakeBunny() {
+        bunny?.wake()
+    }
+
     /** The sideways desk view is on show: the system bars are put away for it. */
     var desk = false
         private set

@@ -277,7 +277,9 @@ is only a rough check and the processor time is what the comparisons rest on.
 | Block, sideways as the desk clock | 1.1 to 1.4 s | Lock check every 0.4 s and the clock once a second. |
 | Focus tab, bunny moving, drawn at full size | 10.2 to 10.4 s | 8.6 frames a second, about 24 ms each, mostly in the drawing thread. In a block it was 13.4 to 15 s. |
 | The same with frames every 250 ms | 6.4 s | Cost follows the number of frames. Not adopted. |
-| The same, drawn small into a bitmap and enlarged | 7.3 to 7.4 s | What 2.19.0 does. |
+| The same, drawn small into a bitmap and enlarged | 7.3 to 7.4 s | |
+| The same, resting after 12 s and stirring 4 s a minute | 0.47 to 0.49 s | What 2.19.0 does. 27 frames a minute against 425. A touch or key press set it moving again for 12 s (56 frames in 14 s), then 0 frames. |
+| Running block, portrait, the same | 1.76 to 1.79 s | Against 13.4 to 15 s before: the clock's own second-by-second update and the lock check. |
 | A break with Animate the bunny off | 0.17 s | In a focus round with system animations off, 1.2 s. |
 
 Android's own estimate for the full-size bunny in a block was 0.8 mAh in 3.8 minutes, about 13 mA of a

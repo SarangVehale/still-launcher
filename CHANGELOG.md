@@ -19,6 +19,9 @@ the time.
   None has been read through by a native reader.
 
 ### Changed
+- The bunny moves for twelve seconds after something happens (a new round, the screen coming on, a touch)
+  and then sits still, stirring for four seconds each minute. A screen that is not changing now costs the
+  phone almost nothing: on the LG, 0.5 s of processor time a minute against 10 s before.
 - The moving bunny is drawn small into a bitmap and enlarged, which takes about 30% less processor time
   than redrawing every curve at full size on each frame.
 - **Keep the screen on** is now off to begin with, because a screen kept lit through every block

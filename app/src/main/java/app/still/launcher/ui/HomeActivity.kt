@@ -228,6 +228,11 @@ class HomeActivity : BaseActivity() {
         }
     }
 
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        screen.wakeBunny()
+    }
+
     override fun onResume() {
         super.onResume()
         if (look != currentLook()) {
