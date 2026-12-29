@@ -39,8 +39,8 @@ New here? Follow the [walkthrough](docs/WALKTHROUGH.md).
 
 Turned sideways, each tab splits into two columns and the tab bar moves to the left. During a
 block, sideways is a full-screen desk clock, which on a charger turns with the phone even with
-rotation locked. While a timer runs and is on show the screen stays
-awake (**Keep the screen on**, under Focus timer).
+rotation locked. **Keep the screen on**, under Focus timer, holds the screen awake while a timer
+runs and is on show. It is off to begin with.
 
 **Quick start.** Add Still's tile to Quick Settings, or long-press its icon in another launcher, to start, pause and resume a block without opening the app. Neither ends a block; that is done in Still and costs a parachute. In the Pomodoro panel, **Label** names a block (Stats shows focus time by label) and **List** picks which allowed apps it uses.
 

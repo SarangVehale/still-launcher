@@ -290,7 +290,7 @@ class Prefs(context: Context) {
     var deskCharging by Flag("desk_charging", true)
 
     /** While the timer runs and is on show, the screen does not go to sleep. */
-    var timerAwake by Flag("timer_awake", true)
+    var timerAwake by Flag("timer_awake", false)
 
     /** Brings settings saved by an earlier version, or restored from its backup, up to date. */
     private fun upgrade() {

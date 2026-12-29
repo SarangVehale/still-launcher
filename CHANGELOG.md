@@ -17,6 +17,8 @@ the time.
   None has been read through by a native reader.
 
 ### Changed
+- **Keep the screen on** is now off to begin with, because a screen kept lit through every block
+  uses a lot of battery. Turn it on under Settings, Focus timer; a choice already made stays as it was.
 - Hindi, Marathi and Japanese are no longer built in. A phone set to one of them shows English until the
   file is added, and Android's own per-app language setting no longer lists Still's languages. The APK is
   smaller, and a build check now fails if it carries any language but English.
