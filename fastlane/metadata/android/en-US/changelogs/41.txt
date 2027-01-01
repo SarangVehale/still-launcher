@@ -1,0 +1,3 @@
+Languages are now small files you add in Settings, so the app is smaller.
+The bunny sits still unless something happens, and a new switch turns its animation off.
+Keep the screen on is off to begin with, which saves battery.

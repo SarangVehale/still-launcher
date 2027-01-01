@@ -60,8 +60,8 @@ rules, so read the Console's own wording on the day.
 |---|---|
 | Ads | None |
 | App access | Everything works without an account or login |
-| Target audience | 18 and over; not designed for children |
-| Content rating | Utility or productivity; no violence, sexual content, gambling, purchases or user content |
+| Target audience | 13 and over (13 to 15, 16 to 17 and adults); under 13 is not selected, so the Families policy does not apply |
+| Content rating | All other app types, every question answered No. Rated for all ages (IARC: ESRB Everyone, PEGI 3, and so on) |
 | Data safety: data collected or shared | None. Everything is processed on the device and not sent off it |
 | Account deletion | No accounts |
 | Government, financial or health app | No |

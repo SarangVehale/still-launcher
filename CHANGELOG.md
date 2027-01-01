@@ -7,7 +7,7 @@ Versions before 1.8.0 were built and installed directly, before this repository 
 they have no tags or release files here. Their entries come from the release notes written at
 the time.
 
-## [Unreleased]
+## [2.19.0] - 2027-01-01
 
 ### Added
 - **Animate the bunny**, under Settings, Focus timer. The moving bunny took about a sixth of a processor
@@ -17,6 +17,11 @@ the time.
   Settings, then Language, opens the download page in the browser and adds the file you pick. Still still
   has no network access: it reads only that file, as plain text, and keeps English for any word it lacks.
   None has been read through by a native reader.
+
+### Fixed
+- Adding, removing or switching a language file left the Language page empty until you went back and
+  opened it again, because Settings remembered the open page by its translated name. It now stays on the
+  page that was open, whatever the language.
 
 ### Changed
 - The bunny moves for twelve seconds after something happens (a new round, the screen coming on, a touch)
