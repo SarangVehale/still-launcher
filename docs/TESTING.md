@@ -287,3 +287,18 @@ total near 177 mA. Screen on against screen off was about 80 mA more. Keeping th
 is therefore the biggest cost Still can add, then the bunny. Neither explains a phone needing three
 charges a day, so a real report needs that phone's own statistics (`dumpsys -t 120 batterystats`, since the
 default 10 second limit truncates a long history) from a day of use.
+
+## Language files, 1 January 2027
+
+LG (Android 10), release build signed with the release key, installed over the existing app. Files added
+with the system file picker from a folder on the phone.
+
+| Step | Result |
+| --- | --- |
+| Settings, Language, Add a language file, Russian | Title and card turned Russian. Before the fix the page stayed empty until it was left and opened again, because Settings remembered the open page by its translated title. |
+| The same after the fix, Hindi added over Russian | Stays on the Language page, now in Hindi, conjuncts shaped correctly. |
+| Hindi Settings list | Numbers and the plural line ("25 मिनट के 4 राउंड") read correctly. |
+| Force-stop and reopen | Hindi kept. |
+| Remove | Back to English on the same page. |
+
+Not tried: Marathi, Japanese and the other files on a phone, the Moto, and a native reader for any of them.

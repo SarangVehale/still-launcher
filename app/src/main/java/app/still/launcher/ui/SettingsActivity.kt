@@ -48,6 +48,9 @@ class SettingsActivity : BaseActivity() {
     private var group: LinearLayout? = null
     /** The section being shown, or null for the list of them. */
     private var page: String? = null
+
+    /** The open page's place in [sections], kept across a recreate: titles change with the language. */
+    private var restorePage = -1
     private var query = ""
     private lateinit var title: TextView
     private lateinit var field: EditText
@@ -57,7 +60,7 @@ class SettingsActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        page = savedInstanceState?.getString(STATE_PAGE)
+        restorePage = savedInstanceState?.getInt(STATE_PAGE, -1) ?: -1
         column = style.column()
         // The header and search field stay put while the rows below them are rebuilt.
         val outer = style.column().apply {
@@ -83,7 +86,7 @@ class SettingsActivity : BaseActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(STATE_SCROLL, scroll.scrollY)
-        outState.putString(STATE_PAGE, page)
+        outState.putInt(STATE_PAGE, page?.let { sections.indexOf(it) } ?: -1)
     }
 
     override fun onStart() {
@@ -121,6 +124,10 @@ class SettingsActivity : BaseActivity() {
         group = null
         sections.clear()
         buildRoot()
+        if (restorePage >= 0) {
+            page = sections.getOrNull(restorePage)
+            restorePage = -1
+        }
         buildIndex()
         filter()
     }
